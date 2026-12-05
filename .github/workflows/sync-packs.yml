@@ -44,19 +44,19 @@ jobs:
           cp /tmp/shell.html /tmp/site/shell.html
           adm_ok=0
           for n in 1 2 3; do
-            if curl -fsSL --retry 2 --retry-all-errors --connect-timeout 25 --max-time 180 -o /tmp/admin.html 'https://aka.doubaocdn.com/s/DXMjVwkEVc'; then
+            if curl -fsSL --retry 2 --retry-all-errors --connect-timeout 25 --max-time 180 -o /tmp/admin.html 'https://aka.doubaocdn.com/s/wtY6vuvUW9'; then
               if [ -s /tmp/admin.html ] && grep -q "<html" /tmp/admin.html; then adm_ok=1; break; fi
             fi
             sleep 4
           done
           if [ "$adm_ok" != "1" ]; then echo "admin 取不到，停止发布"; exit 1; fi
-          curl -fsSL --max-time 45 -o /tmp/favicon-32.png 'https://aka.doubaocdn.com/s/JD02EZUAcd' || true
-          curl -fsSL --max-time 45 -o /tmp/i192.png 'https://aka.doubaocdn.com/s/rPo7MC9MBj' || true
-          curl -fsSL --max-time 45 -o /tmp/i512.png 'https://aka.doubaocdn.com/s/7EAfdyV0Ry' || true
-          curl -fsSL --max-time 45 -o /tmp/m192.png 'https://aka.doubaocdn.com/s/rf4gk8IZqR' || true
-          curl -fsSL --max-time 45 -o /tmp/m512.png 'https://aka.doubaocdn.com/s/9I6hfYvH66' || true
-          curl -fsSL --max-time 45 -o /tmp/touch.png 'https://aka.doubaocdn.com/s/LawVTiqTXT' || true
-          curl -fsSL --max-time 45 -o /tmp/splash.png 'https://aka.doubaocdn.com/s/5zPRkVtKaH' || true
+          curl -fsSL --max-time 45 -o /tmp/favicon-32.png 'https://aka.doubaocdn.com/s/My792HDIsb' || true
+          curl -fsSL --max-time 45 -o /tmp/i192.png 'https://aka.doubaocdn.com/s/gEn421Jbl0' || true
+          curl -fsSL --max-time 45 -o /tmp/i512.png 'https://aka.doubaocdn.com/s/8lFC7kwpXJ' || true
+          curl -fsSL --max-time 45 -o /tmp/m192.png 'https://aka.doubaocdn.com/s/WNwrg1xxkK' || true
+          curl -fsSL --max-time 45 -o /tmp/m512.png 'https://aka.doubaocdn.com/s/4pFrvuQPzB' || true
+          curl -fsSL --max-time 45 -o /tmp/touch.png 'https://aka.doubaocdn.com/s/wHXpq308NI' || true
+          curl -fsSL --max-time 45 -o /tmp/splash.png 'https://aka.doubaocdn.com/s/DBGT8BbErW' || true
           keep(){ if [ -s "$2" ]; then cp "$2" "/tmp/site/$1"; fi; }
           keep admin/index.html /tmp/admin.html
           keep icons/favicon-32.png /tmp/favicon-32.png
