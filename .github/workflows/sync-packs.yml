@@ -20,23 +20,24 @@ jobs:
       - uses: actions/checkout@v4
       - name: 拉取壳
         run: |
+          rm -f /tmp/shell.html
           for n in 1 2 3; do
-            if curl -fsSL --retry 2 --retry-all-errors --connect-timeout 25 --max-time 240 -o /tmp/shell.html 'https://aka.doubaocdn.com/s/ja4vipYUKu'; then
+            if curl -fsSL --retry 2 --retry-all-errors --connect-timeout 25 --max-time 240 -o /tmp/shell.html 'https://aka.doubaocdn.com/s/DNmuexo8ZL'; then
               echo "shell ok $(wc -c < /tmp/shell.html) bytes"; break
             fi
             echo "retry $n"; sleep 5
           done
-          test -s /tmp/shell.html
-          grep -q "APP_VER='1.1.1.7'" /tmp/shell.html
-          grep -q "window.shellSignOut=shellSignOut;" /tmp/shell.html
-          grep -q "Brd4JBZA5t" /tmp/shell.html
-          grep -q "Z3uXVvkjVo" /tmp/shell.html
-          grep -q "i3tV9WvD8y" /tmp/shell.html
-          grep -q "V7V261AlvY" /tmp/shell.html
-          grep -q "pFD3mYvVw3" /tmp/shell.html
-          grep -q "yByGVt96lp" /tmp/shell.html
-          grep -q "2TgWVIoMk4" /tmp/shell.html
-          echo "壳校验通过"
+          if [ -s /tmp/shell.html ] && grep -q "APP_VER='1.1.1.8'" /tmp/shell.html; then
+            grep -q "window.shellSignOut=shellSignOut;" /tmp/shell.html
+            for k in OzBkP82cJj qxQy4l5z2h US8VQU2Z4H V3F3V04KG3 zIMrtbBuly WV58NFc7CL qSpV81EG6s; do
+              grep -q "$k" /tmp/shell.html || { echo "壳里缺链接 $k"; exit 1; }
+            done
+            echo "CDN 壳校验通过"
+          else
+            echo "CDN 壳不可用，回退仓库内壳"
+            cp index.html /tmp/shell.html
+            test -s /tmp/shell.html
+          fi
       - name: 组装站点目录
         run: |
           rm -rf /tmp/site && mkdir -p /tmp/site/icons /tmp/site/admin
@@ -44,31 +45,34 @@ jobs:
           cp /tmp/shell.html /tmp/site/shell.html
           adm_ok=0
           for n in 1 2 3; do
-            if curl -fsSL --retry 2 --retry-all-errors --connect-timeout 25 --max-time 180 -o /tmp/admin.html 'https://aka.doubaocdn.com/s/wtY6vuvUW9'; then
+            if curl -fsSL --retry 2 --retry-all-errors --connect-timeout 25 --max-time 180 -o /tmp/admin.html 'https://aka.doubaocdn.com/s/alaDcRFVkD'; then
               if [ -s /tmp/admin.html ] && grep -q "<html" /tmp/admin.html; then adm_ok=1; break; fi
             fi
             sleep 4
           done
+          if [ "$adm_ok" != "1" ]; then
+            if [ -s admin/index.html ]; then echo "admin 回退仓库版本"; cp admin/index.html /tmp/admin.html; adm_ok=1; fi
+          fi
           if [ "$adm_ok" != "1" ]; then echo "admin 取不到，停止发布"; exit 1; fi
-          curl -fsSL --max-time 45 -o /tmp/favicon-32.png 'https://aka.doubaocdn.com/s/My792HDIsb' || true
-          curl -fsSL --max-time 45 -o /tmp/i192.png 'https://aka.doubaocdn.com/s/gEn421Jbl0' || true
-          curl -fsSL --max-time 45 -o /tmp/i512.png 'https://aka.doubaocdn.com/s/8lFC7kwpXJ' || true
-          curl -fsSL --max-time 45 -o /tmp/m192.png 'https://aka.doubaocdn.com/s/WNwrg1xxkK' || true
-          curl -fsSL --max-time 45 -o /tmp/m512.png 'https://aka.doubaocdn.com/s/4pFrvuQPzB' || true
-          curl -fsSL --max-time 45 -o /tmp/touch.png 'https://aka.doubaocdn.com/s/wHXpq308NI' || true
-          curl -fsSL --max-time 45 -o /tmp/splash.png 'https://aka.doubaocdn.com/s/DBGT8BbErW' || true
-          keep(){ if [ -s "$2" ]; then cp "$2" "/tmp/site/$1"; fi; }
+          curl -fsSL --max-time 45 -o /tmp/favicon-32.png 'https://aka.doubaocdn.com/s/WuE4dGjuRa' || true
+          curl -fsSL --max-time 45 -o /tmp/i192.png 'https://aka.doubaocdn.com/s/UssN74FvQj' || true
+          curl -fsSL --max-time 45 -o /tmp/i512.png 'https://aka.doubaocdn.com/s/hIZbx1xU75' || true
+          curl -fsSL --max-time 45 -o /tmp/m192.png 'https://aka.doubaocdn.com/s/23RVRfkqN7' || true
+          curl -fsSL --max-time 45 -o /tmp/m512.png 'https://aka.doubaocdn.com/s/IaDCKNrzqm' || true
+          curl -fsSL --max-time 45 -o /tmp/touch.png 'https://aka.doubaocdn.com/s/64fxC6jaHK' || true
+          curl -fsSL --max-time 45 -o /tmp/splash.png 'https://aka.doubaocdn.com/s/FenzKTmFt5' || true
+          keep(){ if [ -s "$2" ]; then cp "$2" "/tmp/site/$1"; elif [ -s "$3" ]; then cp "$3" "/tmp/site/$1"; fi; }
           keep admin/index.html /tmp/admin.html
-          keep icons/favicon-32.png /tmp/favicon-32.png
-          keep icons/icon-192.png /tmp/i192.png
-          keep icons/icon-512.png /tmp/i512.png
-          keep icons/maskable-192.png /tmp/m192.png
-          keep icons/maskable-512.png /tmp/m512.png
-          keep icons/apple-touch-icon.png /tmp/touch.png
-          keep icons/apple-splash.png /tmp/splash.png
+          keep icons/favicon-32.png /tmp/favicon-32.png icons/favicon-32.png
+          keep icons/icon-192.png /tmp/i192.png icons/icon-192.png
+          keep icons/icon-512.png /tmp/i512.png icons/icon-512.png
+          keep icons/maskable-192.png /tmp/m192.png icons/maskable-192.png
+          keep icons/maskable-512.png /tmp/m512.png icons/maskable-512.png
+          keep icons/apple-touch-icon.png /tmp/touch.png icons/apple-touch-icon.png
+          keep icons/apple-splash.png /tmp/splash.png icons/apple-splash.png
           printf '%s\n' '{' '  "name": "法硕一点通 · 2027法硕非法学",' '  "short_name": "法硕一点通",' '  "start_url": "./",' '  "scope": "./",' '  "display": "standalone",' '  "orientation": "portrait",' '  "background_color": "#F4F1E7",' '  "theme_color": "#F4F1E7",' '  "icons": [' '    {"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},' '    {"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},' '    {"src":"icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}' '  ]' '}' > /tmp/site/manifest.webmanifest
           if [ -s version.json ]; then cp version.json /tmp/site/version.json; fi
-          test -s /tmp/site/admin/index.html || (echo "admin 未就位" && exit 1)
+          test -s /tmp/site/admin/index.html || { echo "admin 未就位"; exit 1; }
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
