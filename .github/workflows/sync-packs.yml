@@ -18,7 +18,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: 拉取壳
+      - name: 拉取壳并改为站内路径
         run: |
           rm -f /tmp/shell.html
           for n in 1 2 3; do
@@ -27,32 +27,57 @@ jobs:
             fi
             echo "retry $n"; sleep 5
           done
-          if [ -s /tmp/shell.html ] && grep -q "APP_VER='1.1.1.8'" /tmp/shell.html; then
-            grep -q "window.shellSignOut=shellSignOut;" /tmp/shell.html
-            for k in OzBkP82cJj qxQy4l5z2h US8VQU2Z4H V3F3V04KG3 zIMrtbBuly WV58NFc7CL qSpV81EG6s; do
-              grep -q "$k" /tmp/shell.html || { echo "壳里缺链接 $k"; exit 1; }
-            done
-            echo "CDN 壳校验通过"
+          if [ -s /tmp/shell.html ] && grep -q "window.shellSignOut=shellSignOut;" /tmp/shell.html; then
+            echo "使用 CDN 壳"
           else
             echo "CDN 壳不可用，回退仓库内壳"
             cp index.html /tmp/shell.html
-            test -s /tmp/shell.html
           fi
+          test -s /tmp/shell.html
+          sed -i \
+            -e 's|https://aka.doubaocdn.com/s/OzBkP82cJj|packs/fz.html|g' \
+            -e 's|https://aka.doubaocdn.com/s/qxQy4l5z2h|packs/zz.html|g' \
+            -e 's|https://aka.doubaocdn.com/s/US8VQU2Z4H|packs/en.html|g' \
+            -e 's|https://aka.doubaocdn.com/s/V3F3V04KG3|packs/fl.html|g' \
+            -e 's|https://aka.doubaocdn.com/s/zIMrtbBuly|packs/xf.html|g' \
+            -e 's|https://aka.doubaocdn.com/s/WV58NFc7CL|packs/xc.html|g' \
+            -e 's|https://aka.doubaocdn.com/s/qSpV81EG6s|packs/mf.html|g' \
+            /tmp/shell.html
+          if grep -q "aka.doubaocdn" /tmp/shell.html; then echo "壳仍含短链"; exit 1; fi
+          for b in fz zz en fl xf xc mf; do
+            grep -q "url:'packs/$b.html'" /tmp/shell.html || { echo "壳里缺 packs/$b.html"; exit 1; }
+          done
+          echo "壳已改为站内路径，APP_VER=$(grep -o "APP_VER='[0-9.]*'" /tmp/shell.html | head -1)"
       - name: 组装站点目录
         run: |
-          rm -rf /tmp/site && mkdir -p /tmp/site/icons /tmp/site/admin
+          rm -rf /tmp/site && mkdir -p /tmp/site/icons /tmp/site/admin /tmp/site/packs
           cp /tmp/shell.html /tmp/site/index.html
           cp /tmp/shell.html /tmp/site/shell.html
+          getpack(){
+            out=$1; shift
+            for u in "$@"; do
+              if curl -fsSL --retry 2 --retry-all-errors --connect-timeout 25 --max-time 300 -o "$out" "$u" && [ -s "$out" ]; then
+                echo "$(basename $out) ok $(wc -c < $out) bytes  <= $u"; return 0
+              fi
+            done
+            return 1
+          }
+          SITE='https://kkdlm.github.io/yidiantong/packs'
+          getpack /tmp/site/packs/fz.html 'https://aka.doubaocdn.com/s/OzBkP82cJj' "$SITE/fz.html" || { echo "fz 取不到"; exit 1; }
+          getpack /tmp/site/packs/zz.html 'https://aka.doubaocdn.com/s/qxQy4l5z2h' "$SITE/zz.html" || { echo "zz 取不到"; exit 1; }
+          getpack /tmp/site/packs/en.html 'https://aka.doubaocdn.com/s/US8VQU2Z4H' "$SITE/en.html" || { echo "en 取不到"; exit 1; }
+          getpack /tmp/site/packs/fl.html 'https://aka.doubaocdn.com/s/V3F3V04KG3' "$SITE/fl.html" || { echo "fl 取不到"; exit 1; }
+          getpack /tmp/site/packs/xf.html 'https://aka.doubaocdn.com/s/zIMrtbBuly' "$SITE/xf.html" || { echo "xf 取不到"; exit 1; }
+          getpack /tmp/site/packs/xc.html 'https://aka.doubaocdn.com/s/WV58NFc7CL' "$SITE/xc.html" || { echo "xc 取不到"; exit 1; }
+          getpack /tmp/site/packs/mf.html 'https://aka.doubaocdn.com/s/qSpV81EG6s' "$SITE/mf.html" || { echo "mf 取不到"; exit 1; }
           adm_ok=0
           for n in 1 2 3; do
-            if curl -fsSL --retry 2 --retry-all-errors --connect-timeout 25 --max-time 180 -o /tmp/admin.html 'https://aka.doubaocdn.com/s/alaDcRFVkD'; then
+            if curl -fsSL --retry 2 --connect-timeout 25 --max-time 180 -o /tmp/admin.html 'https://aka.doubaocdn.com/s/alaDcRFVkD'; then
               if [ -s /tmp/admin.html ] && grep -q "<html" /tmp/admin.html; then adm_ok=1; break; fi
             fi
             sleep 4
           done
-          if [ "$adm_ok" != "1" ]; then
-            if [ -s admin/index.html ]; then echo "admin 回退仓库版本"; cp admin/index.html /tmp/admin.html; adm_ok=1; fi
-          fi
+          if [ "$adm_ok" != "1" ] && [ -s admin/index.html ]; then echo "admin 回退仓库版本"; cp admin/index.html /tmp/admin.html; adm_ok=1; fi
           if [ "$adm_ok" != "1" ]; then echo "admin 取不到，停止发布"; exit 1; fi
           curl -fsSL --max-time 45 -o /tmp/favicon-32.png 'https://aka.doubaocdn.com/s/WuE4dGjuRa' || true
           curl -fsSL --max-time 45 -o /tmp/i192.png 'https://aka.doubaocdn.com/s/UssN74FvQj' || true
@@ -61,7 +86,7 @@ jobs:
           curl -fsSL --max-time 45 -o /tmp/m512.png 'https://aka.doubaocdn.com/s/IaDCKNrzqm' || true
           curl -fsSL --max-time 45 -o /tmp/touch.png 'https://aka.doubaocdn.com/s/64fxC6jaHK' || true
           curl -fsSL --max-time 45 -o /tmp/splash.png 'https://aka.doubaocdn.com/s/FenzKTmFt5' || true
-          keep(){ if [ -s "$2" ]; then cp "$2" "/tmp/site/$1"; elif [ -s "$3" ]; then cp "$3" "/tmp/site/$1"; fi; }
+          keep(){ if [ -s "$2" ]; then cp "$2" "/tmp/site/$1"; elif [ -n "$3" ] && [ -s "$3" ]; then cp "$3" "/tmp/site/$1"; fi; }
           keep admin/index.html /tmp/admin.html
           keep icons/favicon-32.png /tmp/favicon-32.png icons/favicon-32.png
           keep icons/icon-192.png /tmp/i192.png icons/icon-192.png
@@ -73,6 +98,7 @@ jobs:
           printf '%s\n' '{' '  "name": "法硕一点通 · 2027法硕非法学",' '  "short_name": "法硕一点通",' '  "start_url": "./",' '  "scope": "./",' '  "display": "standalone",' '  "orientation": "portrait",' '  "background_color": "#F4F1E7",' '  "theme_color": "#F4F1E7",' '  "icons": [' '    {"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},' '    {"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},' '    {"src":"icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}' '  ]' '}' > /tmp/site/manifest.webmanifest
           if [ -s version.json ]; then cp version.json /tmp/site/version.json; fi
           test -s /tmp/site/admin/index.html || { echo "admin 未就位"; exit 1; }
+          echo "站点 $(find /tmp/site -type f | wc -l) 个文件，$(du -sh /tmp/site | cut -f1)"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -92,3 +118,4 @@ jobs:
           sleep 6
           curl -s -o /dev/null -w 'site HTTP:%{http_code}\n' "https://kkdlm.github.io/yidiantong/?cb=$RANDOM" || true
           curl -s -o /dev/null -w 'admin HTTP:%{http_code}\n' "https://kkdlm.github.io/yidiantong/admin/?cb=$RANDOM" || true
+          curl -s -o /dev/null -w 'pack HTTP:%{http_code}\n' "https://kkdlm.github.io/yidiantong/packs/xc.html?cb=$RANDOM" || true
