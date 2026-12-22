@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
@@ -18,107 +18,64 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: 取壳并改成站内路径
+      - name: 有导入清单就把文件落进仓库
         run: |
           set -e
-          SITE='https://kkdlm.github.io/yidiantong'
-          rm -f /tmp/shell.html
-          ok=0
-          if curl -fsSL --retry 2 --retry-all-errors --connect-timeout 25 --max-time 240 -o /tmp/shell.html "$SITE/shell.html?cb=$RANDOM"; then
-            if grep -q 'window.shellSignOut=shellSignOut;' /tmp/shell.html; then ok=1; echo '壳来自线上旧版'; fi
-          fi
-          if [ "$ok" != '1' ] && [ -s shell.html ]; then cp shell.html /tmp/shell.html; ok=1; echo '壳来自仓库'; fi
-          if [ "$ok" != '1' ]; then
-            for n in 1 2 3; do
-              if curl -fsSL --retry 2 --retry-all-errors --connect-timeout 25 --max-time 240 -o /tmp/shell.html 'https://aka.doubaocdn.com/s/DNmuexo8ZL'; then ok=1; echo '壳来自临时源'; break; fi
-              sleep 5
-            done
-          fi
-          [ "$ok" = '1' ] || { echo '取不到壳'; exit 1; }
-          test -s /tmp/shell.html
-          sed -i -e 's|https://aka.doubaocdn.com/s/OzBkP82cJj|packs/fz.html|g' -e 's|https://aka.doubaocdn.com/s/qxQy4l5z2h|packs/zz.html|g' -e 's|https://aka.doubaocdn.com/s/US8VQU2Z4H|packs/en.html|g' -e 's|https://aka.doubaocdn.com/s/V3F3V04KG3|packs/fl.html|g' -e 's|https://aka.doubaocdn.com/s/zIMrtbBuly|packs/xf.html|g' -e 's|https://aka.doubaocdn.com/s/WV58NFc7CL|packs/xc.html|g' -e 's|https://aka.doubaocdn.com/s/qSpV81EG6s|packs/mf.html|g' /tmp/shell.html
+          if [ ! -f import.manifest.json ]; then echo '无导入清单，跳过'; exit 0; fi
           python3 - <<'PY'
-          p = '/tmp/shell.html'
-          s = open(p, encoding='utf-8').read()
-          if "{v:'1.1.1.9'" not in s and "{v:'1.1.1.8'," in s:
-              entry = "  {v:'1.1.1.9',d:'2026-12-18',kind:'fix',sum:'修复法理学大轮盘打不开',items:['大轮盘以前指向临时短链，过期后只显示一行 url is expired','现在轮盘文件随站点一起托管，和七科内容同一来源，不会再过期','重新打开一次应用即可生效']}," + chr(10)
-              s = s.replace("{v:'1.1.1.8',", entry + "{v:'1.1.1.8',", 1)
-          s = s.replace("APP_VER='1.1.1.8'", "APP_VER='1.1.1.9'").replace('>v1.1.1.8<', '>v1.1.1.9<')
-          open(p, 'w', encoding='utf-8').write(s)
+          import json, os, subprocess
+          m = json.load(open('import.manifest.json', encoding='utf-8'))
+          for path, url in m['files'].items():
+              d = os.path.dirname(path)
+              if d:
+                  os.makedirs(d, exist_ok=True)
+              subprocess.run(['curl','-fsSL','--retry','3','--retry-all-errors','--max-time','600','-o',path,url], check=True)
+              sz = os.path.getsize(path)
+              print(path, sz)
+              if sz < 1000:
+                  raise SystemExit('体积异常 ' + path)
           PY
-          if grep -q 'aka.doubaocdn' /tmp/shell.html; then
-            echo '壳里仍有短链：'
-            grep -o 'aka.doubaocdn.com/s/[A-Za-z0-9]*' /tmp/shell.html | sort -u
-            exit 1
-          fi
-          for b in fz zz en fl xf xc mf; do
-            grep -q "url:'packs/$b.html'" /tmp/shell.html || { echo "壳里缺 packs/$b.html"; exit 1; }
-          done
-          echo "壳就绪 $(wc -c < /tmp/shell.html) 字节"
-          grep -o "APP_VER='[0-9.]*'" /tmp/shell.html | head -1
-      - name: 组装站点目录
+          rm -f import.manifest.json
+          git config user.name 'yidiantong-bot'
+          git config user.email 'bot@users.noreply.github.com'
+          git add -A
+          git commit -m 'chore: 文件落库 [skip ci]' || true
+          git push || echo '推送失败，本次仍用本地文件继续构建'
+      - name: 组装站点（全部取自仓库）
         run: |
           set -e
-          rm -rf /tmp/site && mkdir -p /tmp/site/icons /tmp/site/admin /tmp/site/packs
-          cp /tmp/shell.html /tmp/site/index.html
-          cp /tmp/shell.html /tmp/site/shell.html
-          SITE='https://kkdlm.github.io/yidiantong'
-          fetch(){
-            out=$1; shift
-            for u in "$@"; do
-              if curl -fsSL --retry 2 --retry-all-errors --connect-timeout 25 --max-time 300 -o "$out" "$u" && [ -s "$out" ]; then
-                echo "  $(basename "$out") ok $(wc -c < "$out") bytes"; return 0
-              fi
-            done
-            return 1
-          }
+          rm -rf /tmp/site && mkdir -p /tmp/site/packs /tmp/site/icons /tmp/site/admin
+          test -s shell.html || { echo '缺 shell.html'; exit 1; }
+          if grep -q 'aka.doubaocdn' shell.html; then echo '壳里还有临时短链：'; grep -o 'aka.doubaocdn.com/s/[A-Za-z0-9]*' shell.html | sort -u; exit 1; fi
+          cp shell.html /tmp/site/index.html
+          cp shell.html /tmp/site/shell.html
           for b in fz zz en fl xf xc mf; do
-            if fetch "/tmp/site/packs/$b.html" "$SITE/packs/$b.html?cb=$RANDOM"; then
-              echo "$b 来自线上旧版"
-            elif [ -s "packs/$b.html" ]; then
-              cp "packs/$b.html" "/tmp/site/packs/$b.html"; echo "$b 来自仓库 $(wc -c < packs/$b.html)"
-            else
-              echo "$b 取不到"; exit 1
-            fi
+            test -s "packs/$b.html" || { echo "缺 packs/$b.html"; exit 1; }
+            grep -q "url:'packs/$b.html'" shell.html || { echo "壳里没挂 packs/$b.html"; exit 1; }
+            cp "packs/$b.html" "/tmp/site/packs/$b.html"
           done
-          if ! fetch /tmp/site/packs/fl_wheel.html "$SITE/packs/fl_wheel.html?cb=$RANDOM"; then
-            echo '线上还没有轮盘副本，临时取一次作首版来源'
-            fetch /tmp/site/packs/fl_wheel.html 'https://aka.doubaocdn.com/s/9L7QWluwnW' || { echo '轮盘文件取不到'; exit 1; }
-          fi
-          python3 - <<'PY'
-          p = '/tmp/site/packs/fl.html'
-          s = open(p, encoding='utf-8').read()
-          s = s.replace('"wheel":"https://aka.doubaocdn.com/s/Fi26y4yuE3"', '"wheel":"fl_wheel.html"')
-          s = s.replace('"wheel":"https://aka.doubaocdn.com/s/9L7QWluwnW"', '"wheel":"fl_wheel.html"')
-          open(p, 'w', encoding='utf-8').write(s)
-          PY
-          grep -q '"wheel":"fl_wheel.html"' /tmp/site/packs/fl.html || { echo 'fl.html 轮盘地址没改到'; grep -o '"wheel":"[^"]*"' /tmp/site/packs/fl.html; exit 1; }
-          [ "$(wc -c < /tmp/site/packs/fl_wheel.html)" -gt 200000 ] || { echo '轮盘文件不完整'; exit 1; }
-          if [ -s admin/index.html ]; then
-            cp admin/index.html /tmp/site/admin/index.html
-          else
-            fetch /tmp/site/admin/index.html "$SITE/admin/index.html?cb=$RANDOM" || { echo '后台取不到'; exit 1; }
-          fi
-          for f in favicon-32.png icon-192.png icon-512.png maskable-192.png maskable-512.png apple-touch-icon.png apple-splash.png; do
-            if [ -s "icons/$f" ]; then
-              cp "icons/$f" "/tmp/site/icons/$f"
-            else
-              fetch "/tmp/site/icons/$f" "$SITE/icons/$f?cb=$RANDOM" || echo "缺图标 $f"
-            fi
+          for f in packs/*_wheel.html; do
+            [ -e "$f" ] && cp "$f" /tmp/site/packs/
           done
+          test -s /tmp/site/packs/fl_wheel.html || { echo '缺法理学轮盘'; exit 1; }
+          grep -q '"wheel":"fl_wheel.html"' /tmp/site/packs/fl.html || { echo 'fl.html 轮盘地址不对'; exit 1; }
+          if [ -s admin/index.html ]; then cp admin/index.html /tmp/site/admin/index.html; fi
+          test -s /tmp/site/admin/index.html || { echo '缺后台页'; exit 1; }
+          for f in icons/*; do [ -e "$f" ] && cp "$f" /tmp/site/icons/; done
+          test -s /tmp/site/icons/icon-192.png || { echo '缺图标'; exit 1; }
           python3 - <<'PY'
           import json
-          m = {"name": "法硕一点通 · 2027法硕非法学", "short_name": "法硕一点通", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait", "background_color": "#F4F1E7", "theme_color": "#F4F1E7",
-               "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-                         {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
-                         {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
+          m = {'name': '法硕一点通 · 2027法硕非法学', 'short_name': '法硕一点通', 'start_url': './', 'scope': './', 'display': 'standalone', 'orientation': 'portrait',
+               'background_color': '#F4F1E7', 'theme_color': '#F4F1E7',
+               'icons': [{'src': 'icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
+                         {'src': 'icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
+                         {'src': 'icons/maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}
           open('/tmp/site/manifest.webmanifest', 'w', encoding='utf-8').write(json.dumps(m, ensure_ascii=False, indent=2))
           PY
           if [ -s version.json ]; then cp version.json /tmp/site/version.json; fi
-          test -s /tmp/site/admin/index.html || { echo '后台未就位'; exit 1; }
           echo "站点 $(find /tmp/site -type f | wc -l) 个文件，$(du -sh /tmp/site | cut -f1)"
-          echo "轮盘 $(wc -c < /tmp/site/packs/fl_wheel.html) 字节"
-          grep -o '"wheel":"[^"]*"' /tmp/site/packs/fl.html
+          echo "壳 $(wc -c < /tmp/site/shell.html) 字节"
+          grep -o "APP_VER='[0-9.]*'" /tmp/site/shell.html | head -1
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -137,9 +94,8 @@ jobs:
         run: |
           sleep 10
           SITE='https://kkdlm.github.io/yidiantong'
-          curl -s -o /tmp/chk_fl.html -w 'fl.html HTTP:%{http_code} ' "$SITE/packs/fl.html?cb=$RANDOM" || true
-          curl -s -o /tmp/chk_wheel.html -w 'wheel HTTP:%{http_code} %{size_download} ' "$SITE/packs/fl_wheel.html?cb=$RANDOM" || true
-          echo '线上轮盘地址：'
-          grep -o '"wheel":"[^"]*"' /tmp/chk_fl.html | head -1
-          curl -s -o /dev/null -w 'site HTTP:%{http_code} ' "$SITE/?cb=$RANDOM" || true
-          curl -s -o /dev/null -w 'admin HTTP:%{http_code} ' "$SITE/admin/?cb=$RANDOM" || true
+          for p in "" shell.html packs/fl.html packs/fl_wheel.html packs/fz.html admin/ version.json; do
+            printf '%-24s ' "$p"
+            curl -s -o /dev/null -w '%{http_code} %{size_download}' "$SITE/$p?cb=$RANDOM" || true
+            echo ''
+          done
