@@ -1,0 +1,42 @@
+name: import-files
+on:
+  push:
+    paths: ['import.manifest.json']
+permissions:
+  contents: write
+jobs:
+  imp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 下载清单里的文件
+        run: |
+          set -e
+          if [ ! -f import.manifest.json ]; then echo '没有清单，跳过'; exit 0; fi
+          python3 - <<'PY'
+          import json, os, subprocess
+          m = json.load(open('import.manifest.json', encoding='utf-8'))
+          for path, url in m['files'].items():
+              d = os.path.dirname(path)
+              if d:
+                  os.makedirs(d, exist_ok=True)
+              subprocess.run(['curl','-fsSL','--retry','3','--retry-all-errors','--max-time','600','-o',path,url], check=True)
+              print(path, os.path.getsize(path))
+          PY
+      - name: 校验体积并提交
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json, os
+          m = json.load(open('import.manifest.json', encoding='utf-8'))
+          bad = [p for p in m['files'] if (not os.path.exists(p)) or os.path.getsize(p) < 1000]
+          if bad:
+              raise SystemExit('体积异常：' + ','.join(bad))
+          print('全部就位')
+          PY
+          rm -f import.manifest.json
+          git config user.name 'yidiantong-bot'
+          git config user.email 'bot@users.noreply.github.com'
+          git add -A
+          git commit -m 'chore: 导入站内文件快照 [skip ci]'
+          git push
