@@ -2,20 +2,20 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#F4F1E7">
 <title>法硕一点通 · 书库</title>
-<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="apple-touch-startup-image" href="icons/apple-splash.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="法硕一点通">
 <style id="splash-critical">
 /* 最早解析：弱网下文档没下完时先给窗口米色背景并画出启动屏，避免白屏 */
-html{background-color:#F4F1E7 !important}
+html{background-color:#F4F1E7}
 #splash{position:fixed;inset:0;z-index:9999;background:#F4F1E7;display:flex;flex-direction:column;
   align-items:center;justify-content:center;margin:0;padding:0}
 #splash .sp-in{display:flex;flex-direction:column;align-items:center}
@@ -41,25 +41,34 @@ html{background-color:#F4F1E7 !important}
   --sh-sm:0 1px 2px rgba(28,24,16,.05),0 2px 6px rgba(28,24,16,.04);
   --sh-md:0 2px 4px rgba(28,24,16,.04),0 8px 20px rgba(28,24,16,.08);
   --sh-lg:0 8px 16px rgba(28,24,16,.08),0 20px 48px rgba(28,24,16,.14);
-  --hdr:54px; --foot:52px; --maxw:640px;
-  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  --hdr:54px; --foot:52px; --footh:68px; --maxw:640px;
+  /* 顶部/底部安全区一律由系统回传值决定（限幅防止异常偏大），JS 不再改写，
+     否则会与真实状态栏重叠 */
+  --safe-b:min(env(safe-area-inset-bottom,0px),40px); --safe-t:min(env(safe-area-inset-top,0px),62px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
+  html{overflow:hidden}
 /* iOS 26 透明根背景会回退成白色：html/body 显式声明不透明纯色，供 Safari 工具栏/安全区采样；
    渐变作为 background-image 叠加，纯色始终兜底 */
 html{background-color:#F4F1E7}
-body{margin:0;background-color:#F4F1E7;
-  background-image:linear-gradient(180deg,#F7F3EA 0%,var(--paper) 38%,var(--paper2) 100%);
-  background-attachment:fixed;color:var(--ink);
+body{margin:0;position:relative;width:100%;
+  height:100%;min-height:0;overflow:hidden;
+  display:block;background-color:#F4F1E7;
+  background-image:linear-gradient(180deg,#F7F3EA 0%,var(--paper) 38%,#F4F1E7 68%,#F4F1E7 100%);
+  /* 渐变只铺到离底边 70pt，最底那一段留给底栏同色：网页画不到的那条也由它填满 */
+  background-repeat:no-repeat;background-position:top left;
+  background-size:100% calc(100% - 68px);
+  color:var(--ink);
   font:14px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
-  overscroll-behavior:none}
+  overscroll-behavior:none;
+  -webkit-overflow-scrolling:touch}
 img{max-width:100%;height:auto}
 svg{display:block}
 [hidden]{display:none!important}
 .bar{position:fixed;left:0;right:0;top:0;z-index:30;height:calc(var(--hdr) + var(--safe-t));
   padding-top:var(--safe-t);display:flex;align-items:center;gap:9px;padding-left:14px;padding-right:12px;
-  background:rgba(245,241,230,.82);
+  background:rgba(245,241,230,.82);touch-action:none;
   border-bottom:1px solid transparent;backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px)}
 .bar.bookmode{ border-bottom-color:var(--line); }
 .seal{width:34px;height:34px;border-radius:10px;background:var(--green);color:#F4EFE2;
@@ -87,14 +96,17 @@ svg{display:block}
   font-size:11px;padding:5px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;
   font-variant-numeric:tabular-nums;letter-spacing:.2px}
 .chip.on{background:rgba(30,74,55,.09);border-color:rgba(30,74,55,.25);color:var(--green);font-weight:600}
-main{position:fixed;left:0;right:0;top:calc(var(--hdr) + var(--safe-t));bottom:calc(var(--foot) + var(--safe-b));
-  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+/* 顶栏与内容区按真实屏幕（视口）定位，底栏贴屏幕最底边：安全区留在底栏自身内边距里，
+   这样不会再出现「页面比屏幕矮一截、底栏停在半空」的空白带 */
+main{position:fixed;left:0;right:0;top:calc(var(--hdr) + var(--safe-t));bottom:0;
+  width:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+  padding-bottom:calc(var(--footh) + var(--safe-b) + 8px)}
 /* 书内：壳横条与底栏全部隐去，包界面顶到安全区，返回键由包内原生承载 */
 body.inbook #bar{display:none}
 body.inbook .foot{display:none}
-body.inbook main{top:0;bottom:0;overflow:hidden}
+body.inbook main{top:var(--safe-t);bottom:var(--safe-b);overflow:hidden;padding-bottom:0}
 body.inbook .reader{top:0}
-.page{padding:12px 12px calc(100px + var(--safe-b));max-width:var(--maxw);margin:0 auto}
+.page{padding:12px 12px 16px;max-width:var(--maxw);margin:0 auto}
 .reader{position:absolute;inset:0;background:var(--paper);display:none}
 .reader.on{display:block}
 .fr{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;display:block}
@@ -116,6 +128,8 @@ body.inbook .reader{top:0}
 .bk .meta{flex:1;min-width:0}
 .bk .meta b{font-size:15.5px;display:block;line-height:1.35;letter-spacing:.2px}
 .bk .meta span{font-size:11px;color:var(--ink3);display:block;margin-top:3px;line-height:1.5}
+.bk .meta .prog{display:block;margin-top:4px;font-size:11px;color:var(--green);letter-spacing:.1px}
+.bk .meta .prog b{display:inline;font-size:11.5px}
 .bk .go{border:0;border-radius:11px;padding:10px 15px;background:var(--green);color:#F4EFE2;
   font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;
   box-shadow:0 4px 12px rgba(30,74,55,.24);transition:background .15s,transform .1s}
@@ -158,13 +172,15 @@ body.inbook .reader{top:0}
 .btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#3B2E12;box-shadow:0 6px 16px rgba(190,155,87,.25)}
 .btn[disabled]{opacity:.5}
 .btn.sm{padding:10px;font-size:12.5px}
-.foot{position:fixed;left:12px;right:12px;bottom:calc(10px + var(--safe-b));z-index:30;
-  display:flex;align-items:stretch;padding:7px;border-radius:23px;
-  background:rgba(255,255,255,.7);
-  backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);
-  border:1px solid rgba(255,255,255,.75);
-  box-shadow:0 18px 40px -18px rgba(24,38,30,.42),0 2px 10px rgba(24,38,30,.08),
-    inset 0 1px 0 rgba(255,255,255,.85)}
+.foot{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(3px + var(--safe-b));z-index:30;box-sizing:border-box;
+  width:calc(100% - 24px);max-width:calc(var(--maxw) - 24px);
+  display:flex;align-items:stretch;padding:5px 5px;touch-action:none;
+  border-radius:24px;
+  background:rgba(247,243,233,.82);
+  -webkit-backdrop-filter:blur(22px) saturate(1.25);backdrop-filter:blur(22px) saturate(1.25);
+  border:1px solid rgba(112,102,84,.10);
+  box-shadow:0 6px 18px -8px rgba(46,40,28,.16),inset 0 1px 0 rgba(255,255,255,.55)}
 .foot a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   padding:7px 0 6px;border-radius:16px;
   color:var(--ink3);text-decoration:none;font-size:10.5px;letter-spacing:.5px;position:relative;cursor:pointer;
@@ -178,8 +194,8 @@ body.inbook .reader{top:0}
 .mask{position:fixed;inset:0;background:rgba(28,25,19,.44);backdrop-filter:blur(3px);
   z-index:60;display:none;opacity:0;pointer-events:none;transition:opacity .25s}
 .mask.on{display:block;opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;max-height:92vh;display:flex;flex-direction:column;
-  background:linear-gradient(180deg,#FAF7EF,var(--paper));border-radius:var(--r-xl) var(--r-xl) 0 0;
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;max-height:84vh;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#FAF7EF 0%,var(--paper) 62%,#F4F1E7 100%);border-radius:var(--r-xl) var(--r-xl) 0 0;
   transform:translateY(101%);transition:transform .32s cubic-bezier(.22,.9,.3,1);
   box-shadow:var(--sh-lg)}
 .sheet.on{transform:translateY(0)}
@@ -190,7 +206,8 @@ body.inbook .reader{top:0}
   color:var(--ink2);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .1s}
 .sheet .hd .x svg{width:15px;height:15px}
 .sheet .hd .x:active{background:rgba(33,29,23,.12);transform:scale(.92)}
-.sheet .bd{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 14px calc(20px + var(--safe-b))}
+.sheet .bd{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:2px 14px calc(20px + var(--safe-b))}
+.sheet .grab,.sheet .hd{touch-action:none}
 .wrap{display:flex;flex-direction:column;align-items:center;padding:2px 0 4px}
 .pool{font-size:11.5px;color:var(--ink3);margin:2px 0 10px;text-align:center;line-height:1.6}
 .stage2{position:relative;width:272px;height:272px;margin:2px auto}
@@ -227,7 +244,7 @@ input,textarea{width:100%;border:1px solid rgba(0,0,0,.14);border-radius:10px;pa
   outline:none;background:#fff;color:var(--ink);font-family:inherit}
 input:focus{border-color:rgba(31,74,56,.4)}
 .hint{font-size:11.5px;color:var(--ink3);line-height:1.7;margin-top:8px}
-.toast{position:fixed;left:50%;bottom:calc(var(--foot) + 26px);transform:translateX(-50%) translateY(8px);
+.toast{position:fixed;left:50%;bottom:calc(var(--footh) + var(--safe-b) + 14px);transform:translateX(-50%) translateY(8px);
   background:rgba(38,34,26,.94);color:#F4EFE2;font-size:12.5px;padding:9px 15px;border-radius:11px;
   max-width:78vw;text-align:center;opacity:0;transition:.22s;z-index:90;pointer-events:none;line-height:1.5}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -354,10 +371,50 @@ input:focus{border-color:rgba(31,74,56,.4)}
 .clog li{font-size:12px;line-height:1.65;color:var(--ink2);margin-bottom:3px}
 .clog-more{width:100%;margin-top:6px;border:0;background:transparent;color:var(--green);
   font-size:11.5px;cursor:pointer;padding:6px}
+/* ---------- 墨墨式学习看板 ---------- */
+.mmName{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700}
+.mmDot{width:9px;height:9px;border-radius:3px;display:inline-block;flex:0 0 auto}
+.mmHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mmPct{font-size:12px;color:var(--ink3)}
+.mmPct b{font-size:15px;color:var(--green);font-variant-numeric:tabular-nums}
+.mm3{display:flex;gap:6px;margin-top:11px}
+.mm3>div{flex:1;min-width:0;background:rgba(30,74,55,.05);border-radius:11px;padding:9px 6px 8px;text-align:center}
+.mm3 b{display:block;font-size:17px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--green);font-weight:700}
+.mm3 span{display:block;font-size:10.5px;color:var(--ink3);margin-top:3px;letter-spacing:.02em}
+.mm3>div.hot{background:rgba(162,64,44,.07)}
+.mm3>div.hot b{color:var(--red)}
+.mmSeg{display:flex;height:9px;border-radius:5px;overflow:hidden;margin:13px 0 5px;background:rgba(30,74,55,.07)}
+.mmSeg i{display:block;height:100%}
+.mmSegLab{display:flex;justify-content:space-between;font-size:10px;color:var(--ink4)}
+.mmAct{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:7px;font-size:11px;color:var(--ink3)}
+.mmAct b{font-size:11.5px;color:var(--ink2);font-weight:600}
+.mmAct .ok b{color:var(--green)}
+.mmAct .no b{color:var(--red)}
+.mm7{display:flex;align-items:flex-end;gap:5px;height:36px;margin-top:13px}
+.mm7 .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;min-width:0}
+.mm7 .c u{display:block;width:100%;border-radius:3px;background:linear-gradient(180deg,var(--green3),var(--green));text-decoration:none;min-height:2px}
+.mm7 .c u.z{background:linear-gradient(180deg,var(--red2),var(--red))}
+.mm7 .c u.e{background:rgba(30,74,55,.16)}
+.mm7 .c span{font-size:9.5px;color:var(--ink4)}
+.mm7Lab{font-size:10.5px;color:var(--ink3);margin-top:3px;text-align:center}
+.mmDue{font-size:11.5px;color:var(--ink2);background:rgba(30,74,55,.05);border-radius:9px;padding:8px 10px;margin-top:11px;line-height:1.6}
+.mmDue em{font-style:normal;color:var(--red);font-weight:700}
+.mmBtn{display:flex;gap:8px;margin-top:11px}
+.mmBtn button{flex:1;height:37px;border-radius:11px;border:1px solid var(--line2);background:var(--card);
+  color:var(--green);font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+.mmBtn button.pri{background:var(--green);color:#F4EFE2;border-color:var(--green)}
+.mmBtn button:active{transform:scale(.98)}
+.mmDet{display:none;margin-top:11px;border-top:1px dashed var(--line2);padding-top:10px}
+.mmDet.on{display:block}
+.mmDet .row{font-size:12px;color:var(--ink2);padding:6px 0}
+.mmDet .row b{font-variant-numeric:tabular-nums}
+.mmDet .t{font-size:10.5px;color:var(--ink3);line-height:1.7;margin-top:7px}
+.mmDet .sep{height:1px;background:var(--line);margin:8px 0}
 </style>
 </head>
 <body>
 
+<div id="saProbe" aria-hidden="true" style="position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top,0px);pointer-events:none;visibility:hidden"></div>
 <div id="splash" aria-hidden="true">
   <div class="sp-in">
     <div class="sp-logo">硕</div>
@@ -372,7 +429,7 @@ input:focus{border-color:rgba(31,74,56,.4)}
   <button class="navbtn" id="barBack" onclick="S.backToLib()" hidden aria-label="返回书库"><span id="backIcon"></span></button>
   <div class="seal" id="barSeal">书</div>
   <div class="tt" id="barTitle">法硕一点通<small id="barSub">2027 法硕非法学 · 一站上岸</small></div>
-  <button class="chip" id="verChip" onclick="S.showVer()">v1.0.0.3</button>
+  <button class="chip" id="verChip" onclick="S.showVer()" title="版本记录">v1.1.1.9</button>
 </header>
 
 <main id="stage">
@@ -434,7 +491,56 @@ input:focus{border-color:rgba(31,74,56,.4)}
 'use strict';
 /* 版本号单一事实来源：四段 主.次.修.序，每次发布只 +1，严禁跳号；
    所有显示与检测都引用 APP_VER，不再各处写死 */
-var APP_VER='1.0.0.3';
+var APP_VER='1.1.1.9';
+/* 账号库地址：提到最前面定义，页面早期（还读不到后面的代码时）发请求也不会变成 undefined */
+var SB_URL='https://lbykbafnkhwxqtfuaoio.supabase.co';
+var SB_ANON='sb_publishable_Jo6sLcvuEpRQEbMJ6nnOHQ_sxA_U5nL';
+/* 视口高度自校正：个别机型上 100%/100dvh 会短于真实可用高度，导致内容区没铺满、底栏与屏幕底之间露出空白。
+   实测偏小时才用像素高度覆盖，正常环境完全不干预。*/
+(function(){
+  function fitVh(){
+    try{
+      var root=document.documentElement, vv=window.visualViewport;
+      var h=Math.round(vv&&vv.height?vv.height:window.innerHeight);
+      var bh=Math.round(document.body.getBoundingClientRect().height);
+      var sy=Math.round((window.screen&&window.screen.height)||0);
+      var out=(sy>0&&h>0)?(sy-h):0;
+      document.body.classList.toggle('lowvp', out>40&&out<240);
+      /* 安全区一律照系统给的用，不自作主张补任何数值：
+         单科版就是"系统给 0 就贴到底"，多补一寸，底栏就会被顶到半空 */
+      try{
+        root.style.removeProperty('--safe-b');
+        root.style.removeProperty('--safe-t');
+      }catch(e){}
+      /* 非满屏时系统已经把底部那一条排除在可视区之外了，再叠 env() 的 Home 条高度
+         等于把底栏往上顶两次：这种模式下一律归零，让底栏真正落到可视区最底部 */
+      try{ if(out>=40) root.style.setProperty('--safe-b','0px'); }catch(e){}
+      /* 满屏（含状态栏那一条）时部分机型 env(safe-area-inset-top) 给 0，
+         此时顶部会被状态栏文字压住：只在"确实是满屏却拿不到安全区"时补固定值，
+         不归零、不覆盖系统给的值 */
+      try{
+        var pt=0,pr=document.getElementById('saProbe');
+        if(pr) pt=Math.round(pr.getBoundingClientRect().height);
+        if(out<40 && pt<20) root.style.setProperty('--safe-t','54px');
+      }catch(e){}
+      /* 页面底色渐变只铺到底栏上沿：按文档实际高度算像素，剩下的面积交给底栏同色 */
+      try{
+        var footH=68, docH=h, fill=(docH>0)?Math.max(0,Math.round(docH-footH)):0;
+        if(fill>0) document.body.style.backgroundSize='100% '+fill+'px';
+      }catch(e){}
+      if(h>0&&bh>0&&(h-bh)>2){ root.style.setProperty('--vhpx',h+'px'); }
+      else{ root.style.removeProperty('--vhpx'); }
+    }catch(e){}
+  }
+  window.__fitVh=fitVh;
+  function boot(){ fitVh(); setTimeout(fitVh,120); setTimeout(fitVh,400); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  window.addEventListener('resize',fitVh);
+  window.addEventListener('pageshow',fitVh);
+  window.addEventListener('orientationchange',function(){ setTimeout(fitVh,150); setTimeout(fitVh,500); });
+  if(window.visualViewport){ try{ window.visualViewport.addEventListener('resize',fitVh); }catch(e){} }
+})();
 /* 版本辅助存储前缀：必须在顶部定义，因为启动段的 bootVer 会立即引用（变量赋值不提升）*/
 var VER_LS='yidiantong.shell.ver';
 var ICONS={
@@ -487,18 +593,400 @@ function ic(name,fill){
 function tabIcon(id,fill){ return ic(TAB_ICON[id]||'question',fill); }
 
 var LS='yidiantong.shell.v1';
+/* 新加科目的底栏：总览 / 速览 / 背诵 / 统计 */
+var TAB4=[{id:'home',n:'总览'},{id:'browse',n:'速览'},{id:'recite',n:'背诵'},{id:'me',n:'统计'}];
+var TAB5=[{id:'home',n:'总览'},{id:'browse',n:'速览'},{id:'recite',n:'背诵'},{id:'wheel',n:'大轮盘'},{id:'me',n:'统计'}];
 var BOOKS=[
-  {id:'fz',name:'法制史',seal:'史',color:'#1F4A38',url:'https://aka.doubaocdn.com/s/48PUdXVZX3',
-   desc:'169 考点 · 3561 条 · 6.70 MB',tabs:[{id:'home',n:'总览'},{id:'browse',n:'速览'},{id:'recite',n:'背诵'},{id:'topic',n:'专题'},{id:'quiz',n:'刷题'},{id:'me',n:'我的'}]},
-  {id:'zz',name:'政治',seal:'政',color:'#A8432F',url:'https://aka.doubaocdn.com/s/QVBGvNu9yZ',
-   desc:'100 考点 · 596 题 · 1.12 MB',tabs:[{id:'home',n:'总览'},{id:'browse',n:'速览'},{id:'recite',n:'背诵'},{id:'topic',n:'专题'},{id:'quiz',n:'刷题'},{id:'me',n:'我的'}]},
-  {id:'en',name:'英语大作文',seal:'英',color:'#8C8578',url:'https://aka.doubaocdn.com/s/DbSSFtLR2y',
-   desc:'132 短语 · 六大方面 · 图表词汇 + SRS',tabs:[{id:'today',n:'今日'},{id:'words',n:'词库'},{id:'drill',n:'测试'}]}
+  {id:'fz',name:'法制史',seal:'史',color:'#1F4A38',url:'packs/fz.html',
+   desc:'169 考点 · 3561 条 · 6.70 MB',tot:169,ents:3561,tabs:[{id:'home',n:'总览'},{id:'browse',n:'速览'},{id:'recite',n:'背诵'},{id:'topic',n:'专题'},{id:'quiz',n:'刷题'},{id:'me',n:'我的'}]},
+  {id:'zz',name:'政治',seal:'政',color:'#A8432F',url:'packs/zz.html',
+   desc:'100 考点 · 596 题 · 1.12 MB',tot:100,ents:596,tabs:[{id:'home',n:'总览'},{id:'browse',n:'速览'},{id:'recite',n:'背诵'},{id:'topic',n:'专题'},{id:'quiz',n:'刷题'},{id:'me',n:'我的'}]},
+  {id:'en',name:'英语大作文',seal:'英',color:'#8C8578',url:'packs/en.html',
+   desc:'404 张卡 · 六大方面 · 0.35 MB',tot:404,ents:404,tabs:[{id:'today',n:'今日'},{id:'words',n:'词库'},{id:'drill',n:'测试'}]},
+  {id:'fl',name:'法理学',seal:'理',color:'#33506B',url:'packs/fl.html',
+   desc:'177 个考点 · 6 章 · 大轮盘框架',tot:177,ents:177,tabs:TAB5},
+  {id:'xf',name:'宪法',seal:'宪',color:'#6B4655',url:'packs/xf.html',
+   desc:'84 条口诀 · 7 章 · 马峰救命版',tot:84,ents:84,tabs:TAB4},
+  {id:'xc',name:'刑法法条分析',seal:'刑',color:'#5A3A2E',url:'packs/xc.html',
+   desc:'168 法条分析 · 202 选择题 · 车润海',tot:168,ents:370,tabs:[{id:'home',n:'总览'},{id:'browse',n:'速览'},{id:'recite',n:'背诵'},{id:'quiz',n:'刷题'},{id:'me',n:'统计'}]},
+  {id:'mf',name:'民法法条分析',seal:'民',color:'#3A5A40',url:'packs/mf.html',
+   desc:'96 道法条分析 · 7 章',tot:96,ents:96,tabs:TAB4}
 ];
 
 /* ---------- 更新日志（最新一条版本号必须等于 APP_VER）---------- */
 var KIND={feat:'新增',fix:'修复',ui:'界面',opt:'优化'};
 var CHANGELOG=[
+  {v:'1.1.1.9',d:'2026-12-18',kind:'fix',sum:'修复法理学大轮盘打不开；轮盘改为随站点托管',items:['大轮盘的页面地址此前是临时短链，过期后只显示一行 url is expired','现在轮盘文件随站点一起托管，和七科内容同一来源，不会再过期','如果以前进过大轮盘看不到内容，更新后重新打开一次即可']},
+  {v:'1.1.1.8',d:'2026-12-13',kind:'fix',sum:'修复打不开：全部内容改为仓库直连托管，不再走会过期的临时短链',items:['此前的短链托管有效期很短，过期后整站加载失败、各科都进不去','七科内容、管理后台、图标全部改为随站点一起托管，从此不会再出现链接过期','版本信息改为随站点同步，更新检测不再受影响']},
+  {v:'1.1.1.7',d:'2026-12-05',kind:'feat',sum:'刑法新增「刷题」：车润海选择题精选题 202 道，可点选作答、判对错、看解析、错题重练',items:['单选 168 道、多选 34 道，题干＋四个选项＋参考答案＋逐项解析齐全','点选项即判分：正确项标绿、错选标红，判分后展开考查目标与逐项分析','支持顺序练习、随机练习、错题重练；答完出正确率与对错统计']},
+  {v:'1.1.1.6',d:'2026-12-05',kind:'fix',sum:'修复英语大作文、政治两本「内容加载失败」：原 CDN 链接过期，已更换为有效新链',items:['英语大作文、政治两本旧链接返回 url is expired（403），点进去即报错页','已用本地原包重新上传，内容、进度记录均不受影响']},
+  {v:'1.1.1.5',d:'2026-12-03',kind:'fix',sum:'刑法法条分析还原老师红蓝紫三色标注，刑法、民法两本按法条／设问／答案分层重排',items:['刑法：红色为答案与设问重点、紫色为需关注的未背诵内容、蓝色为重点题目，三色色标按原书逐题还原','法条原文独立成块，设问加粗分段，答案行距放宽，背诵页与速览页同一套版式','民法：同步改为法条块＋加粗设问＋分层答案的排版；扫描件无老师标色，保持纯文本']},
+  {v:'1.1.1.4',d:'2026-12-03',kind:'feat',sum:'新增刑法、民法两本「法条分析」；宪法补入宪法典重点法条 28 条',items:['刑法法条分析：168 道，按总则、分则两章排，每题含法条原文、设问与参考答案','民法法条分析：96 道，按总则、物权、合同、人格权、婚姻家庭、继承、侵权责任七章排','宪法在原 56 条口诀基础上，补入宪法典重点法条 28 条（总纲 16、公民基本权利 12），共 84 条 7 章']},
+
+  {v:'1.1.1.3',d:'2026-12-01',kind:'fix',sum:'修掉切标签时顶栏下方空一块的问题：宪法、法理学从总览滑过再进速览，残留的滚动位置把新页面顶了上去，现已回到顶部',items:['切到「速览 / 背诵 / 统计」等标签时，先回到页面顶部，不再带着上一页的滚动位置','宪法、法理学两个包同一问题一并修复；法制史、政治本来就有各标签独立的滚动记忆，不受影响']},
+
+  {v:'1.1.1.2',d:'2026-11-29',kind:'fix',sum:'宪法第 42 条口诀被从「省政府」中间劈开，已接上；错字一并修正',items:['标题「民主自治」改为「民族自治地方」，口诀整句接到标题：…减税批准省政府，边贸口岸国务院，公安批准国务院，不交流自治县','原来掉进正文开头的「府，」已收回口诀，正文从第（1）项正常开始','财政一项按《民族区域自治法》第 34 条订正：自治州、自治县决定减税或者免税，须报省、自治区、直辖市政府批准','正文错字清理：「批批准」→「批准」、折行残留的「执 行」「公安 部门」已连回']},
+
+  {v:'1.1.1.1',d:'2026-11-29',kind:'fix',sum:'两道秦朝真题的选项补全了，明朝会审五条按原书顺序重新排过',items:['秦·刑罚 2015年单选第32题「属于耻辱刑」，A、C 两项原来只剩一个字，现为「A.髡刑」「C.赀刑」，答案仍为 A','秦·刑罚 2012年单选第34题「属于秦朝作刑」，A、C 两项补全为「A.髡刑」「C.赀刑」，原「货刑」为错字，答案仍为 D 城旦舂','明·会审制度：原来「朝审」标题排在正文之后、「大审」的定义句甩到热审后头，现按书 P141—P142 重排为三司会审／九卿会审（圆审）／朝审／大审／热审五条','九卿会审补回参与人与「三讯四讯不服再请旨」的完整表述']},
+
+  {v:'1.1.1.0',d:'2026-11-29',kind:'fix',sum:'把跨页表格的后半张接上了：罪名、官吏管理、婚姻、诉讼（三）、宪法·南京国民政府这五处复盘，原来只给到前半张，表断在这里',items:['第四章 罪名：补上 P58 的「十恶与六杀」续表，罪名表不再断在汉朝那半张','第七章 官吏管理：补上 P103 的「监察」「退休」两段，选官/任用/考核之后能接着看','第八章 婚姻：原来跳过 P117 直接接 P118，现在三页连排，缔婚限制与解除一路到底','第十章 诉讼（三）：补上 P144 的「翻异别勘」续表','下编 宪法·南京国民政府：补上 P162 的「各立宪文件政权组织形式」对比表','续页一律排在主图后面，标题上标清页码，点整张能放大看']},
+  {v:'1.1.0.9',d:'2026-11-28',kind:'fix',sum:'第七章「地方行政区划」的复盘背诵原来只放了后半页，现在把前半页（P95）接在卡片里，和 P96 连起来看',items:['之前卡片直接跳到 P96，前一段沿革（西周至清的地方层级、监司分司）看不到','现在同一张卡片里先 P95 再 P96，标题页码标成 P95–96','以后同一节复盘跨页的，都按这个方式接上']},
+  {v:'1.1.0.8',d:'2026-11-28',kind:'fix',sum:'专题「复盘·一览」和「知识表」的书页图不再整屏硬扛：换成手机尺寸的图、进屏才加载、滑走就释放，裂图和卡顿一起修',items:['之前一屏同时解码二十多张 1400px 整页图，单张解码内存十几到二十几兆，手机上内存一顶就变问号','现在按屏宽出图，单张解码降到四分之一左右，滑出视野的图自动释放','任何一张取不到时会自动重试两次，仍失败可点图再取，不再只留一个问号']},
+  {v:'1.1.0.7',d:'2026-11-28',kind:'ui',sum:'全站口径统一：以前多处写“云端”，现在一律说“账号里”',items:'登录页、我的页、退出提示、设备上限、常见问题、同步提示都改成账号口径|意思不变，换设备或清缓存后进度都在账号里，用同一个邮箱登录就能接回来'.split('|')},
+  {v:'1.1.0.6',d:'2026-11-28',kind:'ui',sum:'登录页和设备提示里原来直说“云端”，现在改成说“账号里”，看着不那么像技术文档',items:'登录页、登录过期提示、设备上限说明、封禁说明里的话改成日常说法|意思不变：东西存在账号里，换设备或清缓存不会丢'.split('|')},
+  {v:'1.1.0.5',d:'2026-11-28',kind:'ui',sum:'刷题页和错题本的入口叫法统一了，出题设置里那几句技术说明换成了日常说法',items:'刷题页、错题本、出题设置的入口改用同一套叫法|设置页里的技术名词换成普通描述，不再显得生硬|法制史与政治两科同步改齐，英语包本来没有这块'.split('|')},
+  {v:'1.1.0.4',d:'2026-11-28',kind:'fix',sum:'「退出登录」按钮以前点了完全没反应，这次修好了；版本号改回四个数字逐位进位（到 9 之后往前进一位）',items:['「我的」页那个「退出登录」以前是坏了：点了什么都不发生，也不会退出；现在点了会真的退出，并立刻回到访客状态','版本号规则纠正：每段只走 0—9，到 9 就往左进一位，不再出现 9 以上的数；本次为 1.1.0.4，之前四次发布也一并归位为 1.1.0.0～1.1.0.3'.split('|')]},
+  {v:'1.1.0.3',d:'2026-11-28',kind:'fix',sum:'书库顶栏那个版本号小标签不再写死旧号，跟着版本自动对上',items:['以前顶栏右上角那个「v1.0.9.10」是写死的，不管你更新到哪一版它都不动，看着就像版本错了；现在它跟当前版本同步','版本记录页、我的页里的版本号本来就跟当前版本一致，这次也再核了一遍'.split('|')]},
+  {v:'1.1.0.2',d:'2026-11-27',kind:'fix',sum:'整本书都换成长期有效的图：背诵一本通 209 页、精讲本「照书看」370 页全部换新',items:['背诵一本通「📖 整页原书」209 页全部重发，翻到任何一页都是清楚的原书页，不再中途卡在破图上','精讲本「照书看」370 页（原来只换过 76 页）剩下 294 页补齐，整本从头翻到尾都能看图','上一版已修的专题图表、知识表、一图流原页不受影响，继续保持新地址'.split('|')]},
+  {v:'1.1.0.1',d:'2026-11-27',kind:'fix',sum:'法制史里的原书图表全部能显示了：不再是一堆「图片加载不出来」的破图',items:['专题「复盘·一览」21 张、"知识表" 70 张、"一图流原页" 6 张，以前卡片里的图地址会过期，过期后就是一张蓝色破图，现在换成长期有效的地址，点开放大也正常','专题里那 108 张从原书裁下来的图表（五刑加减等、数罪并罚、中枢机构、文景帝刑制改革表这些）也全部重发了一遍，一屏刷下来不再中间夹几个破图','"一图流原页"原来左右两半的图丢了一半，只剩左半张；现在直接给完整整图，一张就能看全','背诵一本通里 7 处整页原书的入口同步换了新地址'.split('|')]},
+
+  {v:'1.1.0.0',d:'2026-11-26',kind:'fix',sum:'法制史背诵一本通：汉·文景帝刑制改革表改回原书裁图',
+   items:'表里「晾刑（墨刑）改为毙钳城旦舂」是错的（应为「黥刑（墨刑）改为髡钳城旦舂」），「刑改为笞三百」缺了「劓」字，「《篝令》」也应是「《箠令》」，而且四列数据被挤得错位|现在整张换成原书 P77 的表：行首「刑制改革」+ 文帝时期／景帝时期（两列）／东汉初期，黥—劓—斩左趾—斩右趾 四行怎么改一目了然'},
+  {v:'1.0.9.9',d:'2026-11-26',kind:'fix',sum:'法制史背诵一本通：绪论结构图、西周嫡长子继承图改回原书裁图，立法时间线修补',
+   items:'绪论「“科学”学科门类结构图」和「各个历史时期时间轴」原来是一大段堆在一起的文字，现在分别是原书两张裁图，科学—人文社会科学—法学—法律史学—中国法制史的分支和 1840／1949 两个分界都能看清|西周「嫡长子继承制度逻辑示意图」原来指向错了一页（显示的是周礼那页），现在回到原书 P22，天子→诸侯→卿大夫→士→平民的「诸子下行、嫡长子横传」图完整，同时删掉了图下面重复的一行小表|南京国民政府「立法阶段」那条时间线原来被 OCR 弄成「→→」「一1935年」这种乱箭头，现在是一条干净的 1928刑法→1930民法→1931民诉→1935刑法/刑诉/民诉→1947宪法；顺带把被并进注释里的「第二阶段（1937—1945）」正文拆回独立段落'},
+  {v:'1.0.9.8',d:'2026-11-26',kind:'fix',sum:'法制史背诵一本通：唐「议请减赎当」五种特权法的两张对比表，改回原书裁图',
+   items:'原来只有一句「五种官僚特权法的适用对比参见下表」，表本身是散的；现在换成原书 P75 两张表：①官爵品级 1 品／2-5 品／6-7 品／8-9 品 × 八议／上请／减一等／赎／当 的适用矩阵（含「十恶除外」「减后还可赎当」「私 2 公 3」这些细节）；②各品级对应的家属范围与享受特权（上请／例减／赎）|两张表都能看清哪一档能享哪一项，比一句“参见下表”实用'},
+  {v:'1.0.9.7',d:'2026-11-26',kind:'fix',sum:'法制史背诵一本通：明朝中枢机构那张图也改回原书裁图（皇帝—内阁／六部／通政使司／五军都督府／都察院／六科／大理寺／厂卫）',
+   items:'原来这一段是「皇帝最高权力」+ 一串部门名横排，看不出层级；现在是原书 P94 的整张结构图，八个机构的性质标注（决策／执行／收发奏章／军事／监察／监察六部／复核／特务）都在|同类问题还剩：清末民国那段法典时间线箭头、唐「五种官僚特权法」对比表、绪论「学科门类」结构图、西周嫡长子继承示意，按顺序继续换'},
+  {v:'1.0.9.6',d:'2026-11-26',kind:'fix',sum:'法制史背诵一本通：五刑加减等、数罪并罚、秦汉中枢、北宋二府三司这些图，改回直接看原书裁图（不再用转错的文字版）',
+   items:'五刑之加减等示意图：原来是一段我自己转写的文字，现在直接放原书那一页的裁剪图（加等/减等两条阶梯都在）|数罪并罚图例：同上，按原书的「两罪俱发／后发漏罪／后发新罪」树状图呈现|西汉初中枢三图（秦／西汉初／西汉中期）：原来被压成一串「太尉丞相御史大夫太常光禄勋…」，现在是一整块原书结构图|北宋「二府三司」中枢图：原来「皇帝享有最高权力形同虚设三省中书省…」全挤成一行字，现在恢复原图|表格不再被误判成「乱表」直接折叠：单个格子 60 字以内照常显示成表格'},
+  {v:'1.0.9.5',d:'2026-11-26',kind:'fix',sum:'法制史背诵一本通对着原书全量比对：又揪出 85 处「笞」被认成「答」，还有几段被压扁的表格清回原样',
+   items:'「答」当「笞」用的地方全书再扫一遍，补回 85 处：考点名《易答条例》改回《易笞条例》，「答杖刑」改回「笞杖刑」，「一亩答十」改回「笞十」，「毋答掠」「答臀」「鞭答」「答捶」「累决答、杖」一并改回|「以欺许行为」改回「以欺诈行为」；「民为固本」改回「民为邦本」；「至未造而极」改回「至末造而极」；「怵怅之心」改回「怵惕之心」；「驳囘原省」改回「驳回原省」；「单行法规辈」改回「单行法规等」；「诸赉禁物」改回「诸赍禁物」；「篝长五尺」改回「箠长五尺」；宫崎骏那条「畸」统一成「崎」|唐·五刑加减等一节，原来刷屏的碎字（「流流纹」「徒一徒两年年半2000里」「五刑答10管20答30」等 6 块）删掉，换回一条能读的加减等示意图|唐·数罪并罚一节同样的 4 块碎字清掉，只留完整那条「记忆线索」|《北齐律》《开皇律》对比原来被压成一行乱码，现在拆回真表格：篇目／条文／总则／罪名／刑种，北齐 12 篇 949 条、开皇 12 篇 500 条|全书 18 个只有标签没有内容的空框（如孤零零一个「［记忆线索］」）一并清掉'},
+  {v:'1.0.9.4',d:'2026-11-26',kind:'fix',sum:'法制史再校一层：枷号、敕令、城旦舂这类认错的字也改齐了',
+   items:'「枷号」被认成「伽号」的 7 处改回；「敕令」被认成「救令」的 5 处改回|「城旦舂」被认成「城旦春」的 8 处改回——舂是捣米的舂，不是春天的春|「自己」被认成「自已」的 20 处改回；选项里把「笞刑」认成「苔刑」的那处也改回|清「告诉的限制」里有一条把四个要点挤成一行的残段删掉了|「（202修改）」这种没认全的标记补成「（2023修改）」，不再原样显示在正文里'.split('|')},
+  {v:'1.0.9.3',d:'2026-11-26',kind:'fix',sum:'法制史正文又校了一遍：改掉一批扫描认错的字，清掉几处重复碎段',
+   items:'「笞刑」被扫描认成「答刑」的地方全部改回（21 处），连带「笞三百／笞五百」这类写法一起对齐|「入夫家」被认成「人夫家」、「不入言而腹诽」被认成「不人言」、「廷尉张释之」被认成「廷村」、「孝悌力田」被认成「孝梯」，还有一处地名里多出来的句点，都改了|文帝废肉刑那段补回缺字：黥刑（墨刑）改为髡钳城旦舂、劓刑为笞三百、斩左趾为笞五百；那道真题的选项「刑」也改回「劓刑」|曹魏律四条原来「第二」落在「第四」后面，现在按第一、第二、第三、第四排，记忆口诀单独一行|唐的告诉限制、明的诉讼特点里混进来的重复碎句删了；「诉讼制度的特点」「会审制度」不再跟后面第一条挤在同一行|顺手把枷号、发遣、奸宄、李悝、《大诰》这些扫描常见错字也改齐'.split('|')},
+  {v:'1.0.9.2',d:'2026-11-26',kind:'ui',sum:'大轮盘切走再回来不用重新加载；速览能一次全展开',
+   items:['大轮盘页留在后台，从速览、背诵切回来瞬间就到，不再等一遍加载','速览加了「全部展开 / 全部收起」，想通读一遍不用一条条点',
+    '速览顶上不再重复写一遍书名，只留「速览 · 6 章 177 个考点」','宪法第 55 条原帖只有口诀、没有讲解，那一张背面标了「讲解是按条文顺序补的」']},
+  {v:'1.0.9.1',d:'2026-11-26',kind:'ui',sum:'把法理学的大轮盘页铺满整屏，翻书、找章、调每天背多少都顺手了',
+   items:['点「大轮盘」时上一层的外壳标题收起，轮盘和思维导图占满整屏，左上留一个返回键','底部「拖动分支转圈」那行提示原来会被挤掉一行，现在完整显示',
+    '概览里点某一章，直接跳到速览里那一章并标出边框，不用自己翻','速览顶上多一排章名，点哪个跳哪个','「每天新考点」可以 − / ＋ 调，5 到 80 之间','每章第一张是总纲卡，题干后面标了「本章总纲」，不会跟章名看混']},
+  {v:'1.0.9.0',d:'2026-11-26',kind:'feat',sum:'加了两本书：法理学（大轮盘 6 章 177 个框架考点）和宪法（马峰口诀 56 条），背诵、速览、统计跟另外三科同一套规矩',
+   items:[
+    '法理学按 2027 大轮盘的六个分册拆成 177 张框架卡：正面是框架名，翻过来就是它下面有几个要点、分别是什么，正好照主观题的答法背',
+    '宪法把马峰那 56 条口诀整本收进来：正面是口诀，背面是原文解释，分五章（宪法总论、基本制度、选举与代表、地方与基层、国家机构）',
+    '两本都按墨墨那套走：记得升一档、模糊不动、忘了降一档；16 天以上还记得才算掌握；到期没清完就不推新考点',
+    '书库和学习页自动多出这两张卡，进度、正确率、待复习跟其他科一样显示，只是现在还都是 0',
+    '法理学那本还带一个「大轮盘」页：点底栏就能进你给的原版大轮盘，七张图可以缩放、点分支看细节，不是我把知识点拆成卡片那种',
+    '新书还没判过的时候，正确率写「还没有作答」用中性灰，不标红；判过之后才 60% 以上绿、不到 60% 红',
+   ]},
+  {v:'1.0.8.3',d:'2026-11-26',kind:'feat',sum:'学习页每科多一行作答成绩；从科目里退出来立刻重新取数，不再等一分钟',
+   items:[
+    '每科卡上直接写：今天判了几次、今日正确率、近两周正确率、连着几天；不用点「看明细」才看得到',
+    '正确率跟「掌握多少」是两回事：掌握看的是隔半个月还记得，正确率看的是当场判对没判对，现在分两行摆清楚',
+    '以前从科目里背完退回学习页，数字要等一分钟才更新；现在一退出来就重新取一次',
+   ]},
+  {v:'1.0.8.2',d:'2026-11-26',kind:'fix',sum:'书库和学习页终于读到真实进度：以前请求发得太早，接口地址还没就绪就发出去，一直被当成失败',
+   items:[
+    '这是从 1.0.7.x 起「明明背过却不显示」的真正根源：页面一打开就先拉一次进度，可那时接口地址还没生效，请求打到了空地址上',
+    '失败后还记了 60 秒冷却，于是这一轮怎么切页都不再重拉，看起来就是进度永远是 0',
+    '现在接口地址在页面第一行就备好，冷却也只在真正成功后才算；一进书库就是真实数字',
+    '书库里三科分别是：已背 4/169 · 今天已背 4；已背 0/100 · 今天已背 10；已背 3/404 · 待复习 3（以你自己账号为准）',
+   ]},
+  {v:'1.0.8.1',d:'2026-11-26',kind:'feat',sum:'书库首页每科多一行真实进度：已背多少、几项待复习、今天背了几次',
+   items:[
+    '以前书库只写「169 考点 · 3561 条 · 6.70 MB」这种资料信息，看不出到底背到哪了',
+    '现在每科卡上多一行：已背 4/169 · 待复习 2 · 今天已背 14；没开始背的科目只留原来那行资料',
+    '数字跟学习页同一套口径，不进科目也能一眼看出哪科欠得多',
+    '打开书库会自动取一次最新进度，不用先进学习页再回来',
+   ]},
+  {v:'1.0.8.0',d:'2026-11-26',kind:'fix',sum:'今天明明背过、学习页却还写「还没开始背」：只留了作答记录、没进背诵排期的科目卡住了',
+   items:[
+    '判定改成先看今天有没有作答记录：有就按紧凑卡显示，不再退回「还没开始背」的空卡',
+    '这种状态下三格照常给数：待复习、今天已背、新卡剩；今天已背按真实判分笔数算',
+    '分档条两侧不再并排写「没背 N 条 / 还没背过」，改成「共 N 个考点，都还没进排期」',
+    '卡片下面多一句说明：今天判了几次、正确率多少、还没进排期要先背两张',
+   ]},
+  {v:'1.0.7.9',d:'2026-11-26',kind:'fix',sum:'法制史专题里的讲义图片一直是坏图：书里引用的是相对路径，到了 App 里找不到图',
+   items:[
+    '专题里的「本节复盘背诵」「考点一览」「知识表」「一图流原页」本来是讲义扫描页，之前全显示成一张裂开的图',
+    '现在图片都指向已经发布好的图库，点开还是能放大看原页，清晰度不变',
+    '一图流的左右分屏原来缺图，这次也补上了，左右两半能接上',
+   ]},
+  {v:'1.0.7.8',d:'2026-11-26',kind:'fix',sum:'法制史的作答对错之前没跟着同步上去，正确率一直只在本机；现在同步带上了',
+   items:[
+    '背的时候其实已经把对错记下来了，但上传只挑了固定几项，对错那栏漏在外面',
+    '现在上传和读取都带上对错：换手机、清缓存之后，正确率不会再从 0 开始',
+    '两台设备同一天都背过时，各档取多的那一份，不会把已有的数字压小',
+   ]},
+  {v:'1.0.7.7',d:'2026-11-26',kind:'feat',sum:'法制史和政治也开始记对错：学习页能看今日正确率、近两周正确率',
+   items:[
+    '以前这两科只记背了几次，不看对错，所以只有英语能算正确率',
+    '现在每判一次分都记一笔对/模糊/错，学习页点「看明细」能看到今天和近两周的正确率',
+    '重学轮（把没记住的再过一遍）不重复计入，免得正确率被同一张卡拉低',
+   ]},
+  {v:'1.0.7.6',d:'2026-11-26',kind:'fix',sum:'英语书翻到第二张会白屏：账号里旧设置缺字段，模式判断成 undefined',
+   items:[
+    '表现是背到第二张卡，整块内容空白，右上角写着 undefined，点不动',
+    '原因是账号里存的设置缺「出题方式」这一项，代码直接拿来用就拿到空值；现在缺哪项补哪项，取到不认识的值就按默认走',
+   ]},
+  {v:'1.0.7.5',d:'2026-11-26',kind:'fix',sum:'英语进度一直读不出来、学习页英语块老是 0 的真正原因：云端存的是字符串，代码当对象用',
+   items:[
+    '英语这科的进度在账号里是一串文字，包和主页都直接当对象读，读出来永远空，所以换设备看不到进度、学习页英语一直是 0',
+    '现在两边都先解析再合并，换设备/清缓存也能把英语进度接回来',
+    '上一版加的「先拉再写」保护配合这一版，才不会把云端覆盖成空',
+   ]},
+  {v:'1.0.7.4',d:'2026-11-26',kind:'fix',sum:'修一个会丢进度的问题：英语包刚打开时本地还是空的，会先把云端进度盖成空，再拉取',
+   items:[
+    '表现是换设备、清缓存、或者重装之后，英语那边的进度突然全空，云端也跟着空',
+    '现在改成先拉一次云端，确认拉到了才允许往上写；拉不到会重试三次，三次都不行才放行本地保存',
+    '顺手把今日页那句话说清楚：有到期的时候不再显示「还能推 0 张」，改成「新卡额度还剩 N 张」',
+   ]},
+  {v:'1.0.7.3',d:'2026-11-26',kind:'feat',sum:'英语排队改成墨墨的顺序：到期没清完就不推新卡，清完自动接着推；三科看板同步这个口径',
+   items:[
+    '英语以前到期还有 3 张，照样再塞 25 张新卡进来；现在到期没清完，一张新卡都不推',
+    '到期清完的下一秒，本轮自动接着推今天剩下的新卡，不用你退出去再点一次',
+    '今日页按钮直接写明「先清到期 · 3 张」，不再让你猜这一轮是复习还是新学',
+    '学习页的「新卡剩」也按这条规矩算：有到期就显示 0，清完才恢复',
+   ]},
+  {v:'1.0.7.2',d:'2026-11-26',kind:'opt',sum:'只碰过但一张没背成的科目，也走紧凑卡，不铺空条空柱',
+   items:[
+    '有些科目以前点开过、记过几次，数据里留了痕迹但一张都没背成，以前照样画出空的分档条和空的七天柱',
+    '现在只要没有任何条目进入记忆档位，就当作「还没开始背」，只留一句提示加去背按钮',
+   ]},
+  {v:'1.0.7.1',d:'2026-11-26',kind:'opt',sum:'还没开始背的科目不再铺一整块空白：一张小卡说清「共多少、今天能推几张」，直接去背',
+   items:[
+    '新科目（或还没碰过的科目）以前也会画分档条和七天柱，全是空的，占一大块；现在只留一句「还没开始背」加一个去背按钮',
+    '背过之后卡片自动长成完整的样子，分档条、七天柱、到期提示都回来',
+   ]},
+  {v:'1.0.7.0',d:'2026-11-26',kind:'feat',sum:'学习页换成三科同一套墨墨式看板：今天该复习什么、新卡还剩几张、背过的都停在哪一档、未来七天有多少，一眼看清',
+   items:[
+    '以前学习页只有「已掌握 X/169」和一个百分比，看不出今天到底该干什么；现在每科一张卡：待复习几项（到期的标红）、今天已经背了多少、新卡还剩几张（剩余/上限）',
+    '每科多一条分档条：从刚学（10 分钟、1 天）一直排到记牢（60 天、30 天），背过的东西停在哪一档一目了然，旁边写明还有多少没碰',
+    '每科多一排「未来七天要复习的量」，今天的柱子标红，明天后天各多少心里有数，不会临考前突然堆一堆',
+    '顶上直接给结论：三科一共几项到期，先把到期的清掉再上新课——到期没清就不加新的，这是墨墨那套规矩',
+    '掌握的口径统一了：以前英语背过一遍就算「已掌握」，现在都按「隔 15 天以上还记得」才算；分档条按背过的条目数，掌握按考点（英语按张）算，两个数不混着说',
+    '点「看明细」能看到每一档各有多少、七天逐日多少，还写着这一科是按 10 分钟到 60 天在推，还是按 1 天到 60 天在推',
+    '英语另给近两周正确率，法制史和政治给连续打卡天数——这两科只记作答次数，不编一个正确率出来',
+   ]},
+  {v:'1.0.6.9',d:'2026-11-25',kind:'fix',sum:'书内页面不再顶到状态栏，英语的「我的」也能进去了：数据页、真题、设置都回来了',
+   items:[
+    '满屏打开时（从桌面图标进），科目页面顶到屏幕最上沿，标题和返回键被系统时间压住，滚起来像网页；现在整块下移到状态栏下面，返回键、标题都露得出来，底部也不再被手机底部那条压住',
+    '英语里点「我的」以前会被直接跳到主程序的「我的」，英语自己的那一页（数据、真题索引、设置）就再也进不去；现在点「我的」进的是英语自己的页，左上角返回照样一步回书库',
+    '英语「我的」页顶部新加「学习报告」入口，和今日页那个是同一个：今天背什么、本周目标、28 天打卡、近两周作答、记得/模糊/忘了的比例，全在里面',
+    '英语今日页那个入口改名为「数据看板 · 学习报告」，不再是孤零零一行「学习报告…看」，一眼知道点进去看什么',
+   ]},
+  {v:'1.0.6.8',d:'2026-11-25',kind:'fix',sum:'邀请码改成真码：不再是那个假的 FZ-8K2M，复制出去的就是你账号里的码，别人带空格或连字符粘贴也能兑换',
+   items:[
+    '以前没拿到真码之前，界面会先显示一个占位码（FZ-8K2M）——那串不是你的码，发给同学兑换必然失败；现在没拿到就提示「正在获取…」，不会再冒出一串假码',
+    '「复制邀请链接」在没拿到真码时不复制，避免把错链接发出去',
+    '兑换时会自动忽略空格、连字符、大小写，从链接带来的码也一样处理，粘贴成什么样都能认',
+    '抽奖页底部提示改成和实际次数一致：有次数就说「还有 N 次机会，点中间的抽就行」，真的为 0 才提示去签到',
+    '「我的」里那行「账号」改叫「邮箱」，不再和卡片标题重复',
+   ]},
+  {v:'1.0.6.7',d:'2026-11-25',kind:'opt',sum:'常见问题补上你最容易踩的三件事：设备到上限、两台设备进度不一样、桌面图标还是旧界面；界面里不再出现“云端”这种技术词',
+   items:[
+    '常见问题新增「两台设备进度不一样」：先看是不是同一个账号，再看「我的」是否显示已登录；等十来秒或重开一次即可，两边都学过时会合并取更熟的那份，不会互相盖掉',
+    '常见问题新增「桌面图标还是旧界面」：删掉图标再从站点重新添加到主屏幕一次，比清缓存靠谱',
+    '「换设备」那条补上超限的处理：超过 3 台会提示「登录设备已达上限」，解绑一台旧的下次打开就会自动登记',
+    '界面里凡是写“云端”的地方都换成“账号里/账号记录”，不是给你讲技术，只说东西在哪、会不会丢',
+   ]},
+  {v:'1.0.6.6',d:'2026-11-25',kind:'opt',sum:'学习页改成按账号里的进度算：没进过的科目也能看到真实掌握数，还会告诉你今天先复习哪一科',
+   items:[
+    '以前学习页的数字来自各科目自己上报，没点进去过的科目一律 0，看着像“什么都没学”',
+    '现在进学习页会先取一次三科在账号里的进度（一分钟内只取一次，省流量），掌握数取「科目上报」和「账号记录」里更准的那个，百分比也按掌握数算，不再死显示 0%',
+    '顶部多一行提示：今天先复习哪一科、多少项到期；三科都没到期时提示随便点一科接着学。英语是“新卡配额”不是“到期复习”，因此只统计未学张数，不参与这条提示排序',
+    '“当前签到轮次”改为“连续签到”，和「我的」页说法一致（连续签到 X 天 · 还差 Y 天满 7）',
+   ]},
+  {v:'1.0.6.5',d:'2026-11-25',kind:'fix',sum:'学习页不再出现「0 / 0」：政治和英语的分母有了正确总数，英语卡片张数也改成实际 404 张',
+   items:[
+    '以前学习页的政治、英语两行会显示「已掌握 0 / 0」——因为这两科还没上报总数时，分母就算是 0，看着像没数据',
+    '现在各科记住了自己的总数（法制史 169 个考点、政治 100 个考点、英语 404 张卡），上报之前也不会再出现 0 作为分母',
+    '书库里英语大作文的说明从旧的「132 短语」改成实际的「404 张卡」，和点进去看到的张数一致',
+    '学习页顶栏不再和页面大标题重复写“学习”，改为品牌名 + 跨科目汇总；签到轮次在账号数据回来后立即刷新，不会停在 0 / 7',
+   ]},
+  {v:'1.0.6.4',d:'2026-11-25',kind:'fix',sum:'登录设备超上限会明确提醒：当场能去解绑旧设备，不再让人以为换台手机进度就没了',
+   items:[
+    '一个账号最多同时登录 3 台设备；超过时以前只是默默不让这台登记，界面上什么都不说，看着像“引进度没同步”',
+    '现在会弹一条说明：写明是设备数量到顶了，给一个「去解绑旧设备」的入口，解完这台下次打开就自动登记',
+    '「我的 → 登录设备」那一行也会标一个红字「已达上限」，不用非等弹窗才知道',
+    '提醒 12 小时只弹一次，不会每次打开都拦一下；学习进度始终跟着账号，不受解绑影响',
+   ]},
+  {v:'1.0.6.3',d:'2026-11-25',kind:'fix',sum:'同步再稳一层：网络不好读不到账号数据时，这轮先不同步，也不会把另一边的进度盖掉',
+   items:[
+    '碰到网络抖动、账号数据读不到的那一刻，以前可能直接按本机内容写上去；现在改成这轮先不同步，等下一轮自动重试',
+    '配合上一版的自动合并，两边同时用基本不会再有进度互相覆盖的情况',
+   ]},
+  {v:'1.0.6.2',d:'2026-11-25',kind:'fix',sum:'两边同时用不再互相盖进度：桌面图标和壳里各记各的，会自动合成一份',
+   items:[
+    '以前壳里和单独装的法制史同时开着，后保存的那边会把另一边的进度盖掉；现在两边改动会自动合成，掌握状态取更熟的那个、复习排期取更晚的一次',
+    '合并只在真发生冲突时才做，平时保存不受影响；合完会提示一句「已自动合并」',
+   ]},
+  {v:'1.0.6.1',d:'2026-11-25',kind:'fix',sum:'壳里的法制史报错也能直达管理员：后台「客服」里看得到',
+   items:[
+    '在壳里打开法制史，速览或背诵里点小虫子记下的问题，按「发给管理员」后会直接进客服通道，后台客服里能看到',
+    '这一处改的是壳内法制史包，和单独打开法制史一点通是同一条通道，两边都能发出去',
+   ]},
+  {v:'1.0.6.0',d:'2026-11-25',kind:'fix',sum:'邀请与设备也接上账号：真实邀请码、填码兑换、设备自助解绑',
+   items:[
+    '邀请码不再是写死的假码：登录后从服务端申请你账号专属的那个码，邀请人数也按账号统计',
+    '邀请页新增填码入口：收到同学的码填进去就能兑换，奖励直接记到账号会员；走邀请链接打开的，登录后自动兑换一次',
+    '登录设备改成真实列表：文件名型号、最近使用时间、当前设备标记，旧手机可以自己解绑，解绑后那台要重新登录，进度不受影响',
+   ]},
+  {v:'1.0.5.0',d:'2026-11-25',kind:'fix',sum:'签到、抽奖、卡密、会员全部改成账号记账，不再只存本机',
+   items:[
+    '签到走服务端：连续天数、满 7 天送的会员，换设备也在；没登录会提示先登录，不再假装签成功',
+    '卡密真正核销：以前是本地按输入里的数字加天数，随便填都能白拿会员；现在送到服务端核对，无效或已用过都会明确说出来',
+    '抽奖由服务端开奖并扣次数：中奖的会员天数直接记到账号，转盘停在服务端给的那个奖上，不会出现本地随便刷',
+    '会员到期日以账号为准：登录后自动读回真实有效期，本机只做显示',
+   ]},
+  {v:'1.0.4.0',d:'2026-11-24',kind:'ui',sum:'学习页三科卡片可以直接点进对应的背诵页',
+   items:[
+    '学习页每张科目卡右上角都有箭头，点一下直接进该科背诵（英语进背词），不用先回书库再翻',
+    '页脚说明补上：没打开过的科目先显示 0，进去学一会儿数字就会同步',
+   ]},
+  {v:'1.0.3.0',d:'2026-11-24',kind:'ui',sum:'版本页加了一句自查提示：还是旧界面就删掉桌面图标重加',
+   items:[
+    '版本记录页里直接写清楚：桌面图标打开还是旧界面时，删掉图标重新添加才是新版，单纯清浏览器缓存不一定管用',
+   ]},
+  {v:'1.0.2.9',d:'2026-11-24',kind:'fix',sum:'修掉「我的」页自相矛盾的会员卡，英语卡片补齐文件大小',
+   items:[
+    '没登录的时候，「我的」页不会再显示一个谁都能看到的老会员到期日，改成提示登录后自动读取你账号的会员',
+    '书库里英语大作文那张卡补上文件大小，和三科其他两张卡的信息对齐',
+   ]},
+  {v:'1.0.2.8',d:'2026-11-24',kind:'fix',sum:'客服消息接进后台客服窗口，顺便修好重开掉登录',
+   items:[
+    '在线客服不再是自己跟自己聊：消息直接送到后台"客服"那一栏，管理员能看到、能直接回你，回的内容这里几秒内就出现',
+    '和法制史一点通是同一条会话：在哪边问都算一个人，不用重复描述问题',
+    '修好一个隐藏很久的问题：每次重开 App 会悄悄掉登录（认证信息读得太早，被初始化覆盖），现在重开还是登录状态',
+    '法制史进度只认法制史自己的数据，不会再被政治、英语的进度串到一起'
+   ]},
+  {v:'1.0.2.7',d:'2026-11-24',kind:'fix',sum:'在线客服的消息真的会送到后台了',
+   items:[
+    '之前客服对话只存在手机本地，聊完就断线，后台永远收不到，还自动回一句"已记录"',
+    '现在每次发送都会真的提交到后台的反馈队列，后台能看到内容和时间',
+    '发送中会显示"发送中"，成功后客服才会回话；没送出去会明确提示，并可点气泡重发',
+    '后台"反馈问题"列表里，客服消息标为【客服】在线咨询，一眼能和其他反馈分开'
+   ]},
+  {v:'1.0.2.6',d:'2026-11-24',kind:'ui',sum:'内容区铺到屏幕最底，底栏改成同色磨砂浮在上面',
+   items:[
+    '往上滑的时候，内容会一直走到屏幕最底，底栏浮在内容上方，底部不再空出一块',
+    '底栏改成与页面同色的半透明磨砂，划过时下面内容会有轻微透出，像原生系统导航',
+    '颜色仍然是米色，不会出现发白的色块'
+   ]},  {v:'1.0.2.5',d:'2026-11-24',kind:'fix',sum:'应用内"检查更新"的版本号对上了',
+   items:[
+    '应用内检查更新时读到的版本号，之前一直停在一个很旧的版本',
+    '所以会出现明明已经更新了、它还说你是旧版本的情况',
+    '现在每次发版都会同步，不会再对不上'
+   ]},
+  {v:'1.0.2.4',d:'2026-11-24',kind:'fix',sum:'修好了管理后台打不开的问题',
+   items:[
+    '上一次发布时管理后台的入口文件没取到，整页变成 404',
+    '这次把入口文件重新打包并加上了校验，取不到就不发布，不会再出现静默打不开',
+    '其余页面没有任何改动'
+   ]},
+  {v:'1.0.2.2',d:'2026-11-24',kind:'other',sum:'内部排查用的临时构建',
+   items:[
+    '这一版只是临时换了配色，用来确认底部那一块到底归谁',
+    '不对外使用，正式版本看 1.0.2.3'
+   ]},  {v:'1.0.2.4',d:'2026-11-24',kind:'fix',sum:'修好了管理后台打不开的问题',
+   items:[
+    '上一次发布时管理后台的入口文件没取到，整页变成 404',
+    '这次把入口文件重新打包并加上了校验，取不到就不发布，不会再出现静默打不开',
+    '其余页面没有任何改动'
+   ]},  {v:'1.0.2.3',d:'2026-11-24',kind:'ui',sum:'去掉调试配色，恢复米色正式版',
+   items:[
+    '临时用来定位问题的分色已经撤掉，页面回到原来的米色',
+    '底栏仍然是一块悬浮的圆角卡片，和法制史一点通一致',
+    '页面占满整屏后，底栏离屏幕底的距离和单科版一样'
+   ]},  {v:'1.0.2.1',d:'2026-11-24',kind:'fix',sum:'去掉了底栏卡片往下的厚阴影，底部不再出现一条亮带',
+   items:[
+    '底栏卡片原来往下拖了一道很长的阴影，阴影到页面底边就断了，断口上下深浅不一',
+    '现在阴影收到几乎没有，底栏和它下面的页面完全一个颜色，看不出分界',
+    '底栏位置和按钮位置都没有动'
+   ]},  {v:'1.0.2.0',d:'2026-11-24',kind:'fix',sum:'去掉了底栏被重复抬高的一段，底栏落回页面最底部',
+   items:[
+    '之前那一次改动让系统把底部那条的高度又算了一遍，底栏被顶上去了一截',
+    '现在底栏直接落在页面最底部，下面只剩系统自己那一条',
+    '顶部、内容区、各页面的位置都没有变化'
+   ]},  {v:'1.0.1.9',d:'2026-11-24',kind:'ui',sum:'底栏改回悬浮式，和法制史一样的浮在页面底部',
+   items:[
+    '底栏改成一块悬浮的圆角卡片，不再是一条通到底的长条',
+    '卡片贴着页面底部浮着，下面留一条米色，和法制史一点通一个样子',
+    '换回单科版的启动方式，让页面能占满整块屏幕，底部不再少一截'
+   ]},  {v:'1.0.1.8',d:'2026-11-24',kind:'ui',sum:'底栏和页面统一成同一种米色，底部不再出现白色块',
+   items:[
+    '底栏底色改成和页面完全一样的米色，不再是单独一条白色带',
+    '只保留顶部一条极细分隔线，导航像是页面本身的下沿',
+    '底栏一带与上下页面同色衔接，不再有割裂的色块'
+   ]},  {v:'1.0.1.7',d:'2026-11-24',kind:'ui',sum:'底栏按法制史那套来：不多留一寸，图标紧贴屏幕底部',
+   items:[
+    '去掉我之前自作主张加的底部避让，底部完全按系统给的值，系统给 0 就贴到底',
+    '底栏通栏白、图标和文字落到屏幕最底边，与法制史一致',
+    '撤掉会把底栏推出屏幕、被裁掉半截的做法'
+   ]},  {v:'1.0.1.6',d:'2026-11-24',kind:'ui',sum:'去掉与单科版不一致的安装清单，打开方式改成和单科版完全一样',
+   items:[
+    '去掉多余的安装清单，主屏打开时走单科版那套方式',
+    '底栏不再被系统预留出一段，可以真正贴到屏幕最底边',
+    '整体布局按屏幕实际高度对齐，顶栏停在状态栏下方'
+   ]},  {v:'1.0.1.5',d:'2026-11-24',kind:'ui',sum:'撤掉会让界面上下跳动的整体位移，底栏与下方同色连成一体',
+   items:[
+    '去掉会来回拉扯的整体位移，界面不再上下抖动',
+    '底栏、页面底色、屏幕最底那一段全部统一为同一色，看起来底栏一直通到屏幕最底',
+    '顶栏保持在状态栏下方'
+   ]},  {v:'1.0.1.4',d:'2026-11-24',kind:'ui',sum:'底栏真正落到屏幕最底边，顶部回到状态栏下方',
+   items:[
+    '把屏幕最底部被系统占住的那一段让出来，底栏直接贴到屏幕最底边',
+    '底栏与底部横条之间只留正常留白，图标和文字都在横条上方',
+    '顶部回到状态栏下方，不再被时间和信号压住',
+    '进出各科、打开抽屉时底栏位置保持一致'
+   ]},  {v:'1.0.1.3',d:'2026-11-24',kind:'ui',sum:'顶栏回到状态栏下方，底栏改成和单科版一致的通栏贴底',
+   items:[
+    '顶部重新按系统给的避让量排版，不再被时间和信号压住',
+    '底栏改成和单科版一样左右铺满、直接落在屏幕最底边',
+    '底栏底色与下方页面统一，不再出现颜色断层'
+   ]},  {v:'1.0.1.2',d:'2026-11-24',kind:'ui',sum:'把全屏方式改成和单科版一致：页面整块落在屏幕内，底栏底边直接落到屏幕最底，与底部横条只隔正常的留白',
+   items:[
+    '改成和单科版一样的全屏方式，页面不再被压到安全区以内，底栏能真正落到屏幕底边',
+    '底栏底部留出底部横条所需的那点空间，图标和文字不会被横条压住，也不会离得老远',
+    '内容区随之调整，顶栏不再重复叠一层状态栏高度'
+   ]},  {v:'1.0.1.1',d:'2026-11-24',kind:'ui',sum:'屏幕最底那段改由底栏的颜色铺满，底栏与屏幕底边连成一整块，下面不再出现比页面更亮的空白',
+   items:[
+    '屏幕最底那一条不再用页面底色，而是用底栏同款颜色，底栏看起来一路通到屏幕底边',
+    '页面底色渐变在底栏上沿就收住，不再和底栏抢那块地方',
+    '进科目、切夜间、打开底部弹层时，那一条同步换成对应底色，不会反光'
+   ]},  {v:'1.0.0.9',d:'2026-11-24',kind:'ui',sum:'屏幕最底下那一段改由底栏自己的颜色填满：底栏与屏幕底边彻底连成一片，不再露一条比页面更亮的带子',
+   items:[
+    '底栏底边直接落到屏幕最底，它下面那段由底栏同款颜色铺满，看起来是一条完整的底栏通到底',
+    '底栏底色调成不透明的一层，接缝处不再有深浅过渡，也不会画出一道亮线',
+    '进入科目后，屏幕最底下那段自动换成该科目的页面底色；切到夜间也跟着变深，不会露浅条',
+    '打开抽屉或底部弹层时，那段同样换成抽屉的底色，不会反光'
+   ]},  {v:'1.0.0.8',d:'2026-11-24',kind:'ui',sum:'底部导航改写为贴屏幕最底边定位，和单科版一样压在最下面，导航下方不再留一条空白带',
+   items:[
+    '底部导航改成按屏幕真实底边定位：导航底边与屏幕底边齐平，下方不再有任何空白',
+    '导航内部自带底部留白，iPhone 底部的横条区压不到图标与文字',
+    '内容区跟着接到导航上沿，任何一页滚到最底都不会多出一段空',
+    '底部弹层、提示条同样按屏幕底边对齐，不再停在半空'
+   ]},  {v:'1.0.0.7',d:'2026-11-24',kind:'ui',sum:'底部与屏幕最底完全同色收口，底栏落在页面最底边且不再有投影暗边，最下方那条亮色带彻底消失',
+   items:[
+    '页面底色下半段改为恒定收口色，与屏幕最底部的底色完全相同，两者接缝处再也看不出深浅变化',
+    '底部导航直接落在页面最底边，同时收掉向下投影，页面底部不会被压出一道暗边',
+    '抽屉的底色同样收口到同一颜色，打开时底部不再出现比正文更亮的一条',
+    '屏幕最下方的窄条由手机系统保留给底部指示区，任何网页都画不进去；现在它的颜色与页面完全一致，视觉上与页面连成一片'
+   ]},
+  {v:'1.0.0.6',d:'2026-11-24',kind:'ui',sum:'消除底部色带断层、底栏继续下压贴底，抽屉高度收紧不再顶到状态栏',
+   items:[
+    '页面底色与屏幕最底部完全衔接，底部不再出现一条颜色更浅的空白带，底栏看起来直接贴在屏幕边缘',
+    '底部导航与屏幕底的间距进一步收紧，留出的只有 iPhone 底部指示条那一条，不再有多余空档',
+    '版本记录等抽屉整体压低，标题不再被顶部状态栏压住，打开时上边不再空出一块',
+    '滚动锁定与内容区铺满保持不变，页面背景依旧拖不动'
+   ]},
+  {v:'1.0.0.5',d:'2026-11-24',kind:'ui',sum:'重做页面骨架为原生式纵向布局，顶栏、内容、底栏各占一段，底栏永远贴住屏幕底边，彻底消除下方大片空白',
+   items:[
+    '页面不再用悬浮定位去贴底，改为顶栏—内容区—底栏三段式整体铺满屏幕，底栏由布局占位，任何机型、任何状态下都不会悬空或与屏幕底之间留出空白',
+    '内容区高度自动吃满剩余空间，滚动只发生在内容区内部，背景始终不可拖动，不会出现整页橡皮筋位移',
+    '补上视口高度自校正：个别机型若系统给的可视高度偏小，会自动按真实高度铺满，避免底部露出底色',
+    '书库、学习、我的三页统一同一套骨架，底部导航左右留边、圆角悬浮质感与法制史一点通保持一致',
+    '打开科目后内容自动顶到安全区，返回时布局与滚动位置不受影响'
+   ]},
+  {v:'1.0.0.4',d:'2026-11-23',kind:'ui',sum:'彻底锁定背景滚动，消除底栏悬空/浮起，固定导航与阅读器始终贴合屏幕，原生 App 质感对齐法制史一点通',
+   items:[
+    '锁定整个页面背景，禁止 iOS 橡皮筋式整体拖动：静止时底部导航不再被顶起、悬空，下拉空白处也不会出现布局漂移',
+    '顶部栏、底部导航、阅读器翻页栏等固定区域不再响应拖动，只有内容区与扫描页区域可滚动，滚动到边界也不向背景传递',
+    '原书阅读器打开期间底层页面完全固定，底部翻页栏始终贴合屏幕底边，不再露出背景色，顶部关闭按钮稳定可点',
+    '书库、我的抽屉、科目内各页面滚动结构统一，滑动手感与法制史一点通一致'
+   ]},
   {v:'1.0.0.3',d:'2026-11-23',kind:'fix',sum:'修复更新提示条藏不净、底部挤出一截墨绿横条的问题；原书阅读器顶栏避让灵动岛，关闭按钮恢复可点',
    items:[
     '修复更新提示条在带安全区的机型上隐藏位移不足、顶部一截墨绿色始终露在屏幕底部的问题：隐藏位移改为随安全区自适应，并在隐藏时彻底不可见、不拦截触摸',
@@ -543,8 +1031,8 @@ function dateAdd(dstr,n){
 /* ---------- 存储 ---------- */
 function load(){try{var r=localStorage.getItem(LS);return r?JSON.parse(r):null}catch(e){return null}}
 function save(){try{localStorage.setItem(LS,JSON.stringify(ST))}catch(e){}}
-var DEF={vip:8,vipUntil:'2026-12-01',signDays:2,signedDate:'',daily:0,dDate:'',pInvite:0,invite:0,
-  invCode:'FZ-8K2M',fzPct:0,zzPct:0,enPct:0,lastBook:'fz',lastTab:'',
+var DEF={vip:0,vipUntil:'',signDays:0,signedDate:'',daily:0,dDate:'',pInvite:0,invite:0,
+  invCode:'',fzPct:0,zzPct:0,enPct:0,lastBook:'fz',lastTab:'',
   theme:{fz:100,night:false},stats:{},chat:[],
   act:{on:true,off:'活动暂时关闭，已经抽到的不会收回',signTickets:1,inviteOn:true,inviteTickets:0,inviterDays:0,inviteeDays:0}};
 var ST=load()||{};
@@ -627,12 +1115,31 @@ function flushPending(id){
     send(id,{t:'tab',id:t});
   }
 }
+/* 屏幕最底下那条（网页画不到的高度）由页面底色填满：默认填成底栏颜色，
+   底栏就与屏幕底连成一片；抽屉/书内/阅读器各自改成对应底色 */
+var GAPFILL={bar:'#F4F1E7',paper:'#F4F1E7',ink:'#0b0d0c'};
+var PACKPAPER={};
+function setGapFill(k){
+  var c = (typeof k==='string' && (k.charAt(0)==='#'||k.indexOf('rgb')===0)) ? k : (GAPFILL[k]||GAPFILL.bar);
+  try{
+    document.documentElement.style.setProperty('background-color',c,'important');
+    document.body.style.setProperty('background-color',c,'important');
+  }catch(e){}
+}
+function gapByState(){
+  if(document.body.classList.contains('inbook')){
+    var c=PACKPAPER[ST.book]; return c||'paper';
+  }
+  return 'bar';
+}
+setGapFill('bar');
 function showFrame(id){
   Object.keys(FR).forEach(function(k){ FR[k].el.classList.add('off'); });
   var rec=ensure(id); if(!rec) return;
   rec.el.classList.remove('off'); rec.use=++seq;
   /* 沉浸式：壳横条整条隐去，包内顶栏成为唯一顶部，返回键融入包内 */
   document.body.classList.add('inbook');
+  setGapFill(PACKPAPER[id]||'paper');
   $('reader').classList.add('on');
   $('lib').style.display='none';
   evict(id);
@@ -712,31 +1219,232 @@ function libHtml(){
       :'<button class="go" onclick="S.open(\''+b.id+'\')">打开'+ic('arrow-right')+'</button>';
     var badge=(ST.lastBook===b.id&&!b.soon)?'<i class="last">上次</i>':'';
     return '<div class="bk"><i class="spine" style="background:'+b.color+'">'+esc(b.seal)+'</i>'+
-      '<div class="meta"><b>'+esc(b.name)+badge+'</b><span>'+esc(b.desc)+'</span></div>'+btn+'</div>';
+      '<div class="meta"><b>'+esc(b.name)+badge+'</b><span>'+esc(b.desc)+'</span>'+bkProg(b)+'</div>'+btn+'</div>';
   }).join('');
   var last=book(ST.lastBook);
-  return '<div class="h1">我的书目</div><div class="sub">2027 法硕非法学 · 已开放 3 科 · 会员全科通用</div>'+
+  return '<div class="h1">我的书目</div><div class="sub">2027 法硕非法学 · 已开放 '+BOOKS.filter(function(x){return !x.soon;}).length+' 科 · 会员全科通用</div>'+
     '<div style="margin-top:12px">'+rows+'</div>'+
     (last&&!last.soon?('<div class="card tappable"><div class="row" style="padding:0" onclick="S.open(\''+last.id+'\')"><span style="font-size:12.5px;color:var(--ink3)">继续上次</span><span class="lt" style="gap:7px"><b style="font-size:13.5px">'+esc(last.name)+(ST.lastTab?' · '+esc(ST.lastTab):'')+'</b><span class="chev">'+ic('caret-right')+'</span></span></div></div>'):'')+
     '<div class="card" style="background:rgba(28,71,53,.06);border-color:transparent">'+
       '<div style="font-size:12.5px;font-weight:600;color:var(--green)">一个账号，全科通用</div>'+
       '<div class="hint" style="margin-top:5px">会员、签到、抽奖、邀请、客服在所有科目间通用，无需重复开通。</div></div>';
 }
+function bkProg(b){
+  var cs=(ST.cloudStat&&ST.cloudStat[b.id])||null;
+  if(!cs||b.soon||!cs.tot) return '';
+  var pct=Math.max(0,Math.min(100,Math.round((cs.mastered||0)/cs.tot*100)));
+  var t='已背 <b>'+cs.recite+'</b>/'+cs.tot+(cs.due?(' · 待复习 '+cs.due):'')+(cs.today?(' · 今天已背 '+cs.today):'');
+  return '<span class="prog">'+t+'</span>';
+}
+function statOf(id){
+  var it=(ST.stats&&ST.stats[id])||{}, cs=(ST.cloudStat&&ST.cloudStat[id])||{};
+  var b=book(id)||{};
+  var tot=it.total||b.tot||0;
+  var rec=Math.max(it.recite||0, cs.recite||0);
+  var due=Math.max(it.due||0, cs.due||0);
+  var pct=Number(ST[id+'Pct']||0); if(!pct&&tot) pct=Math.round(rec/tot*100);
+  return {tot:tot,rec:rec,due:due,pct:Math.max(0,Math.min(100,pct))};
+}
+/* ---------- 墨墨式看板：三科同一套口径 ---------- */
+var MM_SPEC={
+  en:{lab:['未学','1天','2天','4天','7天','15天','30天','60天'],master:5},
+  fz:{lab:['未学','10分','30分','12时','1天','2天','4天','8天','16天','30天','60天'],master:8},
+  zz:{lab:['未学','10分','30分','12时','1天','2天','4天','8天','16天','30天','60天'],master:8},
+  fl:{lab:['未学','10分','30分','12时','1天','2天','4天','8天','16天','30天','60天'],master:8},
+  xf:{lab:['未学','10分','30分','12时','1天','2天','4天','8天','16天','30天','60天'],master:8}
+};
+function mmDay(off){ var d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+(off||0)); return d.getTime(); }
+function mmKey(ms){ var d=new Date(ms); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function mmStreak(alive){
+  var s=0,i;
+  if(alive(mmDay(0))){ for(i=0;i<400;i++){ if(alive(mmDay(-i))) s++; else break; } }
+  else { for(i=1;i<400;i++){ if(alive(mmDay(-i))) s++; else break; } }
+  return s;
+}
+function mmOne(id,data){
+  var sp=MM_SPEC[id]||MM_SPEC.en, bk=book(id)||{}, tot=bk.tot||0, ents=bk.ents||tot;
+  var now=Date.now(), DAY=86400000, eod=mmDay(1)-1, n=sp.lab.length, i;
+  var o={id:id,tot:tot,lab:sp.lab,buckets:[],dueNow:0,due7:[0,0,0,0,0,0,0],learned:0,mastered:0,
+    todayN:0,newQuota:0,newLeft:0,used:0,streak:0,acc:null,planN:0,doneN:0,has:!!data,ents:ents};
+  for(i=0;i<n;i++) o.buckets.push(0);
+  var d=data||{}, k, r, q, sk, n2, g, dk;
+  if(id==='en'){
+    var c=d.c||{}, hist=d.st||{};
+    o.newQuota=(d.set&&d.set.newPerDay)||25;
+    for(k in c){
+      r=c[k]||{}; var L=Math.min(7,Math.max(0,Math.round(r.lv||0)));
+      if(L<=0) continue;
+      o.learned++; o.buckets[L]++;
+      if(L>=sp.master) o.mastered++;
+      if(r.due){
+        if(r.due<=now) o.dueNow++;
+        var df=r.due<=eod?0:Math.ceil((r.due-now)/DAY);
+        if(df>=0&&df<=6) o.due7[df]++;
+      }
+    }
+    o.buckets[0]=Math.max(0,tot-o.learned);
+    var tk=hist[mmKey(now)]||{};
+    o.todayN=tk.all||0; o.used=tk.n||0; o.newLeft=Math.max(0,o.newQuota-o.used);
+    var ok14=0,all14=0,h1;
+    for(i=13;i>=0;i--){ h1=hist[mmKey(mmDay(-i))]||{}; ok14+=(h1.ok||0); all14+=(h1.all||0); }
+    o.acc=all14?Math.round(ok14/all14*100):null; o.acc14=o.acc;
+    o.streak=mmStreak(function(ms){ var h2=hist[mmKey(ms)]||{}; return (h2.all||0)>0; });
+  } else {
+    var status=d.status||{}, due=d.due||{}, srs=d.srs||{}, log=d.log||{}, td=d.today||{};
+    var perMin={}, cnt=0;
+    for(q in status){ if(status[q]) o.learned++; }
+    for(sk in srs){
+      g=Math.min(sp.lab.length-2,Math.max(0,Math.round((srs[sk]||{}).g||0)));
+      o.buckets[g+1]++; cnt++;
+      n2=String(sk).split('-')[0];
+      var pv=perMin[n2]; perMin[n2]=(pv===undefined?g:Math.min(pv,g));
+    }
+    for(q in perMin){ if(perMin[q]>=sp.master-1) o.mastered++; }
+    o.buckets[0]=Math.max(0,ents-cnt);
+    for(n2 in due){
+      if(!due[n2]) continue;
+      if(due[n2]<=now) o.dueNow++;
+      var d2=due[n2]<=eod?0:Math.ceil((due[n2]-now)/DAY);
+      if(d2>=0&&d2<=6) o.due7[d2]++;
+    }
+    var planN=(td.plan||[]).length, doneN=0;
+    for(dk in (td.done||{})){ if(td.done[dk]) doneN++; }
+    o.planN=planN; o.doneN=doneN;
+    o.todayN=log[mmKey(now)]||0;
+    o.newQuota=Number(td.newN)||0;
+    o.newLeft=Math.max(0,o.newQuota-Math.max(0,doneN-(Number(td.reviewN)||0)));
+    if(!planN){ o.newQuota=Number(d.goal)||20; o.newLeft=o.newQuota; }
+    o.streak=mmStreak(function(ms){ return (log[mmKey(ms)]||0)>0; });
+    /* 对错计数：今天一条、近两周一条（包内从这一版起会记 S.acc） */
+    var ac=d.acc||{}, aT=ac[mmKey(now)];
+    if(aT){ var tN=(aT.ok||0)+(aT.mid||0)+(aT.no||0); o.acc=tN?Math.round((aT.ok||0)/tN*100):null; }
+    var ok14=0,allA=0,h3;
+    for(i=13;i>=0;i--){ h3=ac[mmKey(mmDay(-i))]||{}; ok14+=(h3.ok||0); allA+=(h3.ok||0)+(h3.mid||0)+(h3.no||0); }
+    o.acc14=allA?Math.round(ok14/allA*100):null;
+    /* 今天已背：先看记了几次；这一科只留了对错（比如刷题没进背诵）时，用对错的笔数兜底 */
+    if(!o.todayN && aT){ o.todayN=(aT.ok||0)+(aT.mid||0)+(aT.no||0); }
+  }
+  /* 墨墨规矩：到期没清完就不加新卡，三科一致 */
+  if(o.dueNow>0) o.newLeft=0;
+  return o;
+}
+function mmSegColor(i,n){
+  if(i===0) return 'rgba(30,26,18,.10)';
+  var t=(i-1)/Math.max(1,n-2), c1=[216,206,186], c2=[28,71,53];
+  return 'rgb('+Math.round(c1[0]+(c2[0]-c1[0])*t)+','+Math.round(c1[1]+(c2[1]-c1[1])*t)+','+Math.round(c1[2]+(c2[2]-c1[2])*t)+')';
+}
+function mmAgo(ms){
+  if(!ms) return '还没同步';
+  var s=Math.round((Date.now()-Number(ms))/1000);
+  if(s<60) return '刚刚同步';
+  if(s<3600) return Math.round(s/60)+' 分钟前同步';
+  return Math.round(s/3600)+' 小时前同步';
+}
+function mmDetHtml(b,d){
+  var rows='',i;
+  for(i=1;i<d.lab.length;i++){ if(!d.buckets[i]) continue; rows+='<div class="row"><span>'+d.lab[i]+'</span><b>'+d.buckets[i]+'</b></div>'; }
+  if(!rows) rows='<div class="row"><span>还没有背过</span><b>0</b></div>';
+  var d7='',lab7=['今天（含过期）','明天','后天','第 3 天','第 4 天','第 5 天','第 6 天'];
+  for(i=0;i<7;i++){ d7+='<div class="row"><span>'+lab7[i]+'</span><b>'+d.due7[i]+'</b></div>'; }
+  var spec=(b.id==='en')?'每张卡按 1·2·4·7·15·30·60 天七档推进，答对升一档、模糊不升、忘了降档并当场重来':'每个条目按 10 分钟到 60 天十档推进，答对升一档、模糊不进不退、忘了打回第一档；每次判分都记对错，用来算正确率';
+  var quot=(b.id==='en')?'每天新卡上限 '+d.newQuota+' 张':('每天计划 '+(d.newQuota||0)+' 条，到期复习优先占位');
+  return '<div class="sep"></div>'+
+    '<div class="row t" style="margin:0 0 2px;color:var(--ink3)">'+(b.id==='en'?'按张算':'按考点算')+'</div>'+
+    '<div class="row"><span>背过</span><b>'+d.learned+' / '+d.tot+'</b></div>'+
+    '<div class="row"><span>掌握（隔 15 天以上还记得）</span><b>'+d.mastered+'</b></div>'+
+    '<div class="row"><span>没碰过</span><b>'+Math.max(0,d.tot-d.learned)+'</b></div>'+
+    '<div class="sep"></div>'+
+    '<div class="row t" style="margin:0 0 2px;color:var(--ink3)">'+(b.id==='en'?'每张卡记在哪一档':'每个条目记在哪一档')+'</div>'+
+    rows+
+    '<div class="sep"></div>'+
+    '<div class="row t" style="margin:0 0 2px;color:var(--ink3)">未来七天要复习的量</div>'+
+    d7+
+    '<div class="t">'+spec+'。'+quot+'。到期没清就先别加新的，这是墨墨的规矩。</div>'+
+    (b.id==='en'?('<div class="t">连续打卡 '+d.streak+' 天。</div>'):'');
+}
+function mmCard(b,d){
+  var tab=(b.id==='en'?'today':'recite');
+  var goName=(b.id==='en'?'去背单词':'去背诵');
+  if(!d||!d.has){
+    return '<div class="card"><div class="mmHead"><span class="mmName"><i class="mmDot" style="background:'+b.color+'"></i>'+esc(b.name)+'</span>'+
+      '<span class="mmPct">账号里还没有记录</span></div>'+
+      '<div class="hint" style="margin-top:8px">进去背两张，这里就会开始统计：到期、新卡、记得越牢的分布。</div>'+
+      '<div class="mmBtn"><button class="pri" onclick="S.open(\''+b.id+'\',\''+tab+'\')">'+goName+'</button></div></div>';
+  }
+  var has0=0,i2; for(i2=1;i2<d.buckets.length;i2++) has0+=d.buckets[i2];
+  /* 今天确实动过（有作答记录）就不算“还没开始背”，只是还没条目进背诵排期 */
+  var acted=(d.todayN>0)||(d.acc!=null)||(d.acc14!=null);
+  if((!d.learned || !has0) && !acted){
+    return '<div class="card"><div class="mmHead"><span class="mmName"><i class="mmDot" style="background:'+b.color+'"></i>'+esc(b.name)+'</span>'+
+      '<span class="mmPct">共 '+d.tot+(b.id==='en'?' 张':' 个考点')+'</span></div>'+
+      '<div class="mmDue" style="margin-top:10px">还没开始背。'+(b.id==='en'?('今天可以推 '+d.newLeft+' 张新卡'):('今天计划 '+(d.newQuota||0)+' 条，到期复习优先'))+'。</div>'+
+      '<div class="mmBtn"><button class="pri" onclick="S.open(\''+b.id+'\',\''+tab+'\')">'+goName+'</button></div></div>';
+  }
+  var sum=0,i; for(i=1;i<d.buckets.length;i++) sum+=d.buckets[i];
+  var seg='',top=d.buckets.length-1;
+  while(top>1&&!d.buckets[top]) top--;
+  if(sum){
+    for(i=1;i<d.buckets.length;i++){
+      if(!d.buckets[i]) continue;
+      seg+='<i style="width:'+(d.buckets[i]/sum*100).toFixed(2)+'%;background:'+mmSegColor(i,d.buckets.length)+'"></i>';
+    }
+  }
+  var max7=1; for(i=0;i<7;i++) if(d.due7[i]>max7) max7=d.due7[i];
+  var bars='',lab7=['今','明','后','+3','+4','+5','+6'];
+  for(i=0;i<7;i++){
+    var hv=d.due7[i]?Math.max(4,Math.round(d.due7[i]/max7*30)):2;
+    bars+='<div class="c"><u class="'+(d.due7[i]?(i===0?'z':''):'e')+'" style="height:'+hv+'px"></u><span>'+lab7[i]+'</span></div>';
+  }
+  var pct=d.tot?((d.mastered&&d.mastered/d.tot*100<1)?(d.mastered/d.tot*100).toFixed(1):Math.round(d.mastered/d.tot*100)):0;
+  var open=(ST.mmOpen&&ST.mmOpen[b.id])?' on':'';
+  var extra=(b.id==='en')
+    ? ('<div class="row"><span>近两周正确率</span><b>'+(d.acc===null?'还没有作答':d.acc+'%')+'</b></div>')
+    : ('<div class="row"><span>今日正确率</span><b>'+(d.acc==null?'还没有作答':d.acc+'%')+'</b></div>'+
+       '<div class="row"><span>近两周正确率</span><b>'+(d.acc14==null?'还没有作答':d.acc14+'%')+'</b></div>'+
+       '<div class="row"><span>连续打卡</span><b>'+d.streak+' 天</b></div>');
+  return '<div class="card">'+
+    '<div class="mmHead"><span class="mmName"><i class="mmDot" style="background:'+b.color+'"></i>'+esc(b.name)+'</span>'+
+      '<span class="mmPct">掌握 <b>'+d.mastered+'</b>/'+d.tot+' · '+pct+'%</span></div>'+
+    '<div class="mm3">'+
+      '<div class="'+(d.dueNow?'hot':'')+'"><b>'+d.dueNow+'</b><span>待复习</span></div>'+
+      '<div><b>'+d.todayN+'</b><span>今天已背</span></div>'+
+      '<div><b>'+d.newLeft+'<small style="font-size:11px;color:var(--ink4)">/'+d.newQuota+'</small></b><span>新卡剩</span></div>'+
+    '</div>'+
+    '<div class="mmSeg">'+(seg||'<i style="width:100%;background:rgba(30,74,55,.07)"></i>')+'</div>'+
+    '<div class="mmSegLab"><span>'+(sum?(b.id==='en'?('没背 '+d.buckets[0]+' 张'):('没背 '+Math.max(0,(d.ents||0)-sum)+' 条')):(acted?('共 '+d.tot+(b.id==='en'?' 张':' 个考点')+'，都还没进排期'):(b.id==='en'?('没背 '+d.buckets[0]+' 张'):('没背 '+Math.max(0,(d.ents||0))+' 条'))))+'</span>'+
+      '<span>'+(sum?('背过 '+sum+(b.id==='en'?' 张':' 条')):(acted?'':'还没背过'))+'</span>'+
+      '<span>'+(sum?('最牢 '+d.lab[top]+' '+d.buckets[top]):'')+'</span></div>'+
+    '<div class="mmAct" style="margin-top:9px">'+(b.id==='en'
+        ? ((d.todayN?('<span>今天背 <b>'+d.todayN+'</b> 张</span>'):'')+
+           (d.acc!=null?('<span class="ok">近两周正确率 <b>'+d.acc+'%</b></span>'):'')+
+           (d.streak?('<span>连着 <b>'+d.streak+'</b> 天</span>'):''))
+        : ((d.todayN?('<span>今天判了 <b>'+d.todayN+'</b> 次</span>'):'')+
+           (d.acc!=null?('<span class="'+(d.acc>=60?'ok':'no')+'">今日正确率 <b>'+d.acc+'%</b></span>'):'')+
+           (d.acc14!=null?('<span>近两周 <b>'+d.acc14+'%</b></span>'):'')+
+           (d.streak?('<span>连着 <b>'+d.streak+'</b> 天</span>'):'')))+'</div>'+
+    ((sum||!acted)?'':'<div class="hint" style="margin-top:6px">还没进背诵排期；点进去背两张就开始分档。</div>')+
+    '<div class="mm7">'+bars+'</div>'+
+    '<div class="mm7Lab">未来 7 天要复习的量'+(d.due7[0]?'（今天 '+d.due7[0]+' 项已到期）':'')+'</div>'+
+    '<div class="mmDue">'+(d.dueNow?('有 <em>'+d.dueNow+'</em> 项到期，先清掉这些再上新卡。'):('没有到期的，今天可以推 <em>'+d.newLeft+'</em> 张新卡。'))+'</div>'+
+    '<div class="mmBtn"><button class="pri" onclick="S.open(\''+b.id+'\',\''+tab+'\')">'+goName+'</button>'+
+      '<button onclick="S.mmDet(\''+b.id+'\')">看明细</button></div>'+
+    '<div class="mmDet'+open+'" id="mmDet-'+b.id+'">'+mmDetHtml(b,d)+extra+'</div>'+
+    '</div>';
+}
 function studyHtml(){
-  var cards=BOOKS.map(function(b){
-    var pct=ST[b.id+'Pct']||0;
-    var it=(ST.stats&&ST.stats[b.id])||{};
-    return '<div class="card"><div class="row" style="padding:0"><span style="font-size:13.5px;font-weight:700">'+esc(b.name)+'</span>'+
-      '<span class="pill">'+pct+'%</span></div>'+
-      '<div class="bar-in"><i style="width:'+pct+'%"></i></div>'+
-      '<div class="row" style="margin-top:8px"><span>已掌握</span><b>'+(it.recite||0)+' / '+(it.total||0)+'</b></div>'+
-      '<div class="row"><span>待复习</span><b>'+(it.due||0)+'</b></div></div>';
-  }).join('');
-  return '<div class="h1">学习</div><div class="sub">跨科目汇总 · 数据由各科目实时上报</div>'+
-    '<div class="card"><div class="row"><span>当前签到轮次</span><b>'+(ST.signDays||0)+' / 7 天</b></div>'+
-    '<div class="hr"></div><div class="row"><span>攒着的邀请抽奖</span><b>'+ST.pInvite+' 次</b></div></div>'+
-    cards+
-    '<div class="hint">每个科目独立上报，换科目不清零；百分比为该科掌握进度。</div>';
+  var bd=ST.board||{};
+  var rows=BOOKS.map(function(b){ return {b:b,d:bd[b.id]||null}; });
+  var dueAll=0,newAll=0,hasAny=false;
+  rows.forEach(function(r){ if(r.d&&r.d.has){ hasAny=true; dueAll+=r.d.dueNow; newAll+=Math.max(0,r.d.newLeft); } });
+  var tip;
+  if(!hasAny) tip='还没取到账号里的进度，进任意一科背两张，这里就开始按墨墨口径统计。';
+  else if(dueAll>0) tip=BOOKS.length+' 科一共 <em>'+dueAll+'</em> 项到期：先把到期的清掉'+(newAll>0?'，清完再推新卡':'')+'。到期没清就不加新的。';
+  else if(newAll>0) tip='今天没有到期的，可以推 <em>'+newAll+'</em> 张新卡。';
+  else tip='今天没有到期的，新卡配额也用完了，休息也行。';
+  return '<div class="h1">学习</div><div class="sub">各科的到期 / 新卡 / 记得牢不牢，都在这一页</div>'+
+    '<div class="mmDue">'+tip+'<span style="display:block;margin-top:5px;font-size:10.5px;color:var(--ink3)">'+mmAgo(ST.boardAt)+' · 连续签到 '+(ST.signDays||0)+'/7 天 · 攒着 '+(ST.pInvite||0)+' 次抽奖</span></div>'+
+    rows.map(function(r){ return mmCard(r.b,r.d); }).join('')+
+    '<div class="hint">怎么算：每科按「下次该复习的时间」分档，隔 15 天以上还记得才算掌握；掌握按考点（英语按张）算，那条分档条按背过的条目算。到期没清就先不加新卡。今天已背是当天真实作答次数，不按计划数虚报。</div>';
 }
 function render(){
   paintFoot();
@@ -746,11 +1454,12 @@ function render(){
   $('barTitle').innerHTML='法硕一点通<small>2027 法硕非法学 · 一站上岸</small>';
   $('barBack').hidden=true;
   document.body.classList.remove('inbook');
+  setGapFill('bar');
   $('bar').classList.remove('bookmode');
   $('reader').classList.remove('on');
   $('lib').style.display='';
   $('lib').innerHTML=(ST.view==='study')?studyHtml():libHtml();
-  if(ST.view==='study'){ $('barSeal').textContent='学'; $('barTitle').innerHTML='学习<small>跨科目汇总</small>'; }
+  if(ST.view==='study'){ $('barSeal').textContent='学'; $('barTitle').innerHTML='法硕一点通<small>三科学习看板</small>'; }
 }
 
 /* ---------- 路由（顶层 hash 为唯一事实来源）----------
@@ -798,10 +1507,10 @@ S.nav=function(v){
 };
 S.backToLib=function(){ closeSheet(); location.hash=''; };
 function applyRoute(){
-  var r=readRoute();
+  var r=readRoute(), wasBook=(ST.view==='book'&&!!ST.book);
   closeSheet();
   if(r.kind==='book'){ enterBook(r.book,r.tab); }
-  else { ST.view=r.kind; ST.book=''; ST.tab=''; save(); render(); }
+  else { ST.view=r.kind; ST.book=''; ST.tab=''; save(); render(); if(r.kind==='study'||r.kind==='lib') pullCloudStat(wasBook); }
 }
 window.addEventListener('hashchange',applyRoute);
 S.retryBook=function(){
@@ -812,6 +1521,15 @@ S.retryBook=function(){
   applyRoute();  /* hash 不变，enterBook 会重建该科目 */
 };
 
+/* 原书阅读器打开时整屏转黑：把可视区之外的系统填充色也一并变黑，阅读器底部不再露出纸色 */
+function setReaderChrome(on){
+  var h=document.documentElement, b=document.body;
+  try{
+    if(on){ h.style.setProperty('background-color','#0b0d0c','important'); b.style.setProperty('background-color','#0b0d0c','important'); b.style.setProperty('background-image','none','important'); }
+    else { h.style.removeProperty('background-color'); setGapFill(gapByState());
+           b.style.removeProperty('background-color'); b.style.removeProperty('background-image'); }
+  }catch(e){}
+}
 /* ---------- 与科目通信 ---------- */
 window.addEventListener('message',function(e){
   if(!e||typeof e.data!=='object'||e.data===null) return;
@@ -820,6 +1538,12 @@ window.addEventListener('message',function(e){
   Object.keys(FR).forEach(function(k){ if(FR[k].el.contentWindow===e.source) id=k; });
   if(!id) return;
   var rec=FR[id];
+  if(d.t==='jjview'){ setReaderChrome(!!d.on); return; } if(d.t==='signout'){ AUTH=null; saveAuth(); broadcastAuth(); try{ if(typeof render==='function') render(); }catch(e){} try{ if(ST.view==='me'){ S.openSheet('me'); } }catch(e){} try{ toast('已退出登录'); }catch(e){} return; }
+  if(d.t==='paper'){
+    if(typeof d.c==='string'&&d.c) PACKPAPER[id]=d.c;
+    if(document.body.classList.contains('inbook')&&ST.book===id) setGapFill(d.c);
+    return;
+  }
   if(d.t==='ready'){
     if(Array.isArray(d.tabs)&&d.tabs.length) rec.tabs=d.tabs;
     rec.ready=true; rec.use=++seq; rec.failed=false;
@@ -885,6 +1609,11 @@ function toast(m){
 }
 S.toast=toast;
 
+/* 认证键必须在启动段 loadAuth() 之前赋值：var 只提升声明，不提升赋值，
+   否则启动时 AUTH_SKEY 还是 undefined，读不到本地登录态，每次重开都掉登录 */
+var AUTH_SKEY='yidiantong.shell.auth.v1';
+var AUTH=null;
+
 /* ---------- 启动 ----------
    路由态（view/book/tab）只认当前 hash，不继承 localStorage 残留；
    lastBook/lastTab 属于要保留的"上次进度"，不受影响。 */
@@ -895,6 +1624,8 @@ ST.view='lib'; ST.book=''; ST.tab='';
 $('xIcon').innerHTML=ic('x');
 $('backIcon').innerHTML=ic('caret-left');
 loadAuth();
+/* 邀请链接（#ref=xxxx）落进来时先记住，登录后自动兑换一次 */
+(function(){ try{ var m=String(location.hash||'').match(/ref=([A-Za-z0-9-]{4,})/); if(m){ ST.pendRef=m[1].toUpperCase(); save(); } }catch(e){} })();
 render();
 applyRoute();
 if(readRoute().kind==='lib') prewarm();
@@ -931,13 +1662,15 @@ window.addEventListener('online',function(){ if(authOk()) ensureToken(true); });
 /* ---------- 我的抽屉 ---------- */
 var sheetKind='';
 function openSheet(kind){
+  var prev=sheetKind;
   sheetKind=kind;
   $('sheetTitle').textContent=({me:'我的',lottery:'每日抽奖',invite:'邀请有礼',redeem:'兑换卡密',
-    chat:'在线客服',ver:'版本记录',faq:'常见问题',theme:'显示设置',dev:'登录设备'})[kind]||'我的';
+    chat:'在线客服',ver:'版本记录',faq:'常见问题',theme:'显示设置',dev:'登录设备',devgate:'登录设备已达上限',pwd:'修改登录密码'})[kind]||'我的';
   $('sheetBody').innerHTML=sheetHtml(kind);
-  $('mask').classList.add('on'); $('sheet').classList.add('on');
+  $('mask').classList.add('on'); $('sheet').classList.add('on'); setGapFill('paper');
+  if(kind==='chat') S.chatEnter(prev!=='chat');
 }
-function closeSheet(){ $('mask').classList.remove('on'); $('sheet').classList.remove('on'); sheetKind=''; }
+function closeSheet(){ $('mask').classList.remove('on'); $('sheet').classList.remove('on'); sheetKind=''; setGapFill(gapByState()); }
 S.closeSheet=closeSheet; S.openSheet=openSheet;
 
 function signDots(){
@@ -954,23 +1687,27 @@ function meHtml(){
   var barW=Math.min(100,Math.max(4,days*6));
   var chev='<span class="chev">'+ic('caret-right')+'</span>';
   var accountCard = authOk()
-    ? '<div class="card"><div class="row" style="padding:0"><span class="card-title">'+ic('shield-check')+'云端账号</span>'+
+    ? '<div class="card"><div class="row" style="padding:0"><span class="card-title">'+ic('shield-check')+'账号</span>'+
       '<span class="pill">已登录 · 同步中</span></div>'+
-      '<div class="row" style="margin-top:7px"><span>账号</span><b style="font-size:12px;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(AUTH.email||AUTH.uid)+'</b></div>'+
+      '<div class="row" style="margin-top:7px"><span>邮箱</span><b style="font-size:12px;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(AUTH.email||AUTH.uid)+'</b></div>'+
       '<button class="btn ghost sm" onclick="shellSignOut()">退出登录</button></div>'
     : '<div class="card"><div class="row" style="padding:0"><span class="card-title">'+ic('shield-check')+'账号</span>'+
       '<span class="pill red">访客模式</span></div>'+
-      '<div class="hint" style="margin-top:6px">登录后三科学习进度自动云端同步，换设备、重装都不丢；一个账号三科通用。</div>'+
+      '<div class="hint" style="margin-top:6px">登录后三科进度自动存进账号，换设备、重装都不丢；一个账号三科通用。</div>'+
       '<button class="btn" onclick="Auth.open()">登录 / 注册</button></div>';
-  return accountCard +
-    '<div class="card"><div class="row" style="padding:0"><span class="card-title">'+ic('crown')+'会员</span>'+
-    '<span class="pill '+(days>0?'gold':'red')+'">'+(days>0?('还剩 '+days+' 天'):'未开通')+'</span></div>'+
-    '<div class="sub" style="margin-top:5px">有效期至 '+esc(ST.vipUntil)+' · 全部科目通用</div>'+
-    '<div class="bar-in"><i style="width:'+barW+'%"></i></div>'+
-    '<button class="btn ghost sm" onclick="S.openSheet(\'redeem\')">续费 · 兑换卡密</button></div>'+
+  var vipCard = authOk()
+    ? '<div class="card"><div class="row" style="padding:0"><span class="card-title">'+ic('crown')+'会员</span>'+
+      '<span class="pill '+(days>0?'gold':'red')+'">'+(days>0?('还剩 '+days+' 天'):'未开通')+'</span></div>'+
+      '<div class="sub" style="margin-top:5px">有效期至 '+esc(ST.vipUntil)+' · 全部科目通用</div>'+
+      '<div class="bar-in"><i style="width:'+barW+'%"></i></div>'+
+      '<button class="btn ghost sm" onclick="S.openSheet(\'redeem\')">续费 · 兑换卡密</button></div>'
+    : '<div class="card"><div class="row" style="padding:0"><span class="card-title">'+ic('crown')+'会员</span>'+
+      '<span class="pill red">需登录</span></div>'+
+      '<div class="hint" style="margin-top:6px">会员跟着账号走，三科通用。登录后自动显示你账号的有效期，换设备也不会丢。</div></div>';
+  return accountCard + vipCard +
 
     '<div class="card"><div class="row" style="padding:0"><span class="card-title">'+ic('calendar-check')+'每日签到</span>'+
-    '<span class="sub" style="padding:0">'+(ST.signDays>=7?'已满 7 天 · 送 3 天会员':'已签 '+ST.signDays+' 天 · 还差 '+(7-ST.signDays)+' 天满 7')+'</span></div>'+
+    '<span class="sub" style="padding:0">'+(ST.signDays>=7?'已满 7 天 · 送 3 天会员':'连续签到 '+ST.signDays+' 天 · 还差 '+(7-ST.signDays)+' 天满 7')+'</span></div>'+
     signDots()+
     '<button class="btn '+(ST.signedDate===today()?'ghost':'')+'" onclick="S.sign()">'+
       (ST.signedDate===today()?'今天已签到 · 明天再来':'今天签到 +1 次抽奖')+'</button></div>'+
@@ -1003,7 +1740,7 @@ function meHtml(){
 
     '<div class="card" style="padding:4px 14px">'+
       '<div class="row" onclick="S.openSheet(\'chat\')"><span class="lt"><span class="lead">'+ic('chat-centered')+'</span>在线客服</span>'+chev+'</div><div class="hr"></div>'+
-      '<div class="row" onclick="S.openSheet(\'dev\')"><span class="lt"><span class="lead gray">'+ic('device-mobile')+'</span>登录设备 / 修改密码</span>'+chev+'</div><div class="hr"></div>'+
+      '<div class="row" onclick="S.openSheet(\'dev\')"><span class="lt"><span class="lead gray">'+ic('device-mobile')+'</span>登录设备 / 修改密码'+(ST.devBlocked?'<span style="color:#a8392f;font-size:11px;margin-left:8px">已达上限</span>':'')+'</span>'+chev+'</div><div class="hr"></div>'+
       '<div class="row" onclick="S.openSheet(\'theme\')"><span class="lt"><span class="lead gray">'+ic('moon')+'</span>显示设置</span>'+
       '<span class="chev" style="color:var(--ink3);font-size:11px">'+ST.theme.fz+'% · '+(ST.theme.night?'夜间':'日间')+'</span></div></div>'+
     '<div class="card" style="padding:4px 14px">'+
@@ -1020,13 +1757,26 @@ function sheetHtml(kind){
     '<div class="hint" style="margin-top:4px">兑换后会员天数累加，全科通用</div></div>'+
     '<div class="card"><div class="sub">会员卡密</div><input id="cdk" placeholder="请输入会员卡密" autocomplete="off">'+
     '<button class="btn" onclick="S.redeem()">立即兑换</button></div>';
-  if(kind==='chat') return '<div class="card" style="max-height:42vh;overflow-y:auto">'+
-    (ST.chat.length?ST.chat.map(function(m){return '<div style="margin:6px 0;text-align:'+(m.me?'right':'left')+'">'+
-      '<span style="display:inline-block;padding:8px 11px;border-radius:10px;font-size:12.5px;line-height:1.6;'+
-      (m.me?'background:rgba(31,74,56,.09);color:var(--green);':'background:#fff;border:1px solid var(--line);')+'">'+esc(m.t)+'</span></div>'}).join(''):
-      '<div class="hint">你好，这里是法硕一点通客服。签到、抽奖、会员、卡密问题都可以直接问。</div>')+'</div>'+
-    '<div class="card"><input id="cin" placeholder="输入问题…" onkeydown="if(event.key===\'Enter\')S.sendMsg()"><button class="btn sm" onclick="S.sendMsg()">发送</button></div>';
-  if(kind==='ver') return '<div class="card"><div class="row"><span>当前版本</span><b>v'+esc(APP_VER)+'</b></div></div>'+
+  if(kind==='chat'){
+    var total=ST.chat.length, off=Math.max(0,total-40);
+    var rows=ST.chat.slice(off).map(function(m,idx){
+      var gi=off+idx;
+      return '<div style="margin:6px 0;text-align:'+(m.me?'right':'left')+'">'+
+        '<span style="display:inline-block;padding:8px 11px;border-radius:10px;font-size:12.5px;line-height:1.6;max-width:78%;'+
+        (m.me?'background:rgba(31,74,56,.09);color:var(--green);':'background:#fff;border:1px solid var(--line);')+'">'+esc(m.t)+'</span>'+
+        (m.me&&m.st!=='sent'?'<div style="font-size:10.5px;margin-top:3px;color:'+(m.st==='fail'?'#a8392f':'#8a8172')+'">'+
+          (m.st==='fail'?'<a href="javascript:;" onclick="S.resend('+gi+')" style="color:#a8392f;text-decoration:underline">未送达，点此重发</a>':'发送中…')+'</div>':'')+
+        '</div>';
+    }).join('');
+    if(!authOk()) return '<div class="card"><div class="sub">登录后才能和客服对话</div>'+
+      '<div class="hint" style="margin-top:4px">客服消息与法制史一点通是同一条会话，签到、抽奖、会员、卡密都能一起问。</div>'+
+      '<button class="btn" style="margin-top:10px" onclick="S.openSheet(\'me\')">去登录</button></div>';
+    return '<div class="card" id="chatLog" style="max-height:42vh;overflow-y:auto">'+
+      (total?rows:'<div class="hint">你好，这里是法硕一点通客服。签到、抽奖、会员、卡密问题都能直接问，管理员看到就会回你。</div>')+'</div>'+
+      '<div class="card"><input id="cin" placeholder="说说遇到的问题…" onkeydown="if(event.key===\'Enter\')S.sendMsg()"><button class="btn sm" onclick="S.sendMsg()">发送</button></div>';
+  }
+  if(kind==='ver') return '<div class="card"><div class="row"><span>当前版本</span><b>v'+esc(APP_VER)+'</b></div>'+
+    '<div class="hint" style="padding-top:6px">桌面图标还是旧界面时，把图标删掉重新添加一次，指向的才是最新版；只在浏览器里清缓存不一定管用。</div></div>'+
     '<div class="card" style="padding:4px 15px">'+
       CHANGELOG.map(function(c,i){return '<div class="clog">'+
         '<div class="clog-h"><span class="v">v'+esc(c.v)+'</span><span class="d">'+esc(c.d)+'</span>'+
@@ -1045,16 +1795,34 @@ function sheetHtml(kind){
     '<div class="card"><div style="font-size:13px;font-weight:700">抽奖次数规则</div>'+
     '<div class="hint">签到获得的次数当天有效，零点清零；邀请获得的次数可累积，不清零。抽奖时先扣当天次数，再扣累积次数。</div></div>'+
     '<div class="card"><div style="font-size:13px;font-weight:700">换设备</div>'+
-    '<div class="hint">一个账号最多登录 3 台设备，学习进度跟账号走。换机后可在「我的 → 登录设备」里解绑旧设备。</div></div>';
+    '<div class="hint">一个账号最多登录 3 台设备，学习进度跟账号走。换机后可在「我的 → 登录设备」里解绑旧设备。超过 3 台时会提示「登录设备已达上限」，解绑一台旧的下次打开就会自动登记。</div></div>'+
+    '<div class="card"><div style="font-size:13px;font-weight:700">两台设备进度不一样</div>'+
+    '<div class="hint">先确认两边登录的是同一个账号，再看「我的」是不是都显示已登录。都登录了还差一点，等十来秒再打开一次；两边都学过时不会互相盖掉，会合并取更熟的那份。</div></div>'+
+    '<div class="card"><div style="font-size:13px;font-weight:700">桌面图标还是旧界面</div>'+
+    '<div class="hint">把桌面上的图标删掉，再从站点重新「添加到主屏幕」一次，指向的才是最新版。只在浏览器里清缓存不一定管用。</div></div>';
   if(kind==='theme') return '<div class="card"><div class="row"><span>正文字号</span><b>'+ST.theme.fz+'%</b></div>'+
     '<div style="display:flex;gap:7px;margin-top:6px">'+
     [90,100,115].map(function(v){return '<button class="opt" style="text-align:center;margin:0;'+(ST.theme.fz===v?'border-color:rgba(31,74,56,.45);background:rgba(31,74,56,.08);font-weight:600':'')+'" onclick="S.setTheme(\'fz\','+v+')">'+v+'%</button>'}).join('')+'</div></div>'+
     '<div class="card"><div class="row"><span>夜间模式</span><b>'+(ST.theme.night?'开':'关')+'</b></div>'+
     '<button class="btn ghost sm" onclick="S.setTheme(\'night\','+(!ST.theme.night)+')">'+(ST.theme.night?'切回日间':'切到夜间')+'</button>'+
     '<div class="hint">设置对所有科目生效，各科会按自身样式应用。</div></div>';
-  if(kind==='dev') return '<div class="card"><div class="row"><span>当前设备</span><b>本机</b></div><div class="hr"></div>'+
-    '<div class="row"><span>已登录设备</span><b>1 / 3 台</b></div></div>'+
-    '<button class="btn ghost" onclick="S.toast(\'已向其他设备发出下线通知\')">解绑其他设备</button>';
+  if(kind==='pwd') return '<div class="card"><div class="card-title" style="margin-bottom:2px">修改登录密码</div>'+
+    '<div class="hint" style="padding:0 0 8px">改完这台不用重新登录；别的手机下次打开要用新密码。会员与进度都不受影响。</div>'+
+    '<input id="pw1" type="password" autocomplete="new-password" placeholder="新密码，至少 6 位">'+
+    '<input id="pw2" type="password" autocomplete="new-password" placeholder="再输一次新密码">'+
+    '<button class="btn" onclick="S.savePwd()">保存新密码</button></div>'+
+    '<div style="height:12px"></div>';
+  if(kind==='devgate'){
+    var lim=ST.devLimit||3, why=ST.devMsg||('同一账号最多 '+lim+' 台设备同时用');
+    return '<div class="card"><div style="font-size:13px;font-weight:700">这台设备还没登记上</div>'+
+      '<div class="hint" style="margin-top:5px">'+esc(why)+'。把一台不用的旧设备解绑，这台下次打开就会自动登记，学习进度一直都在，不会丢。</div></div>'+
+      '<button class="btn" onclick="S.openSheet(\'dev\')">去解绑旧设备</button>'+
+      '<button class="btn ghost" onclick="S.closeSheet()">这台先不用</button>';
+  }
+  if(kind==='dev'){ setTimeout(function(){ S.loadDevs(); },80);
+    return '<div class="card" id="devBox"><div class="hint">正在读取你的登录设备…</div></div>'+
+      '<button class="btn ghost" onclick="S.openSheet(\'pwd\')">修改登录密码</button>'+
+      '<div style="height:12px"></div>'; }
   return meHtml();
 }
 
@@ -1062,16 +1830,25 @@ function sheetHtml(kind){
 S.sign=function(){
   var t=today();
   if(ST.signedDate===t){ toast('今天已经签到了，明天再来'); return; }
-  ST.signedDate=t;
-  var tickets=ST.act.signTickets||1;
-  ST.daily=(ST.daily||0)+tickets;
-  var m='签到成功 · 抽奖 +'+tickets+' 次（仅今天有效）';
-  ST.signDays=(ST.signDays||0)+1;
-  if(ST.signDays>=7){
-    addVip(3); ST.signDays=0;
-    m='满 7 天 · 送 3 天会员，新一轮已开始；抽奖仍 +'+tickets+' 次';
-  }
-  save(); sendTheme(); openSheet('me'); toast(m);
+  if(!authOk()){ toast('先登录，签到才记到账号上，换设备也在'); Auth.open(); return; }
+  sbReq('/rest/v1/rpc/sign_in',{method:'POST',body:{},timeout:15000}).then(function(j){
+    if(j&&j.ok){
+      ST.signedDate=String(j.day||t).slice(0,10);
+      ST.signDays=Number(j.seq)||1;
+      if(j.total!=null) ST.signTotal=Number(j.total)||0;
+      if(j.until){ var ms=Date.parse(j.until); if(ms) ST.vipUntil=msToYmd(ms); }
+      save(); sendTheme(); openSheet('me');
+      if(Number(j.gift||0)>0) toast('连续 7 天 · 会员 +'+j.gift+' 天，已记到账号');
+      else toast('已签到 · 连续 '+ST.signDays+' 天，抽奖次数已到账');
+      syncAcct(true);
+    } else {
+      ST.signedDate=t; save(); openSheet('me'); toast('今天已经签到了，明天再来');
+    }
+  }).catch(function(e){
+    var msg=String((e&&e.message)||'');
+    if(/已签|DONE|重复/.test(msg)){ ST.signedDate=t; save(); openSheet('me'); toast('今天已经签到了'); }
+    else toast('签到没连上服务器，稍后再点一次');
+  });
 };
 
 /* ---------- 抽奖 ---------- */
@@ -1089,8 +1866,6 @@ var PRIZES=DEFAULT_PRIZES.slice();
 var SEG=360/PRIZES.length, ROT=0, SPIN=false;
 
 /* ---------- 远程配置（Supabase app_config，只读拉取；失败静默用本地默认）---------- */
-var SB_URL='https://lbykbafnkhwxqtfuaoio.supabase.co';
-var SB_ANON='sb_publishable_Jo6sLcvuEpRQEbMJ6nnOHQ_sxA_U5nL';
 function mapPrize(p){
   var kind=p.kind||'none';
   var n=String(p.name||'奖项');
@@ -1123,14 +1898,12 @@ function fetchRemoteConfig(){
    .catch(function(){});
 }
 /* ================= 统一认证（壳层是唯一认证入口） ================= */
-var AUTH_SKEY='yidiantong.shell.auth.v1';
-var AUTH=null;
 function loadAuth(){ try{ AUTH=JSON.parse(localStorage.getItem(AUTH_SKEY)||'null'); }catch(e){ AUTH=null; } return AUTH; }
 function saveAuth(){ try{ if(AUTH&&AUTH.access_token) localStorage.setItem(AUTH_SKEY,JSON.stringify(AUTH)); else localStorage.removeItem(AUTH_SKEY); }catch(e){} }
 function authOk(){ return !!(AUTH&&AUTH.access_token&&AUTH.uid); }
 function onSessionLost(){
   AUTH=null; saveAuth(); broadcastAuth();
-  toast('登录已过期：重新登录一次，进度都在云端');
+  toast('登录已过期：重新登录一次，进度都在账号里');
 }
 function adoptSession(j){
   if(!j||!j.access_token||!j.user) return null;
@@ -1188,13 +1961,15 @@ function afterShellLogin(){
   return sbReq('/rest/v1/rpc/ensure_profile',{method:'POST',body:{}}).catch(function(){}).then(function(){
     broadcastAuth();
     Object.keys(FR).forEach(function(k){ send(k,{t:'cloudPull'}); });
+    syncAcct(true);
+    S.claimPend();
   });
 }
-function shellSignOut(){
-  sbReq('/auth/v1/logout',{method:'POST',body:{}}).catch(function(){}).then(function(){
-    AUTH=null; saveAuth(); broadcastAuth();
-    toast('已退出：重新登录后才能继续同步，云端进度仍在');
-  });
+function shellSignOut(){ var had=!!AUTH; AUTH=null; saveAuth(); broadcastAuth();
+  try{ if(typeof render==='function') render(); }catch(e){}
+  try{ if(ST.view==='me'){ S.openSheet('me'); } }catch(e){}
+  toast(had?'已退出：重新登录后才能继续同步，进度仍在账号里':'当前是访客，不需要退出');
+  try{ sbReq('/auth/v1/logout',{method:'POST',body:{}}).catch(function(){}); }catch(e){}
 }
 
 /* ---------- 全屏账号页交互 ---------- */
@@ -1311,7 +2086,10 @@ function lotteryHtml(){
     '<div class="stage2"><div class="ring"></div>'+
     '<div class="disc" id="disc" style="background:conic-gradient('+stops.slice(0,-1)+')"><div class="labs">'+labs+'</div></div>'+
     '<div class="pin"></div>'+btn+'</div>'+
-    '<div class="resslot" id="ltRes">'+(on?(ST.last?('上次：'+esc(ST.last)):'今天签个到，就能转一次'):esc(ST.act.off||'活动暂时关闭'))+'</div>'+
+    '<div class="resslot" id="ltRes">'+(on?(
+      ST.last?('上次：'+esc(ST.last))
+             :(p.total>0?(('还有 '+p.total+' 次机会，点中间的「抽」就行')):'今天签个到，就能转一次'))
+      :esc(ST.act.off||'活动暂时关闭'))+'</div>'+
     (on?'<div class="hint" style="text-align:center;max-width:300px">规则：签到得的次数当天有效（零点清零）；邀请得的可累积。抽奖先扣当天，再扣累积。</div>':'')+'</div>';
 }
 S.spin=function(){
@@ -1319,41 +2097,244 @@ S.spin=function(){
   if(SPIN) return;
   var p=pools();
   if(p.total<=0){ toast('次数用完了：去签到，或邀请朋友'); return; }
+  if(!authOk()){ toast('先登录，抽奖次数和奖品都记在账号上'); Auth.open(); return; }
   SPIN=true;
-  var usePool=ST.daily>0?'daily':'pInvite';
-  var rnd=Math.random()*PRIZES.reduce(function(a,b){return a+b.w},0), acc=0, idx=0;
-  for(var i=0;i<PRIZES.length;i++){ acc+=PRIZES[i].w; if(rnd<=acc){ idx=i; break; } }
-  var base=Math.floor(ROT/360)*360, target=base+360*5+(360-idx*SEG);
-  ROT=target;
   var d=$('disc'), g=$('goBtn');
-  if(d) d.style.transform='rotate('+target+'deg)';
   if(g){ g.style.opacity=.5; }
-  setTimeout(function(){
-    SPIN=false;
-    ST[usePool]=Math.max(0,ST[usePool]-1);
-    var prize=PRIZES[idx], msg='', plain='';
-    if(prize.d>0){
-      addVip(prize.d); ST.last=prize.n;
-      msg='抽中 <b>'+prize.n+'</b> · 会员已到账'; plain='抽中 '+prize.n+' · 会员已到账';
-    } else if(prize.again){
-      ST[usePool]+=1; ST.last='再来一次';
-      msg='<b>再来一次</b> · 次数已回补'; plain='再来一次 · 次数已回补';
-    } else {
-      ST.last='谢谢参与'; msg='<b>谢谢参与</b> · 明天再来'; plain='谢谢参与 · 明天再来';
+  sbReq('/rest/v1/rpc/lottery_draw',{method:'POST',body:{},timeout:20000}).then(function(r){
+    if(!r||!r.ok){
+      SPIN=false; if(g) g.style.opacity=1;
+      toast((r&&r.msg)||'网络没连上，再转一次'); return;
     }
-    save();
-    var pp=pools();
-    if(sheetKind==='lottery'){
-      var res=$('ltRes');
-      if(res) res.innerHTML=msg+'<div class="sub" style="padding-top:3px">还剩 '+pp.total+' 次（当天 '+pp.d+' · 攒着 '+pp.p+'）</div>';
-      if($('goU')) $('goU').textContent=(pp.total>0?('剩 '+pp.total):'没次数了');
-      if(g) g.style.opacity=(pp.total>0?1:.55);
-    } else {
-      toast(plain);
-    }
-    sendTheme();
-  },2470);
+    var idx=Number(r.idx)||0;
+    var base=Math.floor(ROT/360)*360, target=base+360*5+(360-idx*SEG);
+    if(target<ROT+360) target+=360*(Math.ceil((ROT+360-target)/360)+1);
+    ROT=target;
+    if(d) d.style.transform='rotate('+target+'deg)';
+    if(r.sign!=null) ST.daily=Number(r.sign)||0;
+    if(r.invite!=null) ST.pInvite=Number(r.invite)||0;
+    setTimeout(function(){
+      SPIN=false;
+      var days=Number(r.days||0), again=(r.kind==='again'||r.free===true);
+      var prize=PRIZES[idx]||{n:'奖项'};
+      var msg='', plain='';
+      if(days>0){
+        ST.last=prize.n;
+        if(r.until){ var ms=Date.parse(r.until); if(ms) ST.vipUntil=msToYmd(ms); }
+        msg='抽中 <b>'+esc(prize.n)+'</b> · 会员已到账'+(ST.vipUntil?('（到期 '+esc(ST.vipUntil)+'）'):'');
+        plain='抽中 '+prize.n+' · 会员已到账';
+      } else if(again){
+        ST.last='再来一次'; msg='<b>再来一次</b> · 次数已回补'; plain='再来一次 · 次数已回补';
+      } else {
+        ST.last='谢谢参与'; msg='<b>谢谢参与</b> · 明天再来'; plain='谢谢参与 · 明天再来';
+      }
+      save();
+      var pp=pools();
+      if(sheetKind==='lottery'){
+        var res=$('ltRes');
+        if(res) res.innerHTML=msg+'<div class="sub" style="padding-top:3px">还剩 '+pp.total+' 次（当天 '+pp.d+' · 攒着 '+pp.p+'）</div>';
+        if($('goU')) $('goU').textContent=(pp.total>0?('剩 '+pp.total):'没次数了');
+        if(g) g.style.opacity=(pp.total>0?1:.55);
+      } else {
+        toast(plain);
+      }
+      sendTheme();
+    },2470);
+  }).catch(function(){
+    SPIN=false; if(g) g.style.opacity=1;
+    toast('网络没连上，再转一次');
+  });
 };
+/* ---------- 账号级状态与云端对齐：会员到期、签到、抽奖次数、邀请码 ----------
+   以服务端为准。以前这些只存在本机，换设备就看不到，卡密也只是本地加了几天。 */
+function msToYmd(ms){
+  var d=new Date(ms); if(isNaN(d.getTime())) return '';
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+var ACCTSYNC=false;
+function syncAcct(force){
+  if(!authOk()) return;
+  if(ACCTSYNC&&!force) return;
+  ACCTSYNC=true;
+  var fin=function(){ ACCTSYNC=false; };
+  Promise.all([
+    sbReq('/rest/v1/rpc/sign_in_status',{method:'POST',body:{},timeout:12000}).catch(function(){return null;}),
+    sbReq('/rest/v1/rpc/lottery_status',{method:'POST',body:{},timeout:12000}).catch(function(){return null;}),
+    sbReq('/rest/v1/rpc/ensure_invite_code',{method:'POST',body:{},timeout:12000}).catch(function(){return null;})
+  ]).then(function(a){
+    var si=a[0], lt=a[1], code=a[2];
+    if(si&&si.ok){
+      if(si.seq!=null) ST.signDays=Number(si.seq)||0;
+      if(si.total!=null) ST.signTotal=Number(si.total)||0;
+      if(si.day) ST.signedDate=String(si.day).slice(0,10);
+      if(si.until){ var m1=Date.parse(si.until); if(m1) ST.vipUntil=msToYmd(m1); }
+      else { ST.vipUntil=''; ST.vip=0; }
+    }
+    if(lt&&lt.ok){
+      ST.daily=Number(lt.sign||0); ST.pInvite=Number(lt.invite||0);
+      ST.act.on=(lt.on!==false);
+      if(lt.prizes&&lt.prizes.length>=4){
+        var nm=lt.prizes.map(mapPrize);
+        if(nm.some(function(x){return x.w>0;})){ PRIZES=nm; SEG=360/PRIZES.length; }
+      }
+    }
+    if(code&&typeof code==='object'&&typeof code.code==='string') code=code.code;
+    if(typeof code==='string'&&code) ST.invCode=String(code).toUpperCase().replace(/[^0-9A-Z]/g,'');
+    ST.acctAt=Date.now();
+    try{
+      sbReq('/rest/v1/referrals?inviter=eq.'+AUTH.uid+'&select=id',{timeout:12000}).then(function(rows){
+        ST.invite=(rows||[]).length; save(); if(sheetKind==='invite') openSheet('invite');
+      }).catch(function(){});
+    }catch(e){}
+    bindDevice();
+    save(); sendTheme();
+    pullCloudStat();
+    if(ST.view==='study'&&!ST.book) render();
+    if(sheetKind==='me') openSheet('me');
+    else if(sheetKind==='lottery') openSheet('lottery');
+    else if(sheetKind==='invite') openSheet('invite');
+    fin();
+  }).catch(fin);
+}
+/* ---------- 学习页用的云端统计（没进过科目也能显示真实掌握数）---------- */
+function pullCloudStat(force){
+  if(!authOk()) return;
+  var t=Date.now();
+  /* 平时 60 秒内不重复打扰；刚从科目里退出来时可以强制取一次（至少隔 4 秒，避免连点） */
+  if(!force && ST.csAt && t-Number(ST.csAt)<60000) return;
+  if(force && ST.csAt && t-Number(ST.csAt)<4000) return;
+  sbReq('/rest/v1/progress?uid=eq.'+AUTH.uid+'&subject=in.('+BOOKS.map(function(b){return b.id;}).join(',')+')&select=subject,data',{timeout:15000}).then(function(rows){
+    var out={}, board={}, raw={};
+    (rows||[]).forEach(function(r){
+      var dv=r.data||{};
+      if(typeof dv==='string'){ try{ dv=JSON.parse(dv)||{}; }catch(e){ dv={}; } }
+      raw[r.subject]=dv;
+    });
+    BOOKS.forEach(function(b){
+      var o=mmOne(b.id,raw[b.id]||null);
+      board[b.id]=o;
+      out[b.id]={recite:o.learned,due:o.dueNow,today:o.todayN,tot:o.tot,mastered:o.mastered,newLeft:o.newLeft,newQuota:o.newQuota};
+    });
+    ST.cloudStat=out; ST.board=board; ST.boardAt=t; ST.csAt=Date.now(); save();
+    if((ST.view==='study'&&!ST.book)||ST.view==='lib') render();
+  }).catch(function(){});
+}
+
+/* ---------- 设备登记与自助解绑（和法制史那边同一套接口）---------- */
+var DEVKEY='yidiantong.shell.dev.v1';
+function devId(){
+  try{
+    var v=localStorage.getItem(DEVKEY); if(v) return v;
+    var raw=[navigator.userAgent||'',String(screen.width)+'x'+String(screen.height),
+      String(window.devicePixelRatio||1),(function(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}})(),
+      navigator.language||'',String(navigator.hardwareConcurrency||''),String(navigator.maxTouchPoints||0)].join('|');
+    var h=0; for(var i=0;i<raw.length;i++){ h=(h*31+raw.charCodeAt(i))>>>0; }
+    v='d'+h.toString(36);
+    localStorage.setItem(DEVKEY,v); return v;
+  }catch(e){ return 'd-anon'; }
+}
+function bindDevice(){
+  if(!authOk()) return;
+  sbReq('/rest/v1/rpc/register_device',{method:'POST',body:{p_device:devId(),p_ua:(navigator.userAgent||'').slice(0,140)},timeout:12000})
+   .then(function(r){
+     if(r&&r.ok===false){ ST.devBlocked=true; ST.devMsg=(r.msg||'设备数量已达上限'); save(); setTimeout(devGate,1200); }
+     else if(r&&r.ok===true){ ST.devBlocked=false; save(); }
+   }).catch(function(){});
+}
+/* 超限时给一次明确提示，别让人以为“换台手机进度就没了”；12 小时内只提醒一次 */
+function devGate(){
+  if(!ST.devBlocked) return;
+  if(sheetKind) return;
+  var last=Number(ST.devGateAt||0);
+  if(Date.now()-last<12*3600*1000) return;
+  ST.devGateAt=Date.now(); save();
+  openSheet('devgate');
+}
+function uaName(u){
+  var s=String(u||''); if(!s) return '未知设备';
+  var os=/iPhone/.test(s)?'iPhone':/iPad/.test(s)?'iPad':/Android/.test(s)?('安卓'+(function(){var m=/Android\s+([\d.]+)/.exec(s);return m?(' '+m[1]):''})()):
+    /Macintosh|Mac OS X/.test(s)?'电脑（Mac）':/Windows/.test(s)?'电脑（Windows）':'其他设备';
+  var br=/MicroMessenger/.test(s)?'微信内打开':/Edg/.test(s)?'Edge':/CriOS|Chrome/.test(s)?'Chrome':/FxiOS|Firefox/.test(s)?'Firefox':/Safari/.test(s)?'Safari':'浏览器';
+  return os+' · '+br;
+}
+S.loadDevs=function(){
+  var box=$('devBox'); if(!box) return;
+  if(!authOk()){ box.innerHTML='<div class="hint">登录后这里会列出你在用的设备，旧手机可以在这里解绑。</div>'; return; }
+  sbReq('/rest/v1/rpc/my_devices',{method:'POST',body:{p_device:devId()},timeout:12000}).then(function(j){
+    var b2=$('devBox'); if(!b2) return;
+    if(!j||!j.ok){ b2.innerHTML='<div class="hint">设备列表暂时读不到，过一会儿再试。</div>'; return; }
+    var list=(j.devices||[]).slice().reverse();
+    ST.devLimit=Number(j.limit||3); save();
+    var head='<div class="row" style="padding:0"><span class="hint" style="padding:0">当前已登录</span><b>'+list.length+' / '+ST.devLimit+' 台</b></div>';
+    if(!list.length){ b2.innerHTML=head+'<div class="hint">还没有记录：重新打开一次 App 就会自动登记这台。</div>'; return; }
+    b2.innerHTML=head+list.map(function(d){
+      var nm=uaName(d.ua);
+      var t=d.last_seen?String(d.last_seen).replace('T',' ').slice(0,16):'';
+      var cur=!!d.current;
+      return '<div class="row" style="padding:9px 0"><span class="lt" style="gap:8px;flex-direction:column;align-items:flex-start">'+
+        '<b style="font-size:12.5px">'+esc(nm)+(cur?' · 本机':'')+'</b>'+
+        '<span class="sub" style="padding:0;font-size:11px">'+esc(t)+(cur?' · 每次打开都会更新':' · 最近一次打开')+'</span></span>'+
+        (cur?'<b style="font-size:11.5px;color:var(--ink3)">当前</b>':
+         '<a href="javascript:;" onclick="S.unbindDev(\''+esc(String(d.device_id||''))+ '\')" style="color:#a8392f;font-size:12px">解绑</a>')+'</div>';
+    }).join('')+'<div class="hint" style="margin-top:8px">解绑后那台旧设备下次要重新登录，学习进度不受影响，回来还在。</div>';
+  }).catch(function(){ var b3=$('devBox'); if(b3) b3.innerHTML='<div class="hint">网络没连上，稍后再试。</div>'; });
+};
+S.unbindDev=function(id){
+  if(!id){ toast('这台设备的信息不全，刷新再试'); return; }
+  sbReq('/rest/v1/rpc/unbind_device',{method:'POST',body:{p_device:id},timeout:12000}).then(function(j){
+    if(j&&j.ok){ toast('已解绑，那台设备下次要重新登录'); S.loadDevs(); }
+    else toast('这台已经不在活跃列表里了');
+  }).catch(function(){ toast('解绑失败，稍后再试'); });
+};
+
+/* ---------- 邀请码：填码兑换与链接落地 ---------- */
+S.savePwd=function(){
+  var a=$('pw1'), b=$('pw2');
+  var p=((a&&a.value)||'').trim(), q=((b&&b.value)||'').trim();
+  if(p.length<6){ toast('新密码至少 6 位'); return; }
+  if(p!==q){ toast('两次输的密码不一样'); return; }
+  if(!authOk()){ toast('先登录再改密码'); Auth.open(); return; }
+  sbReq('/auth/v1/user',{method:'PUT',body:{password:p},timeout:15000}).then(function(j){
+    if(j&&(j.id||j.email||j.user)){ toast('密码已更新'); if(a)a.value=''; if(b)b.value=''; S.closeSheet(); }
+    else toast('没改成，稍后再试');
+  }).catch(function(e){
+    var m=String((e&&e.message)||'');
+    if(/same|identical/i.test(m)) toast('新密码不能和原来的完全一样');
+    else if(/short|weak|least/i.test(m)) toast('新密码太简单了，换一个');
+    else toast('密码没改成，稍后再试');
+  });
+};
+S.claimInvite=function(){
+  var el=$('invIn'); var v=((el&&el.value)||'').trim().toUpperCase().replace(/[^0-9A-Z]/g,'');
+  if(!v){ toast('先把邀请码填上'); return; }
+  if(!authOk()){ toast('先登录，邀请码才记到你账号上'); Auth.open(); return; }
+  sbReq('/rest/v1/rpc/claim_invite',{method:'POST',body:{p_code:v},timeout:15000}).then(function(j){
+    if(j&&j.ok){
+      if(j.until){ var ms=Date.parse(j.until); if(ms) ST.vipUntil=msToYmd(ms); }
+      save(); sendTheme(); toast(j.msg||'邀请码已生效');
+      if(el) el.value='';
+      if(sheetKind==='invite') openSheet('invite');
+      syncAcct(true);
+    } else toast((j&&j.msg)||'这个邀请码用不了');
+  }).catch(function(e){
+    var m=String((e&&e.message)||'');
+    if(/已经|已被|不能|自己/.test(m)) toast(m.slice(0,30));
+    else toast('邀请码没提交成功，稍后再试');
+  });
+};
+S.claimPend=function(){
+  if(!ST.pendRef||!authOk()) return;
+  var code=String(ST.pendRef).toUpperCase().replace(/[^0-9A-Z]/g,''); ST.pendRef=''; save();
+  if(!code) return;
+  sbReq('/rest/v1/rpc/claim_invite',{method:'POST',body:{p_code:code},timeout:15000}).then(function(j){
+    if(j&&j.ok){
+      if(j.until){ var ms=Date.parse(j.until); if(ms) ST.vipUntil=msToYmd(ms); }
+      save(); sendTheme(); toast(j.msg||'邀请码已生效，会员已到账');
+      syncAcct(true);
+    }
+  }).catch(function(){});
+};
+
 S.tipOff=function(){ toast(ST.act.off||'活动暂时关闭'); };
 
 /* ---------- 邀请 ---------- */
@@ -1368,14 +2349,20 @@ function inviteHtml(){
   return '<div class="card" style="text-align:center;background:linear-gradient(160deg,#23513C,#1B4231);color:#EFE7D4;border-color:transparent">'+
     '<div style="display:flex;justify-content:center;margin-bottom:9px"><span style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(212,184,124,.2);color:var(--gold2)">'+ic('user-plus')+'</span></div>'+
     '<div style="font-size:12px;opacity:.75;letter-spacing:.5px">我的邀请码</div>'+
-    '<div style="font-size:26px;font-weight:700;letter-spacing:2px;margin:3px 0 6px;font-variant-numeric:tabular-nums">'+esc(ST.invCode)+'</div>'+
+    '<div style="font-size:26px;font-weight:700;letter-spacing:2px;margin:3px 0 6px;font-variant-numeric:tabular-nums">'+esc(ST.invCode||(authOk()?'正在获取…':'先登录再生成'))+'</div>'+
     '<div style="font-size:11.5px;color:#D3CAB2;line-height:1.6">'+rw+(closed?'<br>邀请活动当前已关闭':'')+'</div>'+
     '<button class="btn gold sm" style="margin-bottom:0" onclick="S.copyInvite()">'+ic('copy')+'复制邀请链接</button></div>'+
-    '<div class="card"><div class="row"><span class="lt"><span class="lead gray">'+ic('user')+'</span>已邀请</span><b>'+ST.invite+' 人</b></div><div class="hr"></div>'+
+    '<div class="card"><div class="row"><span class="lt"><span class="lead gray">'+ic('user')+'</span>已邀请</span><b>'+(authOk()?ST.invite:0)+' 人</b></div><div class="hr"></div>'+
     '<div class="row"><span class="lt"><span class="lead gold">'+ic('trophy')+'</span>攒着的抽奖次数</span><b>'+ST.pInvite+' 次</b></div></div>'+
-    '<div class="hint" style="text-align:center">邀请奖励实时到账，长期有效、不清零。</div>';
+    '<div class="card"><div class="card-title" style="margin-bottom:6px">收到了别人的邀请码？</div>'+
+      '<div class="row" style="padding:0;gap:8px"><input id="invIn" maxlength="16" style="flex:1;text-transform:uppercase;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13px" placeholder="填邀请码">'+
+      '<button class="btn ghost sm" style="margin:0;width:auto;padding:10px 16px" onclick="S.claimInvite()">兑换</button></div>'+
+      '<div class="hint" style="margin-top:8px">每个账号只能被邀请一次，不能填自己的码。奖励会直接记到你账号的会员里。</div></div>'+
+    '<div class="hint" style="text-align:center;padding:0 0 4px">把链接发给同学，对方点开登录后自动算你邀请，不用他再手填码。</div>'+
+    '<div style="height:26px"></div>';
 }
 S.copyInvite=function(){
+  if(!ST.invCode){ toast('邀请码还没拿到，稍等两秒再试'); if(authOk()) syncAcct(true); return; }
   /* 用 hash 携带邀请码：线上 CDN 302 会丢 query，fragment 则保留 */
   var link=location.origin+location.pathname+'#ref='+ST.invCode;
   try{
@@ -1386,23 +2373,104 @@ S.copyInvite=function(){
 
 /* ---------- 卡密 ---------- */
 S.redeem=function(){
-  var v=(($('cdk')||{}).value||'').trim();
-  if(v.length<6){ toast('卡密格式不正确，请重新输入'); return; }
-  var m=v.match(/(?:FZ|YD)-(\d{1,2})/);
-  var days=m?(parseInt(m[1],10)||30):30;
-  addVip(days);
-  save(); closeSheet(); toast('兑换成功 · 会员 +'+days+' 天'); openSheet('me'); sendTheme();
+  var v=(($('cdk')||{}).value||'').trim().toUpperCase().replace(/\s+/g,'');
+  if(!v){ toast('先把卡密填上'); return; }
+  if(v.length<8){ toast('位数不够：把后台那一整串卡密复制过来'); return; }
+  if(!authOk()){ toast('先登录，卡密才能绑到你账号上'); Auth.open(); return; }
+  var shot=function(code){
+    return sbReq('/rest/v1/rpc/redeem_card',{method:'POST',body:{p_code:code},timeout:20000});
+  };
+  var go=function(code){
+    return shot(code).catch(function(e){ if(code.indexOf('-')>=0) return shot(code.replace(/-/g,'')); throw e; });
+  };
+  toast('正在核销卡密…');
+  go(v).then(function(j){
+    var ds=(typeof j==='string')?j:(Array.isArray(j)?j[0]:(j&&(j.until||j.vip_until)));
+    var ms=Date.parse(String(ds||''));
+    if(!ms){ toast('已提交但没读回到期时间：重开「我的」看会员到没到'); return; }
+    ST.vipUntil=msToYmd(ms);
+    var mm=v.match(/^FZ-([0-9]+)-/), dd=mm?(Number(mm[1])||0):0;
+    if(!dd) dd=Math.max(0,Math.round((ms-Date.now())/86400000));
+    save(); sendTheme();
+    toast('兑换成功 · 会员 +'+dd+' 天，到期 '+ST.vipUntil);
+    if(sheetKind==='redeem') openSheet('me');
+    syncAcct(true);
+  }).catch(function(e){
+    var msg=String((e&&e.message)||'');
+    if(/卡密无效|已被使用|不能重复/.test(msg)) toast('这张卡密无效，或者已经被用过了');
+    else if(/PGRST202|Could not find|does not exist/.test(msg)) toast('兑换服务暂时不可用，稍后再试');
+    else if(/请先登录|JWT/.test(msg)) toast('登录过期了，重新登录再兑');
+    else toast('兑换没成功：'+(msg.slice(0,26)||'稍后再试'));
+  });
 };
 
-/* ---------- 客服 ---------- */
+/* ---------- 客服：与法制史一点通共用同一条会话（support_msgs + chat_send / chat_pull）---------- */
+var CHAT_SEEN=0, CHAT_TIMER=null, CHAT_BUSY=false;
+function chatRpc(p,body){ return sbReq('/rest/v1/rpc/'+p,{method:'POST',body:body||{},timeout:15000}); }
+function chatPaint(){
+  var keep='';
+  try{ var el=$('cin'); keep=el?el.value:''; }catch(e){}
+  save();
+  if(sheetKind==='chat'){
+    openSheet('chat');
+    try{ var e2=$('cin'); if(e2&&keep) e2.value=keep; }catch(e){}
+    setTimeout(function(){ try{ var b=$('chatLog'); if(b) b.scrollTop=b.scrollHeight; }catch(e){} },40);
+  }
+}
+function chatTake(arr,reset){
+  /* 重置时保留还在发送中/没送达的本机消息，避免历史晚到把刚发的话吞掉 */
+  var pend=reset?ST.chat.filter(function(x){ return x.me&&x.st!=='sent'; }):[];
+  if(reset) ST.chat=[];
+  for(var i=0;i<(arr||[]).length;i++){
+    var m=arr[i]||{}, sid=Number(m.id)||0;
+    if(sid) CHAT_SEEN=Math.max(CHAT_SEEN,sid);
+    ST.chat.push({me:(m.role==='user'),t:String(m.body||''),st:'sent',sid:sid});
+  }
+  if(reset&&pend.length) ST.chat=ST.chat.concat(pend);
+  chatPaint();
+}
+S.chatLoad=function(reset){
+  if(!authOk()) return;
+  chatRpc('chat_pull',{p_since:reset?0:CHAT_SEEN}).then(function(j){
+    if(!j||!j.ok) return;
+    var arr=j.msgs||[];
+    if(reset&&!arr.length){
+      var pend=ST.chat.filter(function(x){ return x.me&&x.st!=='sent'; });
+      ST.chat=pend; chatPaint(); return;
+    }
+    if(arr.length) chatTake(arr,reset);
+  }).catch(function(){});
+};
+S.chatEnter=function(first){
+  if(!authOk()) return;
+  if(first){ CHAT_SEEN=0; S.chatLoad(true); }
+  if(CHAT_TIMER) clearInterval(CHAT_TIMER);
+  CHAT_TIMER=setInterval(function(){
+    if(sheetKind!=='chat'){ clearInterval(CHAT_TIMER); CHAT_TIMER=null; return; }
+    S.chatLoad(false);
+  },3000);
+};
+S.chatSend=function(m){
+  m.st='sending'; chatPaint();
+  chatRpc('chat_send',{p_body:String(m.t||'').slice(0,300),p_kind:'text'}).then(function(j){
+    m.st='sent'; if(j&&j.id) CHAT_SEEN=Math.max(CHAT_SEEN,Number(j.id)||0);
+    chatPaint();
+    setTimeout(function(){ if(sheetKind==='chat') S.chatLoad(false); },900);
+  }).catch(function(){ m.st='fail'; chatPaint(); toast('消息没送出去，点气泡重发'); });
+};
 S.sendMsg=function(){
+  if(CHAT_BUSY) return;
+  if(!authOk()){ toast('登录后才能找客服'); return; }
   var i=$('cin'), v=(i&&i.value||'').trim(); if(!v) return;
-  i.value='';
-  ST.chat.push({me:true,t:v}); save(); openSheet('chat');
-  setTimeout(function(){
-    ST.chat.push({t:'收到，你的问题我已记录，客服人员会尽快回复你。'}); save();
-    if(sheetKind==='chat') openSheet('chat');
-  },780);
+  CHAT_BUSY=true; i.value='';
+  var m={me:true,t:v,st:'sending',at:Date.now()};
+  ST.chat.push(m); chatPaint();
+  S.chatSend(m);
+  setTimeout(function(){ CHAT_BUSY=false; },600);
+};
+S.resend=function(idx){
+  var m=ST.chat[idx]; if(!m||!m.me||m.st==='sent') return;
+  S.chatSend(m);
 };
 
 /* ---------- 主题 ---------- */
@@ -1521,11 +2589,20 @@ function bootVer(){
 }
 window.__bootVer=bootVer;
 
+S.mmDet=function(id){
+  var box=document.getElementById('mmDet-'+id); if(!box) return;
+  var on=box.classList.toggle('on');
+  ST.mmOpen=ST.mmOpen||{};
+  if(on) ST.mmOpen[id]=1; else delete ST.mmOpen[id];
+  save();
+};
 window.S=S;
+window.shellSignOut=shellSignOut;
 window.Auth=Auth;
 window.__ST=ST; window.__FR=FR;
 window.__PRIZES=function(){return PRIZES;};
 fetchRemoteConfig();
+if(authOk()) setTimeout(function(){ syncAcct(true); S.claimPend(); },700);
 })();
 
 </script>

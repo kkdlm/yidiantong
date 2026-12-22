@@ -565,7 +565,7 @@ html[data-theme="night"] mark.hl{background:#8a6d2f;color:#fff}
 .wb-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .ghost.sm{padding:7px 11px;font-size:11.5px}
 
-/* AI 出题板块 */
+/* 拓展出题板块 */
 .ai-engs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 4px}
 .ai-eng{text-align:left;padding:10px 11px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);font-family:inherit}
 .ai-eng b{display:block;font-size:13px;color:var(--ink);margin-bottom:2px}
@@ -702,7 +702,7 @@ html[data-theme="night"] mark.hl{background:#8a6d2f;color:#fff}
 .quiz-setup .opt small{display:block;color:var(--ink-3);font-size:11px;margin-top:1px}
 .quiz-setup .opt .n{color:var(--red);font-family:var(--serif)}
 
-/* ============ 来源徽章 / AI / 统计（新增） ============ */
+/* ============ 来源徽章 / 统计（新增） ============ */
 .src-badge{font-size:10px;border-radius:5px;padding:1px 6px;font-weight:600;letter-spacing:.3px}
 .src-real{background:color-mix(in srgb,#3f7d52 16%,var(--card));color:#3f7d52;border:1px solid color-mix(in srgb,#3f7d52 35%,var(--line))}
 .src-mock{background:var(--red-soft);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 32%,var(--line))}
@@ -1606,7 +1606,7 @@ function renderList(){
       <div class="card-body" style="display:none"></div>
       <div class="card-foot" style="display:none">
         <button class="ghost" onclick="practicePoint(event,${p.n})">✎ 练本考点 <span class="practice-flag">${pointQCount(p.n)}</span></button>
-        <button class="ghost" onclick="aiFromCard(event,${p.n})">🤖 AI 出题</button>
+        <button class="ghost" onclick="aiFromCard(event,${p.n})">拓展出题</button>
         <button class="ghost ${(S.fav||[]).includes(p.n)?'on':''}" onclick="toggleFav(event,${p.n})">${(S.fav||[]).includes(p.n)?'★ 已收藏':'☆ 收藏'}</button>
         <button class="ghost ${S.status[p.n]==='ok'?'on':''}" onclick="markOk(event,${p.n})">${S.status[p.n]==='ok'?'✓ 已掌握':'标记已掌握'}</button>
         <button class="ghost" onclick="toggleNote(${p.n})">📝 笔记</button>
@@ -2588,7 +2588,7 @@ function renderQuizSetup(){
       <button class="mode-tab ${QF.mode==='x8'?'on':''}" onclick="QF.mode='x8';renderQuizSetup()">
         <b>肖八模式</b><small>肖秀荣八套卷 · ${x8.length} 题</small></button>
       <button class="mode-tab ${QF.mode==='ai'?'on':''}" onclick="QF.mode='ai';renderQuizSetup()">
-        <b>AI 出题</b><small>按考点现场生成 · 做题记录与错题</small></button>
+        <b>拓展出题</b><small>按考点现场生成 · 做题记录与错题</small></button>
     </div>`;
   const setN=s=>x8.filter(q=>q.set===s).length;
   const x8Panel=`
@@ -2752,7 +2752,7 @@ function renderQuiz(){
     <div class="quiz-card">
       <div class="quiz-qmeta">
         ${srcBadge(q)}
-        <span class="tag">${q.src==='xiao8'?('第'+q.set+'套 · '+(q.subject||'')+' · '+kindTxt):(q.src==='ai'?('AI 出题 · '+q.ch+' · '+kindTxt):(yearLabel(q)+' · '+q.ch+' · '+kindTxt))}</span>
+        <span class="tag">${q.src==='xiao8'?('第'+q.set+'套 · '+(q.subject||'')+' · '+kindTxt):(q.src==='ai'?('拓展出题 · '+q.ch+' · '+kindTxt):(yearLabel(q)+' · '+q.ch+' · '+kindTxt))}</span>
         ${mainPt(q)?`<button class="qjump" onclick="openCardJump(${mainPt(q)})">速览第 ${pad3(mainPt(q))} 条</button>`:`<span class="qjump none">速览未收录</span>`}
       </div>
       <div class="quiz-stem">${esc(q.stem)}</div>
@@ -2862,7 +2862,7 @@ function renderWrongBook(){
         <span class="wb-arrow">${open?'▲':'▼'}</span>
       </button>
       <div class="wb-meta">
-        <span class="wb-tag">${isAI?'AI':'题库'} · ${esc(q.ch||'')} · ${q.type==='multi'?'多选':'单选'}</span>
+        <span class="wb-tag">${isAI?'拓展':'题库'} · ${esc(q.ch||'')} · ${q.type==='multi'?'多选':'单选'}</span>
         <span class="wb-ans">答案 <b>${esc(ans||'—')}</b>${myTxt!=='—'?` · 你选 ${esc(myTxt)}`:''}</span>
       </div>
       ${open?`
@@ -2881,7 +2881,7 @@ function renderWrongBook(){
     </div>`;
   }).join('');
   box.innerHTML=`
-    <div class="sec-h" style="margin:2px 0 10px"><h2>${isAI?'AI 错题本':'错题本'}</h2><span class="more">${WB.list.length} 题</span></div>
+    <div class="sec-h" style="margin:2px 0 10px"><h2>${isAI?'拓展错题本':'错题本'}</h2><span class="more">${WB.list.length} 题</span></div>
     <div class="ai-row2">
       <button class="ghost sm" onclick="quizHome()">‹ 返回</button>
       <button class="ghost sm" onclick="wbRedoAll()">全部重练</button>
@@ -2905,7 +2905,7 @@ function wbRedo(i){
 }
 function wbRedoAll(){
   const list=WB.list.map(q=>Object.assign({},q));
-  QZ={mode:(WB.kind==='ai'?'ai':'wrong'),list:list,idx:0,sel:[],revealed:false,right:0,wrong:0,miss:[],scope:WB.kind==='ai'?'AI 错题重练':'错题重练'};
+  QZ={mode:(WB.kind==='ai'?'ai':'wrong'),list:list,idx:0,sel:[],revealed:false,right:0,wrong:0,miss:[],scope:WB.kind==='ai'?'拓展错题重练':'错题重练'};
   WB=null; renderQuiz(); window.scrollTo({top:0});
 }
 
@@ -2931,13 +2931,13 @@ function renderQuizResult(){
       <h3>${pct>=90?'非常扎实':pct>=60?'继续巩固':'需要多练'}</h3>
       <p>答对 ${QZ.right} / ${total} 题 · 答错 ${QZ.wrong} 题</p>
       <div class="quiz-actions" style="max-width:340px;margin:0 auto">
-        <button onclick="quizHome()">${QZ.mode==='ai'?'回 AI 出题':'返回首页'}</button>
+        <button onclick="quizHome()">${QZ.mode==='ai'?'回 拓展出题':'返回首页'}</button>
         <button class="primary" onclick="${QZ.mode==='ai'?"aiStartWrong()":"startRealQuiz('wrong')"}">${QZ.mode==='ai'?'重练这批错题（'+QZ.wrong+' 题）':'错题重练'}</button>
       </div>
     </div>`;
 }
 
-/* ---------- AI 出题板块（与普通题/肖八并列） ---------- */
+/* ---------- 拓展出题板块（与普通题/肖八并列） ---------- */
 const AIS={ch:'all',pts:[],n:10,type:'mix5',q:'',open:false};
 const AI_QUICK=[5,10,15,20,30,50];
 function aiCount(mode,type){
@@ -3010,9 +3010,9 @@ function aiPanelHTML(){
   <div class="quiz-setup">
     <button class="opt" onclick="aiStart()"><span><b>开始出题</b><small>${aiPtCount()} 个考点里取 ${aiN()} 题</small></span><span class="n">${aiN()}</span></button>
     <button class="opt" onclick="AIS.open=1;renderQuizSetup()"><span><b>先挑考点</b><small>只想练某一条就选它</small></span><span class="n">${AIS.pts.length||'›'}</span></button>
-    <button class="opt" onclick="aiStartWrong()"><span><b>AI 错题重练</b><small>上次没做对的 AI 题</small></span><span class="n">${wrongN}</span></button>
-    <button class="opt" onclick="openWrongBook('ai')"><span><b>看 AI 错题本</b><small>题干＋答案＋解析，直接翻</small></span><span class="n">${wrongN}</span></button>
-    <button class="opt" onclick="openAISettings()"><span><b>引擎设置</b><small>换引擎 / 填密钥</small></span><span class="n">⚙</span></button>
+    <button class="opt" onclick="aiStartWrong()"><span><b>拓展错题重练</b><small>上次没做对的拓展题</small></span><span class="n">${wrongN}</span></button>
+    <button class="opt" onclick="openWrongBook('ai')"><span><b>看拓展错题本</b><small>题干＋答案＋解析，直接翻</small></span><span class="n">${wrongN}</span></button>
+    <button class="opt" onclick="openAISettings()"><span><b>引擎设置</b><small>换线路 / 填密钥</small></span><span class="n">⚙</span></button>
   </div>
   <div class="filter-card">
     <div class="ai-sec-t"><b>3 · 做题记录</b><span>只存本机</span></div>
@@ -3089,7 +3089,7 @@ function aiStart(){
 function aiStartWrong(){
   const w=(S.aiWrong||[]).slice(0,40).map(q=>Object.assign({},q,{id:q.id+'-r'}));
   if(!w.length){ mtoast('还没有 AI 错题，先出几题练练'); return; }
-  QZ={mode:'ai',list:w,idx:0,sel:[],revealed:false,right:0,wrong:0,miss:[],scope:'AI 错题重练'};
+  QZ={mode:'ai',list:w,idx:0,sel:[],revealed:false,right:0,wrong:0,miss:[],scope:'拓展错题重练'};
   go('quiz'); renderQuiz(); haptic();
 }
 async function aiStartNet(){
@@ -3117,7 +3117,7 @@ async function aiStartNet(){
         if(r.qs.length&&qs.some(q=>sameStem(q,r.qs[0]))) r={qs:[],err:'两次都是重复题'};
       }
       if(r.qs.length){ qs.push(r.qs[0]); engine=r.engine||engine; fails=0; }
-      else { fails++; if(fails>=3){ aiSetStatus(''); aiSetStatus('<div class="ai-status bad">免费接口连续 3 次没出成：'+esc(r.err||'被限流或超时')+'<div class="ai-status-act"><button class="ghost sm" onclick="openAISettings()">换引擎 / 填密钥</button><button class="ghost sm" onclick="aiStart()">再试一次</button></div></div>'); if(qs.length) break; return; } }
+      else { fails++; if(fails>=3){ aiSetStatus(''); aiSetStatus('<div class="ai-status bad">免费接口连续 3 次没出成：'+esc(r.err||'被限流或超时')+'<div class="ai-status-act"><button class="ghost sm" onclick="openAISettings()">换线路 / 填密钥</button><button class="ghost sm" onclick="aiStart()">再试一次</button></div></div>'); if(qs.length) break; return; } }
     }
   }else{
     /* 自带 key 的引擎：多点并行，多点一起要 */
@@ -3142,7 +3142,7 @@ async function aiStartNet(){
   aiSetStatus('');
   if(!qs.length){
     const why='引擎没返回合格题目（可能是限流、超时或继续用免费额度）';
-    aiSetStatus('<div class="ai-status bad">这次没出成：'+why+'<div class="ai-status-act"><button class="ghost sm" onclick="openAISettings()">换引擎 / 填密钥</button><button class="ghost sm" onclick="aiStart()">再试一次</button></div></div>');
+    aiSetStatus('<div class="ai-status bad">这次没出成：'+why+'<div class="ai-status-act"><button class="ghost sm" onclick="openAISettings()">换线路 / 填密钥</button><button class="ghost sm" onclick="aiStart()">再试一次</button></div></div>');
     return;
   }
   AIS.lastEngine=engine;
@@ -3151,14 +3151,14 @@ async function aiStartNet(){
   aiSetStatus('<div class="ai-status ok">已出 '+qs.length+' 题 · 引擎「'+esc(engine)+'」· '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+'</div>');
   aiEnter(qs.slice(0,need));
 }
-/* ---------- AI 出题：多引擎（免密钥 / 自带密钥 / 自定义） ---------- */
+/* ---------- 拓展出题：多引擎（免密钥 / 自带密钥 / 自定义） ---------- */
 const AI_ENGINES=[
    {k:'pollinations',n:'Pollinations',free:1,base:'https://text.pollinations.ai/openai',model:'openai-fast',note:'免密钥，但免费额度很小，出长题容易 402；只适合试一下'},
   {k:'gemini',n:'Gemini',base:'https://generativelanguage.googleapis.com/v1beta/openai',model:'gemini-2.0-flash',note:'ai.google.dev 免费申请 key'},
   {k:'groq',n:'Groq',base:'https://api.groq.com/openai/v1',model:'llama-3.3-70b-versatile',note:'console.groq.com 有免费额度，需 key'},
    {k:'deepseek',n:'DeepSeek（推荐）',base:'https://api.deepseek.com/v1',model:'deepseek-chat',note:'platform.deepseek.com 注册拿 key，国内直连最稳'},
    {k:'siliconflow',n:'硅基流动（国内）',base:'https://api.siliconflow.cn/v1',model:'Qwen/Qwen2.5-7B-Instruct',note:'cloud.siliconflow.cn 注册送额度，国内可直连'},
-  {k:'openrouter',n:'OpenRouter',base:'https://openrouter.ai/api/v1',model:'meta-llama/llama-3.3-70b-instruct:free',note:'openrouter.ai 有免费模型，需 key'},
+  {k:'openrouter',n:'OpenRouter',base:'https://openrouter.ai/api/v1',model:'meta-llama/llama-3.3-70b-instruct:free',note:'有免费额度，需密钥'},
   {k:'custom',n:'自定义',base:'',model:'',note:'任何 OpenAI 兼容接口'}
 ];
 function aiEngineCfg(k){
@@ -3336,11 +3336,11 @@ function openAISettings(){
       <b>${e.n}</b><small>${e.note}</small><i class="${(hasKey||c.free)?'ok':''}">${st}</i></button>`;
   }).join('');
   const c=getAICfg();
-  openSheet('AI 引擎设置',`
+  openSheet('出题引擎设置',`
     <div class="ai-cfg">
       <label>选一个引擎（出题走这个）</label>
       <div class="ai-engs">${cards}</div>
-      <label>接口地址（OpenAI 兼容，自动拼 /chat/completions）</label>
+      <label>接口地址（自动补全请求路径）</label>
       <input id="aiBase" value="${esc(c.base)}" placeholder="https://...">
       <label>模型名称</label>
       <input id="aiModel" value="${esc(c.model)}" placeholder="模型 id">
@@ -4141,65 +4141,65 @@ const CHANGELOG=[
    '配色加深：朱红由 A5342E 压到 8E2723，加入暗金 B08A45 做线框与数字，纸色更暖',
    '总览新增「九板块纲领」：史纲 26 / 政经 17 / 建国后 14 / 马原 13 / 重要专题 10 / 资本主义 6 / 会议大观 4 / 三大辨析 4 / 其他 6，点一下直达对应考点',
    '首屏与顶栏文案改为实际数据：100 考点、9 板块、596 道题（真题 140）']},
- {v:'2.28',d:'2026-11-13',t:'修 AI 出题五道全一样：加去重和轮换角度',items:[
+ {v:'2.28',d:'2026-11-13',t:'修 拓展出题五道全一样：加去重和轮换角度',items:[
    '原因：每一题的提示词一模一样，模型自然把同一道题反复给你；免费引擎那条路径还压根没查重',
    '每道题现在都带“本组第 i / N 题”，强制指定不同角度：易混辨析、会议/著作/时间偷换、绝对化陷阱、条件偷换、材料型，轮着来',
    '把已经出过的题干回填进下一次提示词，明确写“不许重复或改写复用”',
    '出完再按题干（前 18 字去标点）判重，免费引擎撞重就当场重出一次，还是重就丢掉并如实报“只出了 X 道不重复的题”']},
- {v:'2.27',d:'2026-11-13',t:'AI 出题那段说明换成实时状态',items:[
+ {v:'2.27',d:'2026-11-13',t:'拓展出题那段说明换成实时状态',items:[
    '删掉面板里那段“题目由大模型按真题风格现出…”的说明文字，原位改成「出题状态」',
    '出题时实时显示进度：正在用哪个引擎、出到第几题、共多少题；出完显示“已出 X 题 · 引擎 · 时间”',
-   '失败直接把原因和「换引擎 / 填密钥」「再试一次」按钮放在这块，不用再往下翻',
+   '失败直接把原因和「换线路 / 填密钥」「再试一次」按钮放在这块，不用再往下翻',
    '空着时显示“空闲 · 点下面「开始出题」”，状态会记住，换题数、换范围重绘面板也不会丢']},
  {v:'2.26',d:'2026-11-13',t:'错项分析改成逐项说清：错在哪 / 正确是什么 / 只是答非所问',items:[
    '错项分析不再用分号把几个选项挤成一段：A、B、C、D 各占一行，行首带字母，一眼能对上选项',
    '每项都写清三件事之一：这句错在哪、正确表述是什么；或者“说法本身没错，但它答的不是题干限定的××”；对得上原书其它条目的，直接写到“出自第 XXX 条「标题」，属张冠李戴”',
-   'AI 出题的提示词同步加了硬要求：错项分析必须一行一项、必须给正确表述，不许把几项挤在一行',
+   '拓展出题的提示词同步加了硬要求：错项分析必须一行一项、必须给正确表述，不许把几项挤在一行',
    '192 道自编模拟题的错项分析全部按这个格式重写，理由优先取该题详细解析里对得上这一项的原文']},
  {v:'2.25',d:'2026-11-13',t:'自编模拟题自查返工：答案打散 + 解析五项 + 删掉 5 道不合规的',items:[
    '模拟题原来 158 道单选的正确答案全在 A，一眼就能猜；现在逐题打散，A/B/C/D 分布为 36/48/33/41',
    '5 道多选题四个选项全算对（真题多选不会这样），已删除，题库 601 → 596',
    '192 道模拟题解析统一补成五项：答案 / 考点定位 / 详细解析 / 错项分析（逐个错项写明出自哪一条，属张冠李戴）/ 避坑技巧',
    '错项分析是对着原书条目逐条比出来的：能对上是哪一条就写明“出自第 XXX 条”，对不上才写主体不符']},
- {v:'2.24',d:'2026-11-13',t:'AI 出题只走大模型，删掉本地拼题',items:[
-   '删掉“本地生成”这套：不再拿原书句子拼题干、拼干扰项，AI 出题出的都是模型现出的题',
+ {v:'2.24',d:'2026-11-13',t:'拓展出题只走大模型，删掉本地拼题',items:[
+   '删掉“本地生成”这套：不再拿原书句子拼题干、拼干扰项，拓展出题出的都是模型现出的题',
    '主引擎连不上会自动换免密钥引擎；全都出不来就把原因写在面板上（带“换引擎/填密钥”“再试一次”按钮），不偷偷用本地题凑数',
    '题数没出够会明说“只出了 x 题（要 y 题）”，不静默补课']},
- {v:'2.23',d:'2026-11-13',t:'AI 出题题数改成自定义',items:[
+ {v:'2.23',d:'2026-11-13',t:'拓展出题题数改成自定义',items:[
    '题数不再只有固定档：快捷 5/10/15/20/30/50，也能直接填 1–60 任意数',
    '单选多选按 3:2 真题手感自动分配并交错排（比如 7 题＝4 单选＋3 多选），面板上直接写着“x 单选＋y 多选”',
    '只单选 / 只多选也可以配任意题数']},
  {v:'2.22',d:'2026-11-13',t:'答题页加退出键；错题本可以直接翻，不用重做',items:[
    '答题页顶部右侧新增「退出」：做到一半退出会先问一句，不会误触丢进度；做完题结果页也有返回',
-   '普通题库和 AI 出题各有一个「看错题本」入口：点开就是题干＋四个选项＋正确答案＋你当时选的＋五项解析',
+   '普通题库和 拓展出题各有一个「看错题本」入口：点开就是题干＋四个选项＋正确答案＋你当时选的＋五项解析',
    '错题本里每题都能单独展开、只做这一题、或移出错题本；顶部还能一键「全部重练」',
    '错题记录里补存了你当时选的字母（以前只记了题号），翻错题本能直接看出错在哪个选项']},
- {v:'2.21',d:'2026-11-13',t:'AI 出题回归纯选择题：删掉分析题与命题规范展示',items:[
+ {v:'2.21',d:'2026-11-13',t:'拓展出题回归纯选择题：删掉分析题与命题规范展示',items:[
    '删掉分析题：题目只有单选和多选，出题配比固定每套 3 单选（基础/易混/挖坑）＋2 多选，套数 1–4 套＝5/10/15/20 题',
    '删掉“命题规范”那块展示：规则只写进调用提示词，不再在界面上给用户看',
    '联网返回里如果混进分析题，直接按不合格丢掉，不会再出现在题目里',
    '解析仍是五项：答案 / 考点定位（学科＋章节模块）/ 详细解析 / 错项分析 / 避坑技巧，按块展示']},
- {v:'2.20',d:'2026-11-13',t:'AI 出题按“命题阅卷双师”模板重做：3单选+2多选+1分析题',items:[
+ {v:'2.20',d:'2026-11-13',t:'拓展出题按“命题阅卷双师”模板重做：3单选+2多选+1分析题',items:[
    '出题改成真题配比：每套 单选3（基础/易混/挖坑各一）+ 多选2',
    '题型可切：真题配比 / 只单选 / 只多选 / 只分析题',
    '联网提示词按双师模板重写：先判学科，再按真题难度出题，专考易混辨析、偷换主体/条件/前提、绝对化陷阱，禁背诵题与水题',
    '解析固定五项：答案 / 考点定位（学科+章节模块）/ 详细解析 / 错项分析（逐项写明错在哪、哪种挖坑）/ 避坑技巧，界面上按块分开展示',
    '新增分析题：设问式题干、可写作答、可看参考答案与得分点（原理句＋结合句＋总结句），不混进选择题正确率',
    '结果页分开报：选择题答对 x/y · 分析题 n 道已对答案']},
- {v:'2.19',d:'2026-11-13',t:'AI 出题：本地不再碰帽子题，联网换成七引擎可选',items:[
+ {v:'2.19',d:'2026-11-13',t:'拓展出题：本地不再碰帽子题，联网换成七引擎可选',items:[
    '联网出题扩成七种引擎：Pollinations（免密钥）、Gemini、Groq、DeepSeek、硅基流动、OpenRouter、自定义 OpenAI 兼容；每个引擎单独存 key/地址/模型，选一个走一个',
    '引擎设置面板重做：卡片式选引擎、标出“免密钥/已配密钥/未配密钥”、填完能点「测试连接」当场看通不通',
    '主引擎连不上（超时、返回不合格、没填 key）会自动退到 Pollinations，不会再给你一片红字',
    '面板上的引擎格直接显示当前引擎名，旁边一个「换引擎 ⚙」',
    '多选题不再借帽子答案：同一条考点的两条原书说法当正确项，干扰项取别条考点的原书说法']},
- {v:'2.18',d:'2026-11-13',t:'AI 出题独立成板块：能选范围、选量、选题型、记记录',items:[
-   'AI 出题从速览卡片的小按钮提成刷题页第三个板块，和普通模式、肖八模式并列',
+ {v:'2.18',d:'2026-11-13',t:'拓展出题独立成板块：能选范围、选量、选题型、记记录',items:[
+   '拓展出题从速览卡片的小按钮提成刷题页第三个板块，和普通模式、肖八模式并列',
    '范围：章节筛选、关键字搜考点、最多可勾选 100 条里的任意几条，没勾＝整个章节',
    '题量与题型：5/10/20/30 题，单选、多选、混合三档，出题前就能定',
    '联网 AI：内置命题规范——只考本条考点、单选 4 选 1、多选 4 选 2–3、题干≤90字、选项≤30字、禁“以上都对”类废选项、干扰项须同领域易混；解析固定四段【考点】【答案】【为什么】【干扰项】',
    '做题记录：每轮出完记一条（时间、范围、正确率），最近 5 轮留在面板上',
-   '错题记录：AI 题做错逐题落库（最多 60 条），结果页和面板都能一键“AI 错题重练”',
-   '速览卡片上的“AI 出题”按钮现在直接跳到 AI 板块、只选这一条考点生成，不再卡联网接口']},
+   '错题记录：AI 题做错逐题落库（最多 60 条），结果页和面板都能一键“拓展错题重练”',
+   '速览卡片上的“拓展出题”按钮现在直接跳到 AI 板块、只选这一条考点生成，不再卡联网接口']},
  {v:'2.17',d:'2026-11-13',t:'选帽自测：四顶帽子打乱，只选对的那一顶',items:[
    '帽子题页新增「选帽自测 49 题」：题干给主体和帽子（如“中国特色社会主义法治体系的『前提』是什么”），四个选项全是真实答案，只有一个对',
    '干扰项优先取同一主体的其它帽子；主体帽子不够时取别的主体里同名帽子（本质、根本、前提…），再不够才用全书答案，所以选项都像这道题的答案，不掺无关句子',
@@ -4530,6 +4530,32 @@ html.shell nav.nav{background-color:#F1ECE1!important;
     }catch(swErr){}
     var TABS=[{"id": "home", "n": "总览"}, {"id": "browse", "n": "速览"}, {"id": "recite", "n": "背诵"}, {"id": "topic", "n": "专题"}, {"id": "quiz", "n": "刷题"}];
     function post(m){ try{ parent.postMessage(Object.assign({src:'pack'},m),'*'); }catch(e){} }
+    /* 上报当前页面底色：壳把屏幕最底部那条（网页画不到的高度）填成同色，
+       白天/夜间切换时也重新报一次 */
+    var lastPaper='';
+    function reportPaper(){
+      try{
+        var bg=getComputedStyle(document.documentElement).backgroundColor;
+        if(!bg||bg==='rgba(0, 0, 0, 0)'||bg==='transparent') bg=getComputedStyle(document.body).backgroundColor;
+        if(!bg||bg==='rgba(0, 0, 0, 0)'||bg==='transparent'||bg===lastPaper) return;
+        lastPaper=bg; post({t:'paper',c:bg});
+      }catch(e){}
+    }
+    function mountPaperWatch(){
+      reportPaper();
+      setTimeout(reportPaper,300);
+      try{
+        var pmo=new MutationObserver(function(){ setTimeout(reportPaper,200); });
+        pmo.observe(document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme','data-mode']});
+        pmo.observe(document.body,{attributes:true,attributeFilter:['class','style','data-theme','data-mode']});
+      }catch(e){}
+      try{
+        var mq=window.matchMedia('(prefers-color-scheme: dark)');
+        var h=function(){ setTimeout(reportPaper,260); };
+        if(mq.addEventListener) mq.addEventListener('change',h); else if(mq.addListener) mq.addListener(h);
+      }catch(e){}
+      document.addEventListener('visibilitychange',function(){ if(!document.hidden) reportPaper(); });
+    }
     /* 壳内返回键：挂到包顶栏左侧，点击通知壳回书库 */
     (function(){
       var b=document.createElement('button');
@@ -4723,7 +4749,7 @@ function zMerge(row){
               items:{recite:st.ok||0,total:st.total||0,due:st.due||0}});
       }catch(e){}
     }
-    setTimeout(function(){ post({t:'ready',tabs:TABS}); stat(); }, 420);
+    setTimeout(function(){ post({t:'ready',tabs:TABS}); stat(); mountPaperWatch(); }, 420);
     setInterval(stat, 6000);
   }catch(e){}
 })();

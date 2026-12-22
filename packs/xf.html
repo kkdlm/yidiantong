@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>宪法</title>
+<style>
+:root{
+  --paper:#F6F3E8; --paper2:#FFFDF6; --ink:#1E1A14; --ink2:#423C31; --ink3:#7A7365; --ink4:#A39C8E;
+  --line:rgba(30,26,20,.12); --green:#1C4735; --green2:#27563F; --green3:#356850;
+  --red:#A2402C; --amber:#A86B1E; --fs:16px;
+}
+body.night{ --paper:#131513; --paper2:#1B1E1B; --ink:#E9E6DC; --ink2:#C9C5B9; --ink3:#9A958A; --ink4:#6F6B62;
+  --line:rgba(233,230,220,.14); --green:#5E9C7E; --green2:#4C8A6C; --green3:#7FBC9D; --red:#C56A54; --amber:#C99A44; }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:var(--fs)/1.68 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none}
+.wrap{min-height:100%;display:flex;flex-direction:column}
+
+/* 顶栏 */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 14px 9px;
+  background:var(--paper);border-bottom:1px solid var(--line)}
+.back{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--paper2);
+  color:var(--ink2);font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0 0 2px}
+.tt{flex:1;min-width:0}
+.tt b{display:block;font-size:17px;font-weight:700;letter-spacing:.5px}
+.tt span{display:block;font-size:10.5px;color:var(--ink3);margin-top:1px}
+.chip{border:1px solid var(--line);background:var(--paper2);color:var(--green);border-radius:999px;
+  padding:5px 11px;font-size:11.5px;font-weight:600;letter-spacing:.2px}
+
+/* 底栏 */
+.foot{position:sticky;bottom:0;z-index:20;display:flex;background:var(--paper2);border-top:1px solid var(--line);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.foot button{flex:1;border:0;background:none;padding:5px 0 3px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  color:var(--ink4);font-size:10.5px;letter-spacing:.2px}
+.foot button.on{color:var(--green)}
+.foot .ic{width:19px;height:19px;display:block}.foot .ic svg{width:19px;height:19px;display:block}
+
+main{flex:1;padding:14px 14px 18px}
+main.wheel{padding:0;display:flex;flex-direction:column}
+.wbox{display:none;flex:1;min-height:0;padding:0;flex-direction:column}
+body.wmode .wbox{display:flex}
+body.wmode main{display:none}
+.wbox iframe{flex:1;width:100%;border:0;min-height:0}
+body.wmode .top{display:none}
+.fback{display:none;position:fixed;left:11px;top:calc(env(safe-area-inset-top) + 10px);z-index:40;width:34px;height:34px;border-radius:50%;
+  border:1px solid var(--line);background:var(--paper2);color:var(--ink2);font-size:19px;line-height:1;
+  align-items:center;justify-content:center;padding:0 0 2px;box-shadow:0 2px 8px rgba(30,26,20,.16)}
+body.wmode .fback{display:flex}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{white-space:nowrap;border:1px solid var(--line);background:var(--paper);color:var(--ink2);
+  border-radius:999px;padding:5px 10px;font-size:11.5px}
+.card.hot{box-shadow:0 0 0 2px rgba(28,71,53,.32)}
+.sb{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink2);
+  font-size:14px;line-height:1;padding:0;margin:0 4px;vertical-align:middle}
+.wheelIframe{flex:1;width:100%;border:0;min-height:0;display:block;background:var(--paper2)}
+.card{background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:14px 15px;margin-bottom:12px;
+  box-shadow:0 1px 2px rgba(30,26,20,.04)}
+.h1{font-size:20px;font-weight:700;letter-spacing:.3px;margin:2px 0 2px}
+.sub{font-size:11.5px;color:var(--ink3);line-height:1.6}
+.row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12.5px;color:var(--ink2)}
+.row:last-child{border-bottom:0}
+.row b{font-size:13.5px;color:var(--ink)}
+.row b.ok{color:var(--green)} .row b.bad{color:var(--red)}
+.m3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.m3 .cell{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 4px;text-align:center}
+.m3 .cell b{display:block;font-size:20px;line-height:1.15;letter-spacing:.2px}
+.m3 .cell b small{font-size:11px;color:var(--ink4)}
+.m3 .cell span{display:block;font-size:10.5px;color:var(--ink3);margin-top:2px}
+.m3 .hot b{color:var(--red)}
+.bar{height:8px;border-radius:5px;background:rgba(30,26,20,.09);overflow:hidden;display:flex;margin-top:12px}
+.bar i{height:100%}
+.barLab{display:flex;justify-content:space-between;font-size:10px;color:var(--ink4);margin-top:5px}
+.btn{display:flex;gap:8px;margin-top:12px}
+.btn button{flex:1;border-radius:12px;padding:11px 0;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--paper2);color:var(--ink2)}
+.btn .pri{background:var(--green);border-color:var(--green);color:#fff}
+.hint{font-size:11px;color:var(--ink3);line-height:1.6;margin-top:8px}
+
+/* 章节 */
+.ch{display:flex;align-items:center;justify-content:space-between;padding:11px 2px;border-bottom:1px solid var(--line);gap:8px}
+.ch:last-child{border-bottom:0}
+.ch .n{font-size:13.5px;font-weight:600}
+.ch .d{font-size:10.5px;color:var(--ink3);margin-top:2px}
+.ch .k{font-size:10.5px;color:var(--ink4);white-space:nowrap}
+
+/* 背诵 */
+.rc{background:var(--paper2);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;min-height:250px;
+  display:flex;flex-direction:column}
+.rcTag{font-size:10.5px;color:var(--ink4);letter-spacing:.6px;text-transform:uppercase}
+.rcQ{margin-top:9px;font-size:19px;font-weight:700;line-height:1.5;letter-spacing:.2px;white-space:pre-line}
+.rcPath{font-size:11px;color:var(--ink3);margin-top:6px}
+.rcA{margin-top:14px;padding-top:13px;border-top:1px dashed var(--line);display:none}
+.rcA.on{display:block}
+.rcA .lab{font-size:10.5px;color:var(--green);letter-spacing:.5px;margin-bottom:5px}
+.rcA .txt{font-size:15px;line-height:1.8;color:var(--ink);white-space:pre-line}
+.rcA .ex{font-size:12.5px;line-height:1.75;color:var(--ink2);margin-top:9px;padding-left:10px;border-left:2px solid var(--line)}
+.rcBar{display:flex;gap:8px;margin-top:auto;padding-top:14px}
+.rcBar button{flex:1;border-radius:12px;padding:11px 0;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--paper2);color:var(--ink2)}
+.rcBar .no{color:var(--red);border-color:rgba(162,64,44,.35)}
+.rcBar .mid{color:var(--amber);border-color:rgba(168,107,30,.35)}
+.rcBar .ok{background:var(--green);border-color:var(--green);color:#fff}
+.reveal{width:100%;margin-top:20px;border-radius:12px;padding:12px 0;font-size:13.5px;font-weight:700;border:0;background:var(--green);color:#fff}
+.rcMeta{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink4);margin:9px 2px 0}
+
+/* 速览列表 */
+.bw{border-bottom:1px solid var(--line);padding:9px 0}
+.bw:last-child{border-bottom:0}
+.bw .q{font-size:13px;font-weight:600;color:var(--ink)}
+.bw .a{font-size:12px;color:var(--ink2);margin-top:3px;display:none;white-space:pre-line}
+.bw.on .a{display:block}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;background:rgba(28,71,53,.94);color:#fff;
+  padding:9px 14px;border-radius:999px;font-size:12px;opacity:0;transition:.25s;pointer-events:none;z-index:60}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button class="back" onclick="back()">‹</button>
+    <div class="tt"><b>宪法</b><span id="sub">共 84 个考点 · 7 章</span></div>
+    <button class="chip" id="chip" onclick="go('me')">0%</button>
+  </div>
+  <main id="main"></main>
+  <div class="wbox" id="wbox"></div>
+  <div class="foot" id="foot"></div>
+</div>
+<button class="fback" onclick="back()">‹</button>
+<div class="toast" id="toast"></div>
+<script id="book-data" type="application/json">{"subj": "xf", "name": "宪法", "chs": [{"n": "宪法总论与宪法史", "cards": [{"id": "xf-001", "ch": "宪法总论与宪法史", "g": "五一全人常，临时开会提修宪", "hint": "宪法口诀 · 第 1 条", "a": "在我国，只有全人常或1/5以上的人大代表可以提出宪法修正案。 如果全人常认为必要，或者1/5以上的人大代表提议，可以召集全国人大临时会议。", "ex": ""}, {"id": "xf-002", "ch": "宪法总论与宪法史", "g": "法律主席相对多", "hint": "宪法口诀 · 第 2 条", "a": "普通法律需相对多数（过半数）的全国人大代表通过，国家主席签署主席令公布。", "ex": ""}, {"id": "xf-003", "ch": "宪法总论与宪法史", "g": "宪法主席团绝对多", "hint": "宪法口诀 · 第 3 条", "a": "宪法修正案需绝对多数2/3以上的全国人大代表通过，由全国人大以主席团公告或者人大公告的形式公 布。", "ex": ""}, {"id": "xf-004", "ch": "宪法总论与宪法史", "g": "经社文魏玛第一", "hint": "宪法口诀 · 第 4 条", "a": "1919年德国《魏玛宪法》首次在宪法中规定国家的经济制度、文化制度、社会保障制度。", "ex": ""}, {"id": "xf-005", "ch": "宪法总论与宪法史", "g": "哥哥智利秘兰（哥哥智力必烂）", "hint": "宪法口诀 · 第 5 条", "a": "一般来说，不成文宪法都是柔性宪法，成文宪法都是刚性宪法。但是，有的成文宪法也是柔性的，比如 中南美洲的哥伦比亚、智利、秘鲁以及大西洋的新西兰等国的宪法。", "ex": ""}, {"id": "xf-006", "ch": "宪法总论与宪法史", "g": "协瑞典，钦挪威", "hint": "宪法口诀 · 第 6 条", "a": "现存最古老的协定宪法是1809年6月6日的《瑞典王国宪法》， 现存最古老的钦定宪法是1814年5月17日的《挪威王国宪法》。", "ex": ""}, {"id": "xf-007", "ch": "宪法总论与宪法史", "g": "46规定保障，58专章约束", "hint": "宪法口诀 · 第 7 条", "a": "1946年，法兰西第四共和国宪法规定了宪法委员会制度，主要目的是保障议会的权力。 1958年，法兰西第五共和国宪法设立了专章规定宪法委员会，其目的是为了约束议会权力的行使。 宪法口诀，救命整理版 · 原文照录", "ex": ""}, {"id": "xf-008", "ch": "宪法总论与宪法史", "g": "一次制定，三次大修，七次小修", "hint": "宪法口诀 · 第 8 条", "a": "我国宪法的制定修改史： 一次制定：1954年全国人民代表大会第一次全体会议 三次大修：1975年宪法、1978年宪法、1982年宪法 七次小修：1979、1980两次小修+1988、1993、1999、2004、2018五次小修", "ex": ""}, {"id": "xf-009", "ch": "宪法总论与宪法史", "g": "88私补引监管，土使可流转", "hint": "宪法口诀 · 第 9 条", "a": "88年修宪内容： 私营经济是公有经济的补充，要引导、监督、管理； 土地使用权可以依照法律的规定转让", "ex": ""}, {"id": "xf-010", "ch": "宪法总论与宪法史", "g": "93分，99统，04征", "hint": "宪法口诀 · 第 10 条", "a": "1993年宪法修正案确定实行家庭联产承包责任制， 1999年改为实行以家庭联产承包责任制为基础，统分结合的双层经营体制。 2004年规定征收征用土地并给予补偿", "ex": ""}, {"id": "xf-011", "ch": "宪法总论与宪法史", "g": "93县，04乡 三改五", "hint": "宪法口诀 · 第 11 条", "a": "1993年宪法修正案将县人大任期三改五，2004年宪法修正案将乡人大任期三改五。", "ex": ""}, {"id": "xf-012", "ch": "宪法总论与宪法史", "g": "88补充，93市场，99重要，04鼓支", "hint": "宪法口诀 · 第 12 条", "a": "1988年宪法修正案规定私营经济是公有经济的补充，要引导、监督、管理 1993年宪法修正案规定以社会主义市场经济取代计划经济 1999年宪法修正案规定非公有制经济是市场经济的重要组成部分 2004年宪法修正案规定鼓励、支持非公有制经济 宪法口诀，救命整理版 · 原文照录", "ex": ""}, {"id": "xf-013", "ch": "宪法总论与宪法史", "g": "04建设，18复兴", "hint": "宪法口诀 · 第 13 条", "a": "2004年宪法修正案在统一战线的表述中增加了社会主义事业的建设者 2018年宪法修正案在统一战线的表述中增加了致力于中华民族伟大复兴的爱国者", "ex": ""}, {"id": "xf-014", "ch": "宪法总论与宪法史", "g": "04总纲，不合理，不神圣", "hint": "宪法口诀 · 第 14 条", "a": "2004年宪法修正案，把公民私有财产写入总纲而不是公民基本权利，国家对全体公民是合法的私有财产 都给予保护，没有“合理”、“神圣”做修饰词。", "ex": ""}, {"id": "xf-015", "ch": "宪法总论与宪法史", "g": "04年三权入宪，紧急状态唱国歌", "hint": "宪法口诀 · 第 15 条", "a": "2004年宪法修正案财产权、人权、社会保障权三权被规定入宪法。 2004年宪法修正案把“戒严”改为紧急状态，增加了国歌", "ex": ""}, {"id": "xf-016", "ch": "宪法总论与宪法史", "g": "18宪法修正案（关键词）", "hint": "宪法口诀 · 第 16 条", "a": "社会生态、和谐美丽、科学发展习近平 核心价值观、命运共同体 宪法宣誓设区的市、党的领导是本质 监察委员会、主席可连任", "ex": ""}, {"id": "xf-017", "ch": "宪法总论与宪法史", "g": "人民主席依法发展党国", "hint": "宪法口诀 · 第 17 条", "a": "宪法修改的意义：人民当家作主+习近平新时代中国特色社会主义思想+依法治国+国家根本任务发展道 路奋斗目标+党的长期执政+国家长治久安。 2018年宪法修改： 在国家政治生活和社会生活中贯彻习近平新时代中国特色社会主义思想提供了宪法保障； 为全面贯彻实施宪法确立的国家的根本任务、发展道路、奋斗目标提供了宪法保障； 为确保党的长期执政和国家的长治久安提供了宪法保障； 为进一步推进全面依法治国提供了宪法保障； 为支持和健全人民当家作主提供了宪法保障。 宪法口诀，救命整理版 · 原文照录", "ex": ""}, {"id": "xf-018", "ch": "宪法总论与宪法史", "g": "人民制宪，人大修宪，人常解释，人大+人常监督宪法实施", "hint": "宪法口诀 · 第 18 条", "a": "制宪主体：人民 修宪主体：全国人大 解释主体：全国人大常委会 监督主体：全国人大+全国人大常委会", "ex": ""}, {"id": "xf-019", "ch": "宪法总论与宪法史", "g": "78解释，82实施", "hint": "宪法口诀 · 第 19 条", "a": "1978年宪法赋予了全人常宪法解释权 1982年宪法赋予了全人常监督宪法实施的权力", "ex": ""}]}, {"n": "国家基本制度", "cards": [{"id": "xf-020", "ch": "国家基本制度", "g": "宪法宣誓制度相关", "hint": "宪法口诀 · 第 20 条", "a": "谁要宣誓：人大人常产生的、一府一委两院任命的 谁来组织：谁产生的谁负责 两个例外： 驻外全权代表交给外交部， 全人常任免的“两院一委除正职”由两院一委自行组织。", "ex": ""}, {"id": "xf-021", "ch": "国家基本制度", "g": "国有城土海水矿，集体自留山地宅基地（值钱的归国家）", "hint": "宪法口诀 · 第 21 条", "a": "绝对归国家所有：城市土地、海域、水流、矿藏 绝对归集体所有：自留山、自留地、宅基地 既可归国家，也可归集体： （1）森山草荒滩（森林、山岭、草原、荒地、滩涂），原则国家例外集体 （2）农村和城市郊外的土地，原则集体，例外国家 宪法口诀，救命整理版 · 原文照录", "ex": ""}, {"id": "xf-022", "ch": "国家基本制度", "g": "国有主导命脉保巩发，集体公有重要鼓指帮，非公市场重要鼓支引监管", "hint": "宪法口诀 · 第 22 条", "a": "国有经济：国民经济的主导，控制命脉，国家保障国有经济的巩固和发展 集体经济：公有制经济的重要组成部分，国家鼓励、指导、帮助集体经济的发展 非公有制经济：市场经济的重要组成部分，国家鼓励、支持、引导、监督和管理非公有制经济的发展", "ex": ""}, {"id": "xf-023", "ch": "国家基本制度", "g": "政治文明的含义：", "hint": "宪法口诀 · 第 23 条", "a": "中国共产党的领导是社会主义政治文明建设的保障 人民当家作主是社会主义政治文明建设的本质特点 坚持依宪治国是社会主义政治文明建设的根本途径", "ex": ""}, {"id": "xf-024", "ch": "国家基本制度", "g": "普及中间，发展两头", "hint": "宪法口诀 · 第 24 条", "a": "国家举办各种学校，普及九年义务教育，发展中等教育、职业教育和高等教育，并且发展学前教育。", "ex": ""}, {"id": "xf-025", "ch": "国家基本制度", "g": "生前、物基、治障、精灵、社目", "hint": "宪法口诀 · 第 25 条", "a": "生态文明是前提，物质文明是基础，政治文明是保障，精神文明是灵魂，社会文明是目的", "ex": ""}, {"id": "xf-026", "ch": "国家基本制度", "g": "德议制半法", "hint": "宪法口诀 · 第 26 条", "a": "德国是典型的议会制国家，法国为典型的半总统制国家", "ex": ""}, {"id": "xf-027", "ch": "国家基本制度", "g": "兼职代表，专职委员", "hint": "宪法口诀 · 第 27 条", "a": "人民代表是兼职代表，人大常委会委员是专职的", "ex": ""}]}, {"n": "选举与代表制度", "cards": [{"id": "xf-028", "ch": "选举与代表制度", "g": "选举权普遍平等", "hint": "宪法口诀 · 第 28 条", "a": "普遍：中国人成年人政治人（未被剥夺政治权利），精神病人经选委会确认不投票 平等：一人一票、同票同权、特殊照顾（民族地区） （原文在 28 之后、29 之前又插入一段“县以上找常委，乡找人大主席团”，内容与 37 条重复，此为 原帖原样，未作删改） 宪法口诀，救命整理版 · 原文照录", "ex": ""}, {"id": "xf-029", "ch": "选举与代表制度", "g": "两拘可回原选区", "hint": "宪法口诀 · 第 29 条", "a": "受拘役、行政拘留的，可以回到原选区选举投票。 被刑事拘留的公民，由法检机关来决定是否允许其行使选举权。", "ex": ""}, {"id": "xf-030", "ch": "选举与代表制度", "g": "秘密投票，两要求+两例外", "hint": "宪法口诀 · 第 30 条", "a": "两个要求：无记名投票+秘密选票 两个例外： 代写：随便找人 代投：书面认可，选民三人（书面委托、选委会认可、选民代投、不得超过3人）", "ex": ""}, {"id": "xf-031", "ch": "选举与代表制度", "g": "选举主持", "hint": "宪法口诀 · 第 31 条", "a": "间接选举：选谁谁主持，谁选谁负责（间选是下级选上级人大代表，上级人常主持，进行选举的人大主 席团负责） 直接选角：统归县人常领导（乡没有人常）（原文作“直接选角”，照录）", "ex": ""}, {"id": "xf-032", "ch": "选举与代表制度", "g": "提出候选人", "hint": "宪法口诀 · 第 32 条", "a": "单位可单可联合、个人必须10个人、谁能投票找谁推、间选酝酿2天 各政党、各人民团体，可以联合或单独推荐候选人 选民或者代表须10人以上联名推荐候选人 间接选举提名、酝酿候选人的时间不得少于2天", "ex": ""}, {"id": "xf-033", "ch": "选举与代表制度", "g": "选民名单20-5-3-5", "hint": "宪法口诀 · 第 33 条", "a": "选民名单应当在选举日的20日前公布，对公布的选民名单有异议的，可以在公布之日起5日内向选举委 员会提出申诉，选举委员会对申诉的意见，应当在3日内做出处理决定， 对处理决定不满的，可以在选举日的5日以前向人民法院起诉，人民法院应当在选举日前做出判决。 宪法口诀，救命整理版 · 原文照录", "ex": ""}, {"id": "xf-034", "ch": "选举与代表制度", "g": "直选346（协商+预选，协商前置），间选10、12、15", "hint": "宪法口诀 · 第 34 条", "a": "直接选举：由选民直接选举人民代表大会代表的，代表候选人的人数应多于应选代表名额的1/13至1 倍；超额的选委会交选民小组协商，协商不成的，进行预选确定候选人； 间接选举：由县级以上地方各级人民代表大会选举上一级人民代表大会代表的，代表候选人的人数应多 于应选代表名额的1/5至1/2。", "ex": ""}, {"id": "xf-035", "ch": "选举与代表制度", "g": "直选三标志，选区选民选委会", "hint": "宪法口诀 · 第 35 条", "a": "直接选举中才会出现“选区”、“选民”、“选举委员会”这一类词 间选都是代表选举", "ex": ""}, {"id": "xf-036", "ch": "选举与代表制度", "g": "投票和当选：直选双过半间选单过半直选双过半：选取过半数选民参加选举；候选", "hint": "宪法口诀 · 第 36 条", "a": "人获得过半数选民的投票 间选单过半：候选人获得全体代表过半数选票", "ex": ""}, {"id": "xf-037", "ch": "选举与代表制度", "g": "代表资格审查：县以上找常委会，乡找人大主席团", "hint": "宪法口诀 · 第 37 条", "a": "代表资格审查委员会提出代表当选是否有效的意见，向本级人大常委会或者乡、民族乡、镇的人民代表 大会主席团报告。", "ex": ""}, {"id": "xf-038", "ch": "选举与代表制度", "g": "直接选举的罢免：直选530，县人常，选区过半，当上容易罢免难", "hint": "宪法口诀 · 第 38 条", "a": "对于县级的人大代表，原选区50人以上联名，对于乡级的人大代表，原选区30人以上联名，可以向县级 的人民代表大会常务委员会提出罢免要求。 罢免直接选举产生的人大代表，须经原选区过半数选民通过。", "ex": ""}, {"id": "xf-039", "ch": "选举与代表制度", "g": "间接选举罢免：间选主席过十一，主任过五一，各自过半，间选丢人要报告", "hint": "宪法口诀 · 第 39 条", "a": "罢免间接选举所产生的代表，须经各该级人民代表大会过半数的代表通过，在代表大会闭会期间，须经 该级人大常委会组成人员的过半数通过。 罢免议案须报上一级人大常委会备案和公告。 宪法口诀，救命整理版 · 原文照录", "ex": ""}, {"id": "xf-040", "ch": "选举与代表制度", "g": "代表的辞职：县找县、乡找乡，间选回到原人常", "hint": "宪法口诀 · 第 40 条", "a": "县级人大代表向县人常辞职、乡级人大代表向乡人大辞职 间接选举的向选举他的人常辞职，接受辞职的，需报上一级人常备案和公告", "ex": ""}]}, {"n": "地方制度与基层自治", "cards": [{"id": "xf-041", "ch": "地方制度与基层自治", "g": "省政府乡市县，全国人大批省建，其余全归国务院", "hint": "宪法口诀 · 第 41 条", "a": "乡：全面变更 市县：汉族人、小变更、经国务院授权 全国人大管省建：整体变动——设、撤、更（省、自治区、直辖市的设立、撤销和更名，报全国人大批 准）", "ex": ""}, {"id": "xf-042", "ch": "地方制度与基层自治", "g": "民族自治地方自治机关的自治权：宪民基专不得变，变通批准60天，减税批准省政府，边贸口岸国务院，公安批准国务院，不交流自治县", "hint": "宪法口诀 · 第 42 条", "a": "（1）制定自治条例和单行条例。民族自治机关不得改变宪法、民族区域自治法、法律中的基本原则、对民族自治地方的专门立法。（2）根据本地方的实际情况，贯彻执行国家的法律和政策，对于上级国家机关的决议、决定、命令和指示，如有不适合民族自治地方实际情况的，自治机关可以报经上级国家机关批准变通执行或停止执行。上级国家机关应当在60日内回复，超期视为默认许可。（3）管理地方财政。自治州、自治县决定减税或者免税，须报省、自治区、直辖市人民政府批准。（4）安排和管理地方经济建设事业的自主权。但边贸口岸的设立要经国务院批准。（5）管理本地方的教育、科学、文化、卫生、体育事业的自主权。自治县不得对外交流。（6）依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部门。", "ex": ""}, {"id": "xf-043", "ch": "地方制度与基层自治", "g": "政府特主要，澳门检察长", "hint": "宪法口诀 · 第 43 条", "a": "特别行政区由中央任命的人员：港澳特别行政区特首和主要行政官员，以及澳门检察长。 原帖此处跳号，无 44 号；以下从 43 直接到 45，照原样保留。 宪法口诀，救命整理版 · 原文照录", "ex": ""}, {"id": "xf-045", "ch": "地方制度与基层自治", "g": "设立需批准、立法需备案、出错可纠正", "hint": "宪法口诀 · 第 45 条", "a": "村委会的设立：乡提出，村同意，县批准（乡提县批，村会同意） 村民委员会的设立、撤销、范围调整，由乡、民族乡、镇的人民政府提出，经村民委员会讨论同意后， 报县级人民政府批准。 村中立法：村规民约 村规民约：由村民会议制定，报乡、民族乡、镇的人民政府备案 居民公约：由居民会议制定，报不设区的市或者市辖区政府或它的派出机关备案 村民委员会不依照法律、法规的规定履行法定义务的，由乡、民族乡、镇的人民政府责令改正。乡、民 族乡、镇的人民政府干预依法属于村民自治范围事项的，由上一级人民政府责令改正。", "ex": ""}, {"id": "xf-046", "ch": "地方制度与基层自治", "g": "5村3代罢村委、幼儿园不干政、唯一罢免双过半、基层开会到会过半", "hint": "宪法口诀 · 第 46 条", "a": "1/5以上有选举权的村民或1/3以上的村民代表可以对村委人员提出罢免要求 罢免经登记参加选举的过半数村民参加投票并经投票村民的过半数通过 村民代表会议有2/3以上的组成人员参加方可召开VS（全国人民代表大会也是2/3） 基层开会决议经到会人员的过半数通过即可（降低要求，方便村民自治）", "ex": ""}, {"id": "xf-047", "ch": "地方制度与基层自治", "g": "10村3代村民会，51代表村代会", "hint": "宪法口诀 · 第 47 条", "a": "1/10以上村民或1/3以上村民代表提议应当召集村民会议 1/5以上村民代表提议应当召集村民代表会议", "ex": ""}, {"id": "xf-048", "ch": "地方制度与基层自治", "g": "村务三公开：一般每季度，财务每个月，重大事项随时", "hint": "宪法口诀 · 第 48 条", "a": "一般村委事项至少每季度公开一次，财务事项至少每个月公开一次，重大事项应当随时公开。 宪法口诀，救命整理版 · 原文照录", "ex": ""}]}, {"n": "国家机构与议事规则", "cards": [{"id": "xf-049", "ch": "国家机构与议事规则", "g": "人大选举：一常两高三主席，国家监察委主任，决定政府+军委", "hint": "宪法口诀 · 第 49 条", "a": "全国人大选举全国人大常委会委员长、副委员长、秘书长和委员； 全国人大选举国家主席、副主席、中央军事委员会主席、国家监察委员会主任、最高人民法院院长、最 高人民检察院检察长； 人大决定：全国人大决定政府和军委，决定由国家主席公布 全国人大根据国家主席的提名决定国务院总理的人选，根据国务院总理的提名决定国务院副总理、国务 委员、各部部长、各委员会主任、审计长和秘书长的人选；", "ex": ""}, {"id": "xf-050", "ch": "国家机构与议事规则", "g": "人常决定政府+军委，排除国务院总理，任免两院一委除正职", "hint": "宪法口诀 · 第 50 条", "a": "在全国人大闭会期间，全国人大常委会有权： 根据国务院总理的提名，决定国务院其他组成人员； 根据中央军委主席的提名，决定军委在其他组成人员的人选； 根据国家监察委员会主任的提请，任免国家监察委员会的副主任、委员； 根据最高人民法院院长的提请，任免副院长、审判员、审判委员会委员和军事法院院长；根据最高人民 检察院检察长的提请，任免副检察长、检察院、监察委员会委员和军事 检察院的检察长，并且批准省、自治区、直辖市人民检察院检察长的任免。", "ex": ""}, {"id": "xf-051", "ch": "国家机构与议事规则", "g": "两团决定可秘密", "hint": "宪法口诀 · 第 51 条", "a": "全国人大会议公开举行。在必要的时候，经主席团提议，代表团团长会议决定，可以举行秘密会议。 宪法口诀，救命整理版 · 原文照录", "ex": ""}, {"id": "xf-052", "ch": "国家机构与议事规则", "g": "人大议案程序：", "hint": "宪法口诀 · 第 52 条", "a": "一般议案 机关提案——两央两高三委一团、机关不质询人常不罢免 国务院（中央政府）、中央军事委员会、最高人民法院、最高人民检察院、全国人大常委会、全国人大 各专门委员会、国家监察委员会、全国人民代表大会主席团 机关不能提质询案（官场和谐）人常不能提罢免案（人常不选举，自然没有罢免权） 个人提案——301 一个代表团或者30名以上的人大代表联名，可以向全国人大提出全国人大职权范围内的议案。 质询案：301 一个代表团或者30名以上的人大代表联名 罢免案：103团 主席团、3个以上代表团或者1/10以上的人大代表联名", "ex": ""}, {"id": "xf-053", "ch": "国家机构与议事规则", "g": "人常议案程序：", "hint": "宪法口诀 · 第 53 条", "a": "一般议案 机关提案——两央两高三委 国务院（中央政府）、中央军事委员会、最高人民法院、最高人民检察院、全国人大常委会、全国人大 各专门委员会、国家监察委员会（不开会没主席团） 个人提案——10 10名以上的委员联名，可以向全人常提职权范围内的议案。 质询案：10 10个以上委员联名 撤职案：撤职对象是两央，首长都能提，国务院多出委员长会议（国务院除了总理能撤职案以外，委员 长会议也能提出对国务院的撤职案） 宪法口诀，救命整理版 · 原文照录", "ex": ""}, {"id": "xf-054", "ch": "国家机构与议事规则", "g": "战争、和平、紧急状态的决定：开火停火全人大，其他都是全人常，人常闭会可开", "hint": "宪法口诀 · 第 54 条", "a": "火 全国人大决定战争与和平问题 省、自治区、直辖市内部分地区进入紧急状态由国务院决定 全国人大常委会有权决定宣布战争状态", "ex": ""}, {"id": "xf-055", "ch": "国家机构与议事规则", "g": "国家勋章与荣誉称号两央一委提，常委会定，友谊勋章主席发", "hint": "宪法口诀 · 第 55 条", "a": "国家勋章和荣誉称号由两央一委（国务院、中央军委、全国人大常委会）提出，全国人大常委会决定；友谊勋章由国家主席签发。", "ex": "原帖这条只给了口诀，讲解是按条文顺序补的，不是原文"}, {"id": "xf-056", "ch": "国家机构与议事规则", "g": "特首58同城，主席95至尊", "hint": "宪法口诀 · 第 56 条", "a": "特别行政区特首任职需年满40岁，在香港或澳门连续居住20年，香港要求在国外无居留权。 国家主席任职需年满45周岁。", "ex": ""}, {"id": "xf-057", "ch": "国家机构与议事规则", "g": "五级人大、四级常委专委会、三级秘书长", "hint": "宪法口诀 · 第 57 条", "a": "五级人大：全国、省、市、县、乡 四级常委专委：乡无 三级秘书长：县无", "ex": ""}]}, {"n": "宪法典·总纲", "cards": [{"id": "xf-058", "ch": "宪法典·总纲", "g": "第1条 · 国体（人民民主专政）", "hint": "宪法典重点法条 · 总纲", "a": "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。\n社会主义制度是中华人民共和国的根本制度。中国共产党领导是中国特色社会主义最本质的特征。禁止任何组织或者个人破坏社会主义制度。", "ex": "即国体条款，第二款也经常用来说明党的领导的价值意义。"}, {"id": "xf-059", "ch": "宪法典·总纲", "g": "第2条 · 人民主权与人大", "hint": "宪法典重点法条 · 总纲", "a": "中华人民共和国的一切权力属于人民。\n人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。\n人民依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务。", "ex": "即人民主权原则的宪法依据，也是我国的政体条款。"}, {"id": "xf-060", "ch": "宪法典·总纲", "g": "第3条 · 民主集中制", "hint": "宪法典重点法条 · 总纲", "a": "中华人民共和国的国家机构实行民主集中制的原则。\n全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。\n国家行政机关、监察机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。\n中央和地方的国家机构职权的划分，遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则。", "ex": "即民主集中制的宪法依据，也对应民主集中制原则在人大制度中的体现方式，核心为“三大关系”，考试价值极高。"}, {"id": "xf-061", "ch": "宪法典·总纲", "g": "第5条 · 法治原则", "hint": "宪法典重点法条 · 总纲", "a": "中华人民共和国实行依法治国，建设社会主义法治国家。\n国家维护社会主义法制的统一和尊严。\n一切法律、行政法规和地方性法规都不得同宪法相抵触。\n一切国家机关和武装力量、各政党和各社会团体、各企业事业组织都必须遵守宪法和法律。一切违反宪法和法律的行为，必须予以追究。\n任何组织或者个人都不得有超越宪法和法律的特权。", "ex": "即法治原则的宪法依据，前两款也是法治原则中“宪法优位”的宪法依据，后三款则从对法和对人两个方面强调了宪法和法律的最高权威。"}, {"id": "xf-062", "ch": "宪法典·总纲", "g": "第6条 · 基本经济制度", "hint": "宪法典重点法条 · 总纲", "a": "中华人民共和国的社会主义经济制度的基础是生产资料的社会主义公有制，即全民所有制和劳动群众集体所有制。社会主义公有制消灭人剥削人的制度，实行各尽所能、按劳分配的原则。\n国家在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度。", "ex": "即我国的基本经济制度，注意从社会主义经济制度和社会主义初级阶段的基本经济制度两个维度把握。"}, {"id": "xf-063", "ch": "宪法典·总纲", "g": "第7条 · 国有经济", "hint": "宪法典重点法条 · 总纲", "a": "国有经济，即社会主义全民所有制经济，是国民经济中的主导力量。国家保障国有经济的巩固和发展。", "ex": "即国有经济，主导命脉保巩发。"}, {"id": "xf-064", "ch": "宪法典·总纲", "g": "第9条 · 自然资源", "hint": "宪法典重点法条 · 总纲", "a": "矿藏、水流、森林、山岭、草原、荒地、滩涂等自然资源，都属于国家所有，即全民所有；由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂除外。\n国家保障自然资源的合理利用，保护珍贵的动物和植物。禁止任何组织或者个人用任何手段侵占或者破坏自然资源。", "ex": "第9、10条主要涉及国家资源的分配，可按上课时总结的口诀背诵。国家对自然资源和土地的政策，要尽全力熟悉。"}, {"id": "xf-065", "ch": "宪法典·总纲", "g": "第10条 · 土地制度", "hint": "宪法典重点法条 · 总纲", "a": "城市的土地属于国家所有。\n农村和城市郊区的土地，除由法律规定属于国家所有的以外，属于集体所有；宅基地和自留地、自留山，也属于集体所有。\n国家为了公共利益的需要，可以依照法律规定对土地实行征收或者征用并给予补偿。\n任何组织或者个人不得侵占、买卖或者以其他形式非法转让土地。土地的使用权可以依照法律的规定转让。\n一切使用土地的组织和个人必须合理地利用土地。", "ex": "与第9条结合：上面两条主要涉及国家资源的分配，按口诀背诵，自然资源和土地的政策尽全力熟悉。"}, {"id": "xf-066", "ch": "宪法典·总纲", "g": "第11条 · 非公有制经济", "hint": "宪法典重点法条 · 总纲", "a": "在法律规定范围内的个体经济、私营经济等非公有制经济，是社会主义市场经济的重要组成部分。\n国家保护个体经济、私营经济等非公有制经济的合法的权利和利益。国家鼓励、支持和引导非公有制经济的发展，并对非公有制经济依法实行监督和管理。", "ex": "即非公经济条款，核心内容为市场重要，鼓支引监管，默认保护合法权利和利益。涉外经济也属于非公经济。"}, {"id": "xf-067", "ch": "宪法典·总纲", "g": "第12条 · 公共财产", "hint": "宪法典重点法条 · 总纲", "a": "社会主义的公共财产神圣不可侵犯。\n国家保护社会主义的公共财产。禁止任何组织或者个人用任何手段侵占或者破坏国家的和集体的财产。", "ex": "与第13条对照：第12条是对公共财产权的规定，第13条是对私有财产权的规定，都要背。"}, {"id": "xf-068", "ch": "宪法典·总纲", "g": "第13条 · 私有财产权", "hint": "宪法典重点法条 · 总纲", "a": "公民的合法的私有财产不受侵犯。\n国家依照法律规定保护公民的私有财产权和继承权。\n国家为了公共利益的需要，可以依照法律规定对公民的私有财产实行征收或者征用并给予补偿。", "ex": "第12条公共财产权、第13条私有财产权都要背；考试如问到宪法中关于财产权的规定，两个法条都要答；如只问到对公民财产权的规定，只需回到第13条即可（其特点为总纲合法不神圣）。"}, {"id": "xf-069", "ch": "宪法典·总纲", "g": "第14条 · 社会保障制度", "hint": "宪法典重点法条 · 总纲", "a": "国家通过提高劳动者的积极性和技术水平，推广先进的科学技术，完善经济管理体制和企业经营管理制度，实行各种形式的社会主义责任制，改进劳动组织，以不断提高劳动生产率和经济效益，发展社会生产力。\n国家厉行节约，反对浪费。\n国家合理安排积累和消费，兼顾国家、集体和个人的利益，在发展生产的基础上，逐步改善人民的物质生活和文化生活。\n国家建立健全同经济发展水平相适应的社会保障制度。", "ex": "只背最后一款，即社保制度，搭配公民的社会保障权使用。"}, {"id": "xf-070", "ch": "宪法典·总纲", "g": "第18条 · 涉外经济", "hint": "宪法典重点法条 · 总纲", "a": "中华人民共和国允许外国的企业和其他经济组织或者个人依照中华人民共和国法律的规定在中国投资，同中国的企业或者其他经济组织进行各种形式的经济合作。\n在中国境内的外国企业和其他外国经济组织以及中外合资经营的企业，都必须遵守中华人民共和国的法律。它们的合法的权利和利益受中华人民共和国法律的保护。", "ex": "即涉外经济条款，尽全力熟悉。"}, {"id": "xf-071", "ch": "宪法典·总纲", "g": "第26条 · 环境保护", "hint": "宪法典重点法条 · 总纲", "a": "国家保护和改善生活环境和生态环境，防治污染和其他公害。国家组织和鼓励植树造林，保护林木。", "ex": "最直接的环境保护条款（生态文明），可以作为生态文明或《生态环境法典》相关题目的答题素材，建议背诵。"}, {"id": "xf-072", "ch": "宪法典·总纲", "g": "第27条 · 国家机关与宪法宣誓", "hint": "宪法典重点法条 · 总纲", "a": "一切国家机关实行精简的原则，实行工作责任制，实行工作人员的培训和考核制度，不断提高工作质量和工作效率，反对官僚主义。\n一切国家机关和国家工作人员必须依靠人民的支持，经常保持同人民的密切联系，倾听人民的意见和建议，接受人民的监督，努力为人民服务。\n国家工作人员就职时应当依照法律规定公开进行宪法宣誓。", "ex": "第二款建议背一下，可以用作权力制约和监督原则中“人民监督原则”的说理依据。"}, {"id": "xf-073", "ch": "宪法典·总纲", "g": "第31条 · 特别行政区", "hint": "宪法典重点法条 · 总纲", "a": "国家在必要时得设立特别行政区。在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定。", "ex": "即特别行政区条款，也是设立特区的宪法依据。"}]}, {"n": "宪法典·公民基本权利", "cards": [{"id": "xf-074", "ch": "宪法典·公民基本权利", "g": "第36条 · 宗教信仰自由", "hint": "宪法典重点法条 · 公民权利", "a": "中华人民共和国公民有宗教信仰自由。\n任何国家机关、社会团体和个人不得强制公民信仰宗教或者不信仰宗教，不得歧视信仰宗教的公民和不信仰宗教的公民。\n国家保护正常的宗教活动。任何人不得利用宗教进行破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动。\n宗教团体和宗教事务不受外国势力的支配。", "ex": "即宗教信仰自由，注意和法理学中法与宗教相关内容结合考查。"}, {"id": "xf-075", "ch": "宪法典·公民基本权利", "g": "第37条 · 人身自由", "hint": "宪法典重点法条 · 公民权利", "a": "中华人民共和国公民的人身自由不受侵犯。\n任何公民，非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行，不受逮捕。\n禁止非法拘禁和以其他方法非法剥夺或者限制公民的人身自由，禁止非法搜查公民的身体。", "ex": "第37条为狭义人身自由，在此基础上派生出住宅、通讯和人格尊严。第37—40条这四个法条都要重点背诵，其中37条和40条甚至可以单独命题。"}, {"id": "xf-076", "ch": "宪法典·公民基本权利", "g": "第38条 · 人格尊严", "hint": "宪法典重点法条 · 公民权利", "a": "中华人民共和国公民的人格尊严不受侵犯。禁止用任何方法对公民进行侮辱、诽谤和诬告陷害。", "ex": "由狭义人身自由派生的权利之一，与第37、39、40条结合背诵。"}, {"id": "xf-077", "ch": "宪法典·公民基本权利", "g": "第39条 · 住宅不受侵犯", "hint": "宪法典重点法条 · 公民权利", "a": "中华人民共和国公民的住宅不受侵犯。禁止非法搜查或者非法侵入公民的住宅。", "ex": "由狭义人身自由派生的权利之一，与第37、38、40条结合背诵。"}, {"id": "xf-078", "ch": "宪法典·公民基本权利", "g": "第40条 · 通信自由和通信秘密", "hint": "宪法典重点法条 · 公民权利", "a": "中华人民共和国公民的通信自由和通信秘密受法律的保护。\n除因国家安全或者追查刑事犯罪的需要，由公安机关或者检察机关依照法律规定的程序对通信进行检查外，任何组织或者个人不得以任何理由侵犯公民的通信自由和通信秘密。", "ex": "通讯自由和通讯秘密也可以根据考试分析的内容，以通讯的检查条件来设问；37条和40条可以单独命题。"}, {"id": "xf-079", "ch": "宪法典·公民基本权利", "g": "第41条 · 监督权", "hint": "宪法典重点法条 · 公民权利", "a": "中华人民共和国公民对于任何国家机关和国家工作人员，有提出批评和建议的权利；对于任何国家机关和国家工作人员的违法失职行为，有向有关国家机关提出申诉、控告或者检举的权利，但是不得捏造或者歪曲事实进行诬告陷害。\n对于公民的申诉、控告或者检举，有关国家机关必须查清事实，负责处理。任何人不得压制和打击报复。\n由于国家机关和国家工作人员侵犯公民权利而受到损失的人，有依照法律规定取得赔偿的权利。", "ex": "即公民监督权，考过，但仍然需要背，可以作为案例分析题的说理依据。"}, {"id": "xf-080", "ch": "宪法典·公民基本权利", "g": "第42条 · 劳动权", "hint": "宪法典重点法条 · 公民权利", "a": "中华人民共和国公民有劳动的权利和义务。\n国家通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件，并在发展生产的基础上，提高劳动报酬和福利待遇。\n劳动是一切有劳动能力的公民的光荣职责。国有企业和城乡集体经济组织的劳动者都应当以国家主人翁的态度对待自己的劳动。国家提倡社会主义劳动竞赛，奖励劳动模范和先进工作者。\n国家提倡公民从事义务劳动。\n国家对就业前的公民进行必要的劳动就业训练。", "ex": "非法学去年考了，但还是尽量背一下；要是不想背，看二十到三十遍也行，但法学必须背。"}, {"id": "xf-081", "ch": "宪法典·公民基本权利", "g": "第43条 · 休息权", "hint": "宪法典重点法条 · 公民权利", "a": "中华人民共和国劳动者有休息的权利。\n国家发展劳动者休息和休养的设施，规定职工的工作时间和休假制度。", "ex": "即休息权，搭配劳动权背诵。"}, {"id": "xf-082", "ch": "宪法典·公民基本权利", "g": "第44条 · 退休保障", "hint": "宪法典重点法条 · 公民权利", "a": "国家依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度。退休人员的生活受到国家和社会的保障。", "ex": "即一般社会保障（退休保障），重点背诵。（原PDF此条条文误抄为第43条休息权内容，已按宪法第44条订正）"}, {"id": "xf-083", "ch": "宪法典·公民基本权利", "g": "第45条 · 物质帮助权", "hint": "宪法典重点法条 · 公民权利", "a": "中华人民共和国公民在年老、疾病或者丧失劳动能力的情况下，有从国家和社会获得物质帮助的权利。国家发展为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业。\n国家和社会保障残废军人的生活，抚恤烈士家属，优待军人家属。\n国家和社会帮助安排盲、聋、哑和其他有残疾的公民的劳动、生活和教育。", "ex": "即针对特殊人群的社会保障，重点背诵。"}, {"id": "xf-084", "ch": "宪法典·公民基本权利", "g": "第50条 · 华侨、归侨和侨眷", "hint": "宪法典重点法条 · 公民权利", "a": "中华人民共和国保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益。", "ex": "正当的华侨，合法的归侨和侨眷。"}, {"id": "xf-085", "ch": "宪法典·公民基本权利", "g": "第51条 · 权利行使的界限", "hint": "宪法典重点法条 · 公民权利", "a": "中华人民共和国公民在行使自由和权利的时候，不得损害国家的、社会的、集体的利益和其他公民的合法的自由和权利。", "ex": "即限制公民基本权利条件中“目的正当”的宪法依据，必须背。"}]}], "tabs": [{"id": "home", "n": "总览"}, {"id": "browse", "n": "速览"}, {"id": "recite", "n": "背诵"}, {"id": "me", "n": "统计"}]}</script>
+<script>
+(function(){
+'use strict';
+var BOOK=JSON.parse(document.getElementById('book-data').textContent);
+var SUBJ=BOOK.subj, NAME=BOOK.name, CHS=BOOK.chs, TOTAL=0;
+CHS.forEach(function(c){ TOTAL+=c.cards.length; });
+var IVL=[10*60e3,30*60e3,12*60e3*60,864e5,2*864e5,4*864e5,8*864e5,16*864e5,30*864e5,60*864e5,120*864e5];
+var LAB=['未学','10分','30分','12时','1天','2天','4天','8天','16天','30天','60天'];
+var LS='yidiantong.book.'+SUBJ+'.v1';
+var DAY=864e5, DEF={status:{},fav:[],due:{},seen:{},last:null,core:true,log:{},srs:{},acc:{},
+  today:{plan:[],done:{},newN:20,reviewN:0},goal:20};
+var S={};
+try{ S=JSON.parse(localStorage.getItem(LS)||'{}')||{}; }catch(e){ S={}; }
+for(var k in DEF){ if(S[k]===undefined||S[k]===null) S[k]=DEF[k]; }
+if(!S.today||typeof S.today!=='object') S.today={plan:[],done:{},newN:20,reviewN:0};
+
+/* ---------- 工具 ---------- */
+function pad(n){ return n<10?('0'+n):(''+n); }
+function dkOf(ms){ var d=new Date(ms==null?Date.now():ms); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function now(){ return Date.now(); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+function save(){ try{ localStorage.setItem(LS,JSON.stringify(S)); }catch(e){} schedulePush(); }
+function toast(t){ var el=document.getElementById('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },1800); }
+function cardList(){ var out=[]; CHS.forEach(function(c){ c.cards.forEach(function(x){ out.push(x); }); }); return out; }
+var ALL=cardList(), BYID={};
+ALL.forEach(function(c){ BYID[c.id]=c; });
+
+/* ---------- 记录口径（与壳的学习页一致）---------- */
+function gOf(id){ return S.srs[id]?Math.min(10,Math.max(0,Math.round(S.srs[id].g||0))):0; }
+function dueOf(id){ return S.due[id]||0; }
+function isLearned(id){ return !!S.status[id]; }
+function dueNow(){ var t=now(),n=0; for(var id in S.due){ if(S.status[id]&&S.due[id]<=t) n++; } return n; }
+function learnedN(){ var n=0; for(var id in S.status){ if(S.status[id]) n++; } return n; }
+function masteredN(){ var n=0; for(var id in S.srs){ if(S.status[id]&&(S.srs[id].g||0)>=8) n++; } return n; }
+function todayN(){ return S.log[dkOf()]||0; }
+function todayOk(){ var a=(S.acc||{})[dkOf()]||{}; return a; }
+function accToday(){ var a=todayOk(), t=(a.ok||0)+(a.mid||0)+(a.no||0); return t?Math.round((a.ok||0)/t*100):null; }
+function acc14(){ var ok=0,all=0; for(var i=0;i<14;i++){ var a=(S.acc||{})[dkOf(now()-i*DAY)]||{}; ok+=(a.ok||0); all+=(a.ok||0)+(a.mid||0)+(a.no||0); } return all?Math.round(ok/all*100):null; }
+function streak(){ var n=0,d=0; var base=dkOf(); if(!S.log[base]) d=1; for(var i=d;i<400;i++){ if(S.log[dkOf(now()-i*DAY)]) n++; else break; } return n; }
+function buckets(){ var b=[0,0,0,0,0,0,0,0,0,0,0]; ALL.forEach(function(c){ var g=gOf(c.id); if(S.status[c.id]) b[Math.min(10,g+1)]++; }); b[0]=Math.max(0,TOTAL-learnedN()); return b; }
+function markAcc(v){
+  var k=dkOf(); var a=(S.acc[k]=S.acc[k]||{ok:0,mid:0,no:0});
+  if(v==='ok') a.ok=(a.ok||0)+1; else if(v==='mid') a.mid=(a.mid||0)+1; else a.no=(a.no||0)+1;
+}
+/* 判定：记得升一档、模糊保持、忘了降一档；第一次判就进排期 */
+function judge(id,v){
+  var g=gOf(id), ng=g;
+  if(v==='ok') ng=Math.max(1,Math.min(10,g+1));
+  else if(v==='mid') ng=Math.max(1,g);
+  else ng=Math.max(0,g-1);
+  S.status[id]=1; S.srs[id]={g:ng,r:0}; S.due[id]=now()+IVL[Math.max(0,ng)];
+  S.seen[id]=now();
+  if(!S.log[dkOf()]) S.log[dkOf()]=0;
+  S.log[dkOf()]=(S.log[dkOf()]||0)+1;
+  S.today.done[id]=1;
+  markAcc(v);
+  S.last=id; save(); paintChip();
+}
+
+/* ---------- 今天该背什么 ---------- */
+function queue(){
+  var t=now(), due=[], fresh=[];
+  ALL.forEach(function(c){
+    if(!S.status[c.id]) { fresh.push(c.id); return; }
+    if(S.due[c.id]&&S.due[c.id]<=t) due.push(c.id);
+  });
+  due.sort(function(a,b){ return (S.due[a]||0)-(S.due[b]||0); });
+  fresh.sort(function(a,b){ return a<b?-1:1; });
+  var q=due.slice(0);
+  var quota=Math.max(0,Number(S.goal)||20);
+  var doneToday=Object.keys(S.today.done||{}).length;
+  var room=Math.max(0, quota - doneToday);
+  if(due.length===0) q=q.concat(fresh.slice(0,room));   /* 墨墨规矩：到期没清完不推新卡 */
+  return q;
+}
+
+/* ---------- 视图 ---------- */
+var VIEW=BOOK.tabs[0].id, CUR=null, REV=false, Q=[];
+function go(v){
+  VIEW=v; REV=false;
+  if(v==='recite'){ Q=queue(); if(!CUR||Q.indexOf(CUR)<0) CUR=Q[0]||null; }
+  render(); paintFoot();
+  window.scrollTo(0,0);
+  post({t:'tab',id:v});
+}
+function back(){ post({t:'back'}); }
+
+function header(){
+  return '<div class="h1">'+esc(NAME)+'</div>'+
+    '<div class="sub">'+CHS.length+' 章 · '+TOTAL+' 个考点'+(learnedN()?(' · 已背 '+learnedN()):'')+'</div>';
+}
+function homeHtml(){
+  var b=buckets(), sum=0; for(var i=1;i<b.length;i++) sum+=b[i];
+  var pct=TOTAL?Math.round(masteredN()/TOTAL*100):0;
+  var seg=''; if(sum){ for(var i=1;i<b.length;i++){ if(!b[i]) continue; seg+='<i style="width:'+(b[i]/sum*100).toFixed(2)+'%;background:'+segColor(i)+'"></i>'; } }
+  var h='<div class="card">'+
+    '<div class="h1" style="font-size:15.5px">今天</div>'+
+    '<div class="m3">'+
+      '<div class="'+(dueNow()?'hot':'')+'"><b>'+dueNow()+'</b><span>待复习</span></div>'+
+      '<div><b>'+todayN()+'</b><span>今天已背</span></div>'+
+      '<div><b>'+Math.max(0,(Number(S.goal)||20)-Object.keys(S.today.done||{}).length)+'<small>/'+(Number(S.goal)||20)+'</small></b><span>新卡剩</span></div>'+
+    '</div>'+
+    '<div class="bar">'+(seg||'<i style="width:100%;background:rgba(30,26,20,.07)"></i>')+'</div>'+
+    '<div class="barLab"><span>没背 '+(TOTAL-learnedN())+'</span><span>背过 '+learnedN()+'</span><span>掌握 '+masteredN()+'</span></div>'+
+    '<div class="hint">'+(dueNow()?('有 '+dueNow()+' 个到期，先清掉这些再上新卡。'):('没有到期的，今天可以推 '+(Number(S.goal)||20)+' 个新考点。'))+'</div>'+
+    '<div class="btn"><button class="pri" onclick="go(\'recite\')">开始背诵</button><button onclick="go(\'browse\')">看全部</button></div>'+
+  '</div>';
+  h+='<div class="card"><div class="row"><span>掌握（隔 16 天以上还记得）</span><b>'+masteredN()+' / '+TOTAL+' · '+pct+'%</b></div>'+
+    '<div class="row"><span>连续打卡</span><b>'+streak()+' 天</b></div>'+
+    '<div class="row"><span>今日正确率</span><b'+(accToday()==null?'':' class="'+(accToday()>=60?'ok':'bad')+'"')+'>'+(accToday()==null?'还没有作答':accToday()+'%')+'</b></div></div>';
+  h+='<div class="card"><div class="h1" style="font-size:15px;margin-bottom:8px">章节</div>';
+  CHS.forEach(function(c,i){
+    var lc=c.cards.filter(function(x){ return isLearned(x.id); }).length;
+    h+='<div class="ch" onclick="openCh('+i+')"><div><div class="n">'+esc(c.n)+'</div><div class="d">'+c.cards.length+' 个考点 · 已背 '+lc+'</div></div><div class="k">›</div></div>';
+  });
+  h+='</div>';
+  return h;
+}
+function segColor(i){ var c=['#EDE7D6','#BFD6C6','#A9C9B4','#8DBB9F','#76AC8B','#5F9C77','#4C8B66','#3E7B59','#31694B','#24573D','#1C4735']; return c[Math.max(0,Math.min(10,i))]||'#1C4735'; }
+function recipHtml(){
+  if(!CUR){
+    return '<div class="card"><div class="h1" style="font-size:16px">今天这一轮背完了</div>'+
+      '<div class="sub" style="margin-top:6px">今天已背 '+todayN()+' 个'+(dueNow()?('，还有 '+dueNow()+' 个到期等着清。'):'，没有到期的。')+'</div>'+
+      '<div class="btn"><button class="pri" onclick="go(\'recite\')">再背一轮</button><button onclick="go(\'browse\')">看全部</button></div></div>';
+  }
+  var c=BYID[CUR], g=gOf(c.id);
+  var h='<div class="rc"><div class="rcTag">'+esc(c.ch)+' · '+LAB[Math.min(10,g+1)]+'档</div>'+
+    '<div class="rcQ">'+esc(c.g)+'</div>'+
+    ((c.hint&&c.hint!==c.ch&&c.hint!==c.g)?('<div class="rcPath">'+esc(c.hint)+'</div>'):'')+
+    '<div class="rcA'+(REV?' on':'')+'" id="ans"><div class="lab">答案</div><div class="txt">'+esc(c.a)+'</div>'+
+      (c.ex?('<div class="ex">'+esc(c.ex)+'</div>'):'')+'</div>';
+  if(!REV){ h+='<button class="reveal" onclick="reveal()">看答案</button>'; }
+  else{
+    h+='<div class="rcBar"><button class="no" onclick="ans(\'no\')">忘了</button>'+
+       '<button class="mid" onclick="ans(\'mid\')">模糊</button>'+
+       '<button class="ok" onclick="ans(\'ok\')">记得</button></div>';
+  }
+  h+='</div>';
+  h+='<div class="rcMeta"><span>这一轮还剩 '+Math.max(0,Q.length)+' 张（含这张）</span><span>今天已背 '+todayN()+' · 正确率 '+(accToday()==null?'—':(accToday()+'%'))+'</span></div>';
+  return h;
+}
+function reveal(){ REV=true; render(); }
+function ans(v){
+  if(!CUR) return;
+  judge(CUR,v);
+  toast(v==='ok'?'记得 · 下次 '+LAB[Math.min(10,gOf(CUR)+1)]+'后':(v==='mid'?'模糊 · 保持原档':'忘了 · 降一档'));
+  Q=queue(); CUR=Q[0]||null; REV=false; render(); paintFoot();
+}
+function browseHtml(){
+  ALLOPEN=false;
+  var h='<div class="card"><div class="sub" style="font-size:13px;color:var(--ink)">速览 · '+CHS.length+' 章 '+TOTAL+' 个考点'+'</div><div class="hint">点一条展开看答案；每条都带「记得/模糊/忘了」，在背诵页判过的记在这里。</div>'+chipsHtml()+
+    '<div class="btn" style="margin-top:8px"><button id="allBtn" onclick="toggleAll()">全部展开</button></div></div>';
+  CHS.forEach(function(c,ci){
+    h+='<div class="card" id="ch-'+ci+'"><div class="h1" style="font-size:15.5px;margin-bottom:6px">'+esc(c.n)+'</div>'+
+      '<div class="sub" style="margin-bottom:8px">'+c.cards.length+' 个考点</div>';
+    c.cards.forEach(function(x,i){
+      var g=gOf(x.id);
+      h+='<div class="bw" id="bw-'+x.id+'" onclick="tog(\''+x.id+'\')"><div class="q">'+(i+1)+'. '+esc(x.g)+' <span style="color:var(--ink4);font-weight:400;font-size:10.5px">'+(S.status[x.id]?LAB[Math.min(10,g+1)]:'未背')+'</span></div>'+
+        '<div class="a">'+esc(x.a)+(x.ex?('\n'+x.ex):'')+'</div></div>';
+    });
+    h+='</div>';
+  });
+  return h;
+}
+var ALLOPEN=false;
+function toggleAll(){ ALLOPEN=!ALLOPEN; var bs=document.querySelectorAll('.bw');
+  for(var i=0;i<bs.length;i++){ if(ALLOPEN) bs[i].classList.add('on'); else bs[i].classList.remove('on'); }
+  var b=document.getElementById('allBtn'); if(b) b.textContent=ALLOPEN?'全部收起':'全部展开';
+}
+function chipsHtml(){
+  var h='<div class="chips">';
+  CHS.forEach(function(c,i){ h+='<button onclick="openCh('+i+')">'+esc(chShort(c.n))+'</button>'; });
+  return h+'</div>';
+}
+function tog(id){ var el=document.getElementById('bw-'+id); if(el) el.classList.toggle('on'); }
+function chShort(n){ return String(n).split('·')[0].trim(); }
+function openCh(i){
+  go('browse');
+  setTimeout(function(){
+    var el=document.getElementById('ch-'+i); if(!el) return;
+    var top=el.getBoundingClientRect().top+window.scrollY-(document.querySelector('.top').offsetHeight+10);
+    window.scrollTo({top:Math.max(0,top),behavior:'smooth'});
+    el.classList.add('hot'); setTimeout(function(){ el.classList.remove('hot'); },1700);
+  },60);
+}
+function meHtml(){
+  var b=buckets(), sum=0; for(var i=1;i<b.length;i++) sum+=b[i];
+  var seg=''; if(sum){ for(var i=1;i<b.length;i++){ if(!b[i]) continue; seg+='<i style="width:'+(b[i]/sum*100).toFixed(2)+'%;background:'+segColor(i)+'"></i>'; } }
+  var h='<div class="card"><div class="h1" style="font-size:15.5px">掌握情况</div><div class="m3">'+
+    '<div><b>'+learnedN()+'</b><span>已背</span></div>'+
+    '<div><b>'+masteredN()+'</b><span>掌握</span></div>'+
+    '<div class="'+(dueNow()?'hot':'')+'"><b>'+dueNow()+'</b><span>待复习</span></div></div>'+
+    '<div class="bar">'+(seg||'<i style="width:100%;background:rgba(30,26,20,.07)"></i>')+'</div>'+
+    '<div class="barLab"><span>未学 '+b[0]+'</span><span>背过 '+sum+'</span><span>最牢 '+(b[10]||0)+'</span></div></div>';
+  h+='<div class="card"><div class="row"><span>今天判了几次</span><b>'+todayN()+'</b></div>'+
+    '<div class="row"><span>今日正确率</span><b'+(accToday()==null?'':' class="'+(accToday()>=60?'ok':'bad')+'"')+'>'+(accToday()==null?'还没有作答':accToday()+'%')+'</b></div>'+
+    '<div class="row"><span>近两周正确率</span><b>'+(acc14()==null?'还没有作答':acc14()+'%')+'</b></div>'+
+    '<div class="row"><span>连续打卡</span><b>'+streak()+' 天</b></div>'+
+    '<div class="row"><span>每天新考点</span><b><button class="sb" onclick="goal(-5)">−</button>'+(Number(S.goal)||20)+'<button class="sb" onclick="goal(5)">＋</button></b></div>'+
+    '<div class="hint">新考点一天推多少，随时能改；到期没清完的那天会自动少推。</div></div>';
+  h+='<div class="card"><div class="hint">分档是照「隔多久还记不记得」算的：16 天以上还记着才算掌握。到期没清完就不推新考点，跟另外两科一个规矩。</div>'+
+    '<div class="btn"><button onclick="askMe()">账号与会员</button><button onclick="back()">回书库</button></div></div>';
+  return h;
+}
+function askMe(){ post({t:'askMe'}); }
+function goal(d){
+  var g=Number(S.goal)||20; g=Math.max(5,Math.min(80,g+d)); S.goal=g;
+  save(); render(); toast('每天推 '+g+' 个新考点');
+}
+function wheelHtml(){ return ''; }
+function ensureWheel(){
+  var box=document.getElementById('wbox'); if(!box) return;
+  if(box.getAttribute('data-ready')||!BOOK.wheel) return;
+  var fr=document.createElement('iframe');
+  fr.setAttribute('title','大轮盘'); fr.setAttribute('referrerpolicy','no-referrer');
+  fr.src=BOOK.wheel; box.appendChild(fr); box.setAttribute('data-ready','1');
+}
+
+function render(){
+  var el=document.getElementById('main');
+  el.className = (VIEW==='wheel')?'wheel':'';
+  document.body.classList.toggle('wmode', VIEW==='wheel');
+  if(VIEW==='wheel') ensureWheel();
+  el.innerHTML = (VIEW==='recite')?recipHtml():(VIEW==='browse'?browseHtml():(VIEW==='me'?meHtml():(VIEW==='wheel'?wheelHtml():homeHtml())));
+  var ch=document.getElementById('chip');
+  var pct=TOTAL?Math.round(masteredN()/TOTAL*100):0; ch.textContent=pct+'%';
+}
+function paintChip(){ var ch=document.getElementById('chip'); if(ch){ var pct=TOTAL?Math.round(masteredN()/TOTAL*100):0; ch.textContent=pct+'%'; } }
+function paintFoot(){
+  var el=document.getElementById('foot'); if(!el) return;
+  var SV={home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.4"/><path d="M8 8.4h8M8 12h8M8 15.6h5"/></svg>',
+    browse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>',
+    recite:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.2" y="5.6" width="17.6" height="12.8" rx="2.6"/><path d="M7.4 10.2h9.2M7.4 13.6h5.6"/></svg>',
+    me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5.5 19.5V12M12 19.5V7M18.5 19.5v-5"/></svg>',
+    wheel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3.6v6.2M12 14.2v6.2M3.6 12h6.2M14.2 12h6.2"/></svg>'};
+  el.innerHTML=BOOK.tabs.map(function(t){
+    return '<button class="'+(VIEW===t.id?'on':'')+'" onclick="go(\''+t.id+'\')"><span class="ic">'+(SV[t.id]||'')+'</span>'+esc(t.n)+'</button>';
+  }).join('');
+}
+
+/* ---------- 报到与云端 ---------- */
+var PACK_SUB=SUBJ;
+function post(m){ try{ parent.postMessage(Object.assign({src:'pack'},m),'*'); }catch(e){} }
+var paperSent='';
+function reportPaper(){
+  try{
+    var bg=getComputedStyle(document.body).backgroundColor;
+    if(!bg||bg==='rgba(0, 0, 0, 0)'||bg===paperSent) return;
+    paperSent=bg; post({t:'paper',c:bg});
+  }catch(e){}
+}
+function setTheme(mode){
+  if(mode==='night') document.body.classList.add('night'); else document.body.classList.remove('night');
+  setTimeout(reportPaper,120);
+}
+function setFs(fz){ if(fz) document.documentElement.style.setProperty('--fs',(fz>=110?17:(fz<=95?15:16))+'px'); }
+function stat(){
+  var pct=TOTAL?Math.round(masteredN()/TOTAL*100):0;
+  post({t:'stat',pct:pct,items:{tot:TOTAL,rec:learnedN(),due:dueNow(),today:todayN()}});
+}
+
+var AU=null, REVNO=0, PUSHING=false, PTIMER=0, RETRY=0;
+function packData(){
+  return {v:2,at:Date.now(),subject:SUBJ,status:S.status,fav:S.fav,due:S.due,seen:S.seen,log:S.log,
+    srs:S.srs,acc:S.acc,today:S.today,last:S.last,goal:S.goal};
+}
+function req(path,opt){
+  opt=opt||{};
+  if(!AU) return Promise.reject(new Error('未登录'));
+  var h={'apikey':"sb_publishable_Jo6sLcvuEpRQEbMJ6nnOHQ_sxA_U5nL",'Content-Type':'application/json','Authorization':'Bearer '+AU.access_token};
+  if(opt.prefer) h['Prefer']=opt.prefer;
+  return new Promise(function(resolve,reject){
+    var ctl=new AbortController(); var to=setTimeout(function(){ try{ctl.abort();}catch(e){} },opt.timeout||18000);
+    fetch("https://lbykbafnkhwxqtfuaoio.supabase.co"+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined,signal:ctl.signal})
+    .then(function(r){ return r.text().then(function(t){
+      var j=null; try{ j=t?JSON.parse(t):null; }catch(e){ j=t; }
+      if(!r.ok){
+        if(r.status===401&&!opt.__retry){
+          return new Promise(function(res2){
+            function hh(ev){ var d=ev.data; if(d&&d.src==='shell'&&d.t==='auth'){ window.removeEventListener('message',hh); AU=d.session; res2(); } }
+            window.addEventListener('message',hh); post({t:'refreshAuth'});
+            setTimeout(function(){ window.removeEventListener('message',hh); reject(new Error('登录已过期')); },15000);
+          }).then(function(){ return req(path,Object.assign({},opt,{__retry:true})); });
+        }
+        throw new Error('HTTP '+r.status);
+      }
+      return j;
+    }); })
+    .then(function(v){ clearTimeout(to); resolve(v); })
+    .catch(function(e){ clearTimeout(to); reject(e); });
+  });
+}
+function schedulePush(){ if(!AU) return; clearTimeout(PTIMER); PTIMER=setTimeout(function(){ push(false); },2200); }
+function push(force){
+  if(!AU||PUSHING) return;
+  PUSHING=true;
+  var body={data:packData()};
+  /* 先看这一科在账号里有没有行：没有就新建，有就覆盖。PATCH 打到不存在的行也是 204，分辨不出来 */
+  req('/rest/v1/progress?uid=eq.'+AU.uid+'&subject=eq.'+SUBJ+'&select=rev',{timeout:12000})
+  .then(function(rows){
+    if(rows&&rows.length){
+      return req('/rest/v1/progress?uid=eq.'+AU.uid+'&subject=eq.'+SUBJ,{method:'PATCH',body:body,prefer:'return=minimal'});
+    }
+    return req('/rest/v1/progress',{method:'POST',body:{uid:AU.uid,subject:SUBJ,data:packData()},prefer:'return=minimal'});
+  })
+  .then(function(){ PUSHING=false; RETRY=0; })
+  .catch(function(){
+    PUSHING=false;
+    if(RETRY<3){ var w=[20,60,180][RETRY]*1000; RETRY++; setTimeout(function(){ push(false); },w); }
+  });
+}
+function pull(){
+  if(!AU) return;
+  req('/rest/v1/progress?uid=eq.'+AU.uid+'&subject=eq.'+SUBJ+'&select=data,rev&order=rev.desc&limit=1',{timeout:16000})
+  .then(function(rows){
+    var row=(rows&&rows[0])||null; if(!row) return;
+    var d=row.data; if(typeof d==='string'){ try{ d=JSON.parse(d); }catch(e){ d=null; } }
+    if(!d) return;
+    applyCloud(d);
+  }).catch(function(){});
+}
+function maxNum(){ if(arguments.length<1) return 0; var m=0; for(var i=0;i<arguments.length;i++){ var v=Number(arguments[i])||0; if(v>m) m=v; } return m; }
+function applyCloud(d){
+  var i,k;
+  for(k in (d.status||{})) if(!S.status[k]) S.status[k]=1;
+  for(k in (d.srs||{})){
+    var a=S.srs[k]||{g:0}, b=d.srs[k]||{g:0};
+    S.srs[k]={g:Math.max(a.g||0,b.g||0),r:0};
+  }
+  for(k in (d.due||{})){
+    var x=S.due[k]||0, y=Number(d.due[k])||0;
+    S.due[k]=maxNum(x,y);
+  }
+  for(k in (d.seen||{})) S.seen[k]=maxNum(S.seen[k],d.seen[k]);
+  for(k in (d.log||{})) S.log[k]=maxNum(S.log[k],d.log[k]);
+  for(k in (d.acc||{})){
+    var p=S.acc[k]||{ok:0,mid:0,no:0}, q=d.acc[k]||{};
+    S.acc[k]={ok:maxNum(p.ok,q.ok),mid:maxNum(p.mid,q.mid),no:maxNum(p.no,q.no)};
+  }
+  if(d.today&&typeof d.today==='object'){
+    if(Array.isArray(d.today.plan)&&d.today.plan.length>S.today.plan.length) S.today.plan=d.today.plan;
+    for(k in (d.today.done||{})) if(!S.today.done[k]) S.today.done[k]=1;
+  }
+  if(Number(d.goal)) S.goal=Number(d.goal);
+  try{ localStorage.setItem(LS,JSON.stringify(S)); }catch(e){}
+  render(); paintChip(); stat();
+}
+window.addEventListener('message',function(e){
+  var d=e.data||{}; if(d.src!=='shell') return;
+  if(d.t==='tab'){ try{ go(d.id); }catch(err){} }
+  else if(d.t==='theme'){ setTheme(d.night?'night':'light'); setFs(d.fz); }
+  else if(d.t==='auth'){ AU=d.session||null; if(AU){ pull(); } }
+  else if(d.t==='cloudPull'){ pull(); }
+});
+window.addEventListener('online',function(){ if(AU) push(false); });
+
+/* onclick 用的是页面全局，必须把入口挂到 window 上 */
+window.go=go; window.back=back; window.reveal=reveal; window.ans=ans;
+window.tog=tog; window.openCh=openCh; window.askMe=askMe; window.goal=goal; window.toggleAll=toggleAll;
+
+/* ---------- 启动 ---------- */
+try{
+  if(window.parent!==window||/[?&]shell=1/.test(location.search)){
+    document.documentElement.classList.add('shell');
+    try{
+      if('serviceWorker' in navigator){
+        var fakeReg={update:function(){return Promise.resolve();},addEventListener:function(){}};
+        navigator.serviceWorker.register=function(){ return Promise.resolve(fakeReg); };
+        navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); }).catch(function(){});
+      }
+    }catch(e){}
+  }
+}catch(e){}
+
+render(); paintFoot(); paintChip(); reportPaper();
+setTimeout(reportPaper,300);
+setTimeout(function(){ post({t:'ready',tabs:BOOK.tabs}); stat(); },420);
+})();
+</script>
+</body>
+</html>

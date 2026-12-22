@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>法理学</title>
+<style>
+:root{
+  --paper:#F6F3E8; --paper2:#FFFDF6; --ink:#1E1A14; --ink2:#423C31; --ink3:#7A7365; --ink4:#A39C8E;
+  --line:rgba(30,26,20,.12); --green:#1C4735; --green2:#27563F; --green3:#356850;
+  --red:#A2402C; --amber:#A86B1E; --fs:16px;
+}
+body.night{ --paper:#131513; --paper2:#1B1E1B; --ink:#E9E6DC; --ink2:#C9C5B9; --ink3:#9A958A; --ink4:#6F6B62;
+  --line:rgba(233,230,220,.14); --green:#5E9C7E; --green2:#4C8A6C; --green3:#7FBC9D; --red:#C56A54; --amber:#C99A44; }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:var(--fs)/1.68 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none}
+.wrap{min-height:100%;display:flex;flex-direction:column}
+
+/* 顶栏 */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 14px 9px;
+  background:var(--paper);border-bottom:1px solid var(--line)}
+.back{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--paper2);
+  color:var(--ink2);font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0 0 2px}
+.tt{flex:1;min-width:0}
+.tt b{display:block;font-size:17px;font-weight:700;letter-spacing:.5px}
+.tt span{display:block;font-size:10.5px;color:var(--ink3);margin-top:1px}
+.chip{border:1px solid var(--line);background:var(--paper2);color:var(--green);border-radius:999px;
+  padding:5px 11px;font-size:11.5px;font-weight:600;letter-spacing:.2px}
+
+/* 底栏 */
+.foot{position:sticky;bottom:0;z-index:20;display:flex;background:var(--paper2);border-top:1px solid var(--line);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.foot button{flex:1;border:0;background:none;padding:5px 0 3px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  color:var(--ink4);font-size:10.5px;letter-spacing:.2px}
+.foot button.on{color:var(--green)}
+.foot .ic{width:19px;height:19px;display:block}.foot .ic svg{width:19px;height:19px;display:block}
+
+main{flex:1;padding:14px 14px 18px}
+main.wheel{padding:0;display:flex;flex-direction:column}
+.wbox{display:none;flex:1;min-height:0;padding:0;flex-direction:column}
+body.wmode .wbox{display:flex}
+body.wmode main{display:none}
+.wbox iframe{flex:1;width:100%;border:0;min-height:0}
+body.wmode .top{display:none}
+.fback{display:none;position:fixed;left:11px;top:calc(env(safe-area-inset-top) + 10px);z-index:40;width:34px;height:34px;border-radius:50%;
+  border:1px solid var(--line);background:var(--paper2);color:var(--ink2);font-size:19px;line-height:1;
+  align-items:center;justify-content:center;padding:0 0 2px;box-shadow:0 2px 8px rgba(30,26,20,.16)}
+body.wmode .fback{display:flex}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{white-space:nowrap;border:1px solid var(--line);background:var(--paper);color:var(--ink2);
+  border-radius:999px;padding:5px 10px;font-size:11.5px}
+.card.hot{box-shadow:0 0 0 2px rgba(28,71,53,.32)}
+.sb{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink2);
+  font-size:14px;line-height:1;padding:0;margin:0 4px;vertical-align:middle}
+.wheelIframe{flex:1;width:100%;border:0;min-height:0;display:block;background:var(--paper2)}
+.card{background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:14px 15px;margin-bottom:12px;
+  box-shadow:0 1px 2px rgba(30,26,20,.04)}
+.h1{font-size:20px;font-weight:700;letter-spacing:.3px;margin:2px 0 2px}
+.sub{font-size:11.5px;color:var(--ink3);line-height:1.6}
+.row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12.5px;color:var(--ink2)}
+.row:last-child{border-bottom:0}
+.row b{font-size:13.5px;color:var(--ink)}
+.row b.ok{color:var(--green)} .row b.bad{color:var(--red)}
+.m3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.m3 .cell{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 4px;text-align:center}
+.m3 .cell b{display:block;font-size:20px;line-height:1.15;letter-spacing:.2px}
+.m3 .cell b small{font-size:11px;color:var(--ink4)}
+.m3 .cell span{display:block;font-size:10.5px;color:var(--ink3);margin-top:2px}
+.m3 .hot b{color:var(--red)}
+.bar{height:8px;border-radius:5px;background:rgba(30,26,20,.09);overflow:hidden;display:flex;margin-top:12px}
+.bar i{height:100%}
+.barLab{display:flex;justify-content:space-between;font-size:10px;color:var(--ink4);margin-top:5px}
+.btn{display:flex;gap:8px;margin-top:12px}
+.btn button{flex:1;border-radius:12px;padding:11px 0;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--paper2);color:var(--ink2)}
+.btn .pri{background:var(--green);border-color:var(--green);color:#fff}
+.hint{font-size:11px;color:var(--ink3);line-height:1.6;margin-top:8px}
+
+/* 章节 */
+.ch{display:flex;align-items:center;justify-content:space-between;padding:11px 2px;border-bottom:1px solid var(--line);gap:8px}
+.ch:last-child{border-bottom:0}
+.ch .n{font-size:13.5px;font-weight:600}
+.ch .d{font-size:10.5px;color:var(--ink3);margin-top:2px}
+.ch .k{font-size:10.5px;color:var(--ink4);white-space:nowrap}
+
+/* 背诵 */
+.rc{background:var(--paper2);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;min-height:250px;
+  display:flex;flex-direction:column}
+.rcTag{font-size:10.5px;color:var(--ink4);letter-spacing:.6px;text-transform:uppercase}
+.rcQ{margin-top:9px;font-size:19px;font-weight:700;line-height:1.5;letter-spacing:.2px;white-space:pre-line}
+.rcPath{font-size:11px;color:var(--ink3);margin-top:6px}
+.rcA{margin-top:14px;padding-top:13px;border-top:1px dashed var(--line);display:none}
+.rcA.on{display:block}
+.rcA .lab{font-size:10.5px;color:var(--green);letter-spacing:.5px;margin-bottom:5px}
+.rcA .txt{font-size:15px;line-height:1.8;color:var(--ink);white-space:pre-line}
+.rcA .ex{font-size:12.5px;line-height:1.75;color:var(--ink2);margin-top:9px;padding-left:10px;border-left:2px solid var(--line)}
+.rcBar{display:flex;gap:8px;margin-top:auto;padding-top:14px}
+.rcBar button{flex:1;border-radius:12px;padding:11px 0;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--paper2);color:var(--ink2)}
+.rcBar .no{color:var(--red);border-color:rgba(162,64,44,.35)}
+.rcBar .mid{color:var(--amber);border-color:rgba(168,107,30,.35)}
+.rcBar .ok{background:var(--green);border-color:var(--green);color:#fff}
+.reveal{width:100%;margin-top:20px;border-radius:12px;padding:12px 0;font-size:13.5px;font-weight:700;border:0;background:var(--green);color:#fff}
+.rcMeta{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink4);margin:9px 2px 0}
+
+/* 速览列表 */
+.bw{border-bottom:1px solid var(--line);padding:9px 0}
+.bw:last-child{border-bottom:0}
+.bw .q{font-size:13px;font-weight:600;color:var(--ink)}
+.bw .a{font-size:12px;color:var(--ink2);margin-top:3px;display:none;white-space:pre-line}
+.bw.on .a{display:block}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;background:rgba(28,71,53,.94);color:#fff;
+  padding:9px 14px;border-radius:999px;font-size:12px;opacity:0;transition:.25s;pointer-events:none;z-index:60}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button class="back" onclick="back()">‹</button>
+    <div class="tt"><b>法理学</b><span id="sub">共 177 个考点 · 6 章</span></div>
+    <button class="chip" id="chip" onclick="go('me')">0%</button>
+  </div>
+  <main id="main"></main>
+  <div class="wbox" id="wbox"></div>
+  <div class="foot" id="foot"></div>
+</div>
+<button class="fback" onclick="back()">‹</button>
+<div class="toast" id="toast"></div>
+<script id="book-data" type="application/json">{"subj":"fl","name":"法理学","chs":[{"n":"动态的法（一）· 立法、执法、司法、守法、监督","cards":[{"id":"fl-001","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"动态的法（本章总纲）","hint":"总纲 · 下面分 5 条","a":"1. 立法\n2. 执法\n3. 司法\n4. 守法\n5. 监督","ex":""},{"id":"fl-002","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"立法","hint":"动态的法","a":"1. 原则\n2. 措施","ex":""},{"id":"fl-003","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"原则","hint":"动态的法 › 立法","a":"1. 合宪和国家法制统一\n2. 民主\n3. 科学","ex":""},{"id":"fl-004","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"合宪和国家法制统一","hint":"动态的法 › 立法 › 原则","a":"1. 合宪：符合宪法规则、原则和精神\n2. 依法：依据立法法\n3. 国家法制统一：横向、纵向和要素之间的统一","ex":""},{"id":"fl-005","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"民主","hint":"动态的法 › 立法 › 原则","a":"1. 主体：主体的组成具有民主性\n2. 程序：公开以及审议表决的民主性\n3. 内容：反映最广大人民的根本利益","ex":""},{"id":"fl-006","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"科学","hint":"动态的法 › 立法 › 原则","a":"1. 实际出发＋客观规律\n2. 科学分配权利义务、权力责任\n3. 明确严谨、针对可行","ex":""},{"id":"fl-007","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"措施","hint":"动态的法 › 立法","a":"1. 民主科学立法，完善法律体系","ex":""},{"id":"fl-008","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"民主科学立法，完善法律体系","hint":"动态的法 › 立法 › 措施","a":"1. 发挥代表积极作用\n2. 审议和表决民主化\n3. 扩大公众参与\n4. 加强立法论证和评估\n5. 完善备案审查\n6. 法律清理常态化","ex":""},{"id":"fl-009","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"执法","hint":"动态的法","a":"1. 原则\n2. 措施","ex":""},{"id":"fl-010","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"原则","hint":"动态的法 › 执法","a":"1. 依法行政\n2. 严格执法\n3. 合理行政\n4. 符合比例\n5. 诚实守信\n6. 讲求效率\n7. 程序行政\n8. 权责统一","ex":""},{"id":"fl-011","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"依法行政","hint":"动态的法 › 执法 › 原则","a":"1. 主体和权限：依法设立和行使\n2. 程序：顺序、步骤合法\n3. 内容：执法活动和方式","ex":""},{"id":"fl-012","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"严格执法","hint":"动态的法 › 执法 › 原则","a":"1. 严谨：严格遵守、依法裁量\n2. 严肃：态度\n3. 严明：纪律\n4. 公正：公平正义","ex":""},{"id":"fl-013","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"合理行政","hint":"动态的法 › 执法 › 原则","a":"1. 平等：平等对待相对人\n2. 兼顾：平衡双方利益\n3. 公平、社会公理、善良风俗","ex":""},{"id":"fl-014","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"符合比例","hint":"动态的法 › 执法 › 原则","a":"1. 适当性：配套\n2. 必要性：最小伤害\n3. 均衡性：责罚相称","ex":""},{"id":"fl-015","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"诚实守信","hint":"动态的法 › 执法 › 原则","a":"1. 信息真实：全面准确和真实\n2. 信赖利益保护：法定权限、程序和事由→补偿","ex":""},{"id":"fl-016","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"讲求效率","hint":"动态的法 › 执法 › 原则","a":"1. 效：主动有效行使权力\n2. 率：较低执法成本较高执法收益","ex":""},{"id":"fl-017","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"程序行政","hint":"动态的法 › 执法 › 原则","a":"1. 不私下接触\n2. 通知以及听取申辩","ex":""},{"id":"fl-018","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"权责统一","hint":"动态的法 › 执法 › 原则","a":"1. 行政效能：执法手段\n2. 行政责任：违法或不适当行使职权时","ex":""},{"id":"fl-019","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"措施","hint":"动态的法 › 执法","a":"1. 法治政府（重点任务和主体工程）","ex":""},{"id":"fl-020","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"法治政府（重点任务和主体工程）","hint":"动态的法 › 执法 › 措施","a":"1. 诚信政府：保障人民信赖利益\n2. 阳光政府：公开→人民知情权和参与权\n3. 程序政府：公众参与、专家论证、合法性审查\n4. 人民政府：保障人的自由和权利为依归\n5. 有限政府：权力严格受到法律限制\n6. 责任政府：有权必有责","ex":""},{"id":"fl-021","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"司法","hint":"动态的法","a":"1. 原则\n2. 措施","ex":""},{"id":"fl-022","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"原则","hint":"动态的法 › 司法","a":"1. 平等\n2. 法治\n3. 公正\n4. 责任\n5. 独立","ex":""},{"id":"fl-023","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"平等","hint":"动态的法 › 司法 › 原则","a":"1. 对受害人：平等保护不歧视\n2. 对加害人：平等追究不特权\n3. 程序：诉讼权利平等","ex":""},{"id":"fl-024","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"法治","hint":"动态的法 › 司法 › 原则","a":"1. 以事实为根据：案件事实\n2. 以法律为准绳：法律是唯一依据","ex":""},{"id":"fl-025","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"公正","hint":"动态的法 › 司法 › 原则","a":"1. 程序公正：过程公正、不私下接触等\n2. 实体公正：依法保障和追究","ex":""},{"id":"fl-026","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"责任","hint":"动态的法 › 司法 › 原则","a":"1. 员额制：完善入额和退出机制\n2. 分案：随机分案为主、指定分案为辅\n3. 队伍：领导干部带头办案\n4. 怎么办案：类案检索","ex":""},{"id":"fl-027","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"独立","hint":"动态的法 › 司法 › 原则","a":"1. 专属性：专属司法机关\n2. 独立：独立行使司法权\n3. 依法：严格适用法律","ex":""},{"id":"fl-028","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"措施","hint":"动态的法 › 司法","a":"1. 提高司法公信力","ex":""},{"id":"fl-029","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"提高司法公信力","hint":"动态的法 › 司法 › 措施","a":"1. 人权保障：罪刑法定、疑罪从无、非法证据排除\n2. 人民群众参与：人民陪审员、阳光司法\n3. 对司法监督：强化检查监督，完善人民监督员\n4. 职权配置：审执分离改革\n5. 依法独立：领导干部过问的记录、通报和责任追究等\n6. 严格公正司法：审判为中心，司法责任","ex":""},{"id":"fl-030","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"守法","hint":"动态的法","a":"1. 原因\n2. 状态\n3. 措施","ex":""},{"id":"fl-031","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"原因","hint":"动态的法 › 守法","a":"1. 自然法学派\n2. 分析法学派（命令说）\n3. 社会法学派\n4. 功利主义法学派\n5. 法律正当论","ex":""},{"id":"fl-032","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"自然法学派","hint":"动态的法 › 守法 › 原因","a":"1. 社会契约论→承诺和同意","ex":""},{"id":"fl-033","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"分析法学派（命令说）","hint":"动态的法 › 守法 › 原因","a":"1. 国家强制力→国家的威慑","ex":""},{"id":"fl-034","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"社会法学派","hint":"动态的法 › 守法 › 原因","a":"1. 社会实效：守法基于社会习惯","ex":""},{"id":"fl-035","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"功利主义法学派","hint":"动态的法 › 守法 › 原因","a":"1. 利益论→守法可增加利益或减少损失","ex":""},{"id":"fl-036","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"法律正当论","hint":"动态的法 › 守法 › 原因","a":"1. 良法标准：形式正当（特征）和实质正当（价值）","ex":""},{"id":"fl-037","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"状态","hint":"动态的法 › 守法","a":"1. 低级\n2. 中级\n3. 高级","ex":""},{"id":"fl-038","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"低级","hint":"动态的法 › 守法 › 状态","a":"1. 不违法不犯罪","ex":""},{"id":"fl-039","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"中级","hint":"动态的法 › 守法 › 状态","a":"1. 严格依法办事","ex":""},{"id":"fl-040","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"高级","hint":"动态的法 › 守法 › 状态","a":"1. 积极主动且全面；内在外在都符合","ex":""},{"id":"fl-041","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"措施","hint":"动态的法 › 守法","a":"1. 国家维度\n2. 公民维度","ex":""},{"id":"fl-042","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"国家维度","hint":"动态的法 › 守法 › 措施","a":"1. 严格执法和公正司法→社会氛围\n2. 国家机关工作人员和领导干部→带头学法用法","ex":""},{"id":"fl-043","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"公民维度","hint":"动态的法 › 守法 › 措施","a":"1. 宣传教育→传播法治文化、培育法治精神、提高积极性\n2. 覆盖城乡的公共法律服务→援助和民生\n3. 引导公民依法办事→依法表达＋依法维权","ex":""},{"id":"fl-044","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"监督","hint":"动态的法","a":"1. 种类\n2. 措施","ex":""},{"id":"fl-045","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"种类","hint":"动态的法 › 监督","a":"1. 国家\n2. 社会","ex":""},{"id":"fl-046","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"国家","hint":"动态的法 › 监督 › 种类","a":"1. 权力机关→工作和法律监督\n2. 行政机关→行政体系内部监督和外部监督\n3. 司法机关→检察和审判\n4. 监察机关→公权力的公职人员","ex":""},{"id":"fl-047","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"社会","hint":"动态的法 › 监督 › 种类","a":"1. 人民群众：人民群众名义的直接监督\n2. 社会组织：民主党派、政协、社会团体以及其他\n3. 社会舆论：新闻媒体→最具民主性\n4. 政党：党委以及纪检委监督","ex":""},{"id":"fl-048","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"措施","hint":"动态的法 › 监督","a":"1. 完善的监督体系","ex":""},{"id":"fl-049","ch":"动态的法（一）· 立法、执法、司法、守法、监督","g":"完善的监督体系","hint":"动态的法 › 监督 › 措施","a":"1. 强化党对监督体系的领导\n2. 国家监督和社会监督相衔接→形成监督合力\n3. 加强对行政权监督尤其内部权力监督（审计和层级监督）","ex":""}]},{"n":"动态的法（二）· 法的实施与实现","cards":[{"id":"fl-050","ch":"动态的法（二）· 法的实施与实现","g":"法律实施和实现（本章总纲）","hint":"总纲 · 下面分 4 条","a":"1. 法律实施\n2. 法律方法\n3. 法律关系\n4. 法律责任","ex":""},{"id":"fl-051","ch":"动态的法（二）· 法的实施与实现","g":"法律实施","hint":"法律实施和实现","a":"1. 与实现和实效的区别\n2. 政治效果和社会效果\n3. 意义","ex":""},{"id":"fl-052","ch":"动态的法（二）· 法的实施与实现","g":"与实现和实效的区别","hint":"法律实施和实现 › 法律实施","a":"1. 实施：实际施行的过程或活动\n2. 实现：实施的直接目的\n3. 实效：实施的状态和程度","ex":""},{"id":"fl-053","ch":"动态的法（二）· 法的实施与实现","g":"政治效果和社会效果","hint":"法律实施和实现 › 法律实施","a":"1. 政治效果：对政治的影响以及政治评价\n2. 社会效果：对社会的影响以及社会公众评价","ex":""},{"id":"fl-054","ch":"动态的法（二）· 法的实施与实现","g":"意义","hint":"法律实施和实现 › 法律实施","a":"1. 有利于发挥法的作用：规范作用和社会作用\n2. 有利于实现法的价值：正义、人权、秩序等\n3. 有利于实现法治：控权、保民、法律至上等","ex":""},{"id":"fl-055","ch":"动态的法（二）· 法的实施与实现","g":"法律方法","hint":"法律实施和实现","a":"1. 法律推理\n2. 法律解释\n3. 法律论证","ex":""},{"id":"fl-056","ch":"动态的法（二）· 法的实施与实现","g":"法律推理","hint":"法律实施和实现 › 法律方法","a":"1. 形式：演绎（从一般到特殊）、 归纳（从特殊到一般）和类比（个体之间）\n2. 实质：前提冲突→辩证思维","ex":""},{"id":"fl-057","ch":"动态的法（二）· 法的实施与实现","g":"法律解释","hint":"法律实施和实现 › 法律方法","a":"1. 特征：一个对象三个影响\n2. 分类：正式和非正式；扩大、限缩和平意\n3. 我国的正式解释：立法、司法和行政\n4. 方法：文义、体系、目的、历史、比较、社会学解释","ex":""},{"id":"fl-058","ch":"动态的法（二）· 法的实施与实现","g":"法律论证","hint":"法律实施和实现 › 法律方法","a":"1. 内容融贯：规则、原则、精神和外部社会角度\n2. 依据客观：法律以及其他规范是客观的\n3. 符合逻辑：符合形式逻辑和辩证逻辑\n4. 程序正当：司法对抗性、公开性等\n5. 效果最优：法律、社会和政治效果","ex":""},{"id":"fl-059","ch":"动态的法（二）· 法的实施与实现","g":"法律关系","hint":"法律实施和实现","a":"1. 特征\n2. 分类\n3. 要素\n4. 变动","ex":""},{"id":"fl-060","ch":"动态的法（二）· 法的实施与实现","g":"特征","hint":"法律实施和实现 › 法律关系","a":"1. 法定性：法律规范是前提\n2. 意志性：国家意志＋当事人意志\n3. 现实具体性：权利义务是现实的、具体的\n4. （社会性：受制于物质生活条件）","ex":""},{"id":"fl-061","ch":"动态的法（二）· 法的实施与实现","g":"分类","hint":"法律实施和实现 › 法律关系","a":"1. 依据宪法及其相关法还是其他：基本vs普通\n2. 是否存在职务上下级或职权支配：平权vs隶属\n3. 义务人是否特定：绝对vs相对\n4. 发挥调整作用还是保护作用：调整vs保护","ex":""},{"id":"fl-062","ch":"动态的法（二）· 法的实施与实现","g":"要素","hint":"法律实施和实现 › 法律关系","a":"1. 主体：各种人→自然人的权利能力和行为能力\n2. 客体：物、行为、智力成果、人身以及数据信息\n3. 内容：权利义务具有一致性→共同的社会基础","ex":""},{"id":"fl-063","ch":"动态的法（二）· 法的实施与实现","g":"变动","hint":"法律实施和实现 › 法律关系","a":"1. 事件：绝对事件和相对事件\n2. 行为：合法行为和违法行为","ex":""},{"id":"fl-064","ch":"动态的法（二）· 法的实施与实现","g":"法律责任","hint":"法律实施和实现","a":"1. 归责\n2. 免责\n3. 法律制裁","ex":""},{"id":"fl-065","ch":"动态的法（二）· 法的实施与实现","g":"归责","hint":"法律实施和实现 › 法律责任","a":"1. 责任法定：有害、擅断、国家机关、自由裁量、罪刑\n2. 责任相称：责任性质与行为、轻重种类与主观、结果\n3. 因果联系：先看行为与结果，再看主观与行为\n4. 责任自负：不枉＋不纵","ex":""},{"id":"fl-066","ch":"动态的法（二）· 法的实施与实现","g":"免责","hint":"法律实施和实现 › 法律责任","a":"1. 时效：诉讼时效、追诉时效\n2. 不诉：不告不理\n3. 自首立功\n4. 自助：自助行为的免责\n5. 协议：当事人之间协商\n6. 有效补救：国家归责之前","ex":""},{"id":"fl-067","ch":"动态的法（二）· 法的实施与实现","g":"法律制裁","hint":"法律实施和实现 › 法律责任","a":"1. 刑事责任和制裁：严厉、惩罚、犯罪人\n2. 民事责任和制裁：财产、救济、当事人之间\n3. 行政责任和制裁：行政处分＋行政处罚\n4. 宪法责任和制裁","ex":""}]},{"n":"静态的法（一）· 法的本体","cards":[{"id":"fl-068","ch":"静态的法（一）· 法的本体","g":"静态的法（一）（本章总纲）","hint":"总纲 · 下面分 3 条","a":"1. 法的要素\n2. 法的渊源\n3. 法的部门","ex":""},{"id":"fl-069","ch":"静态的法（一）· 法的本体","g":"法的要素","hint":"静态的法（一）","a":"1. 规则\n2. 原则\n3. 概念","ex":""},{"id":"fl-070","ch":"静态的法（一）· 法的本体","g":"规则","hint":"静态的法（一） › 法的要素","a":"1. 逻辑结构\n2. 规则分类","ex":""},{"id":"fl-071","ch":"静态的法（一）· 法的本体","g":"逻辑结构","hint":"静态的法（一） › 法的要素 › 规则","a":"1. 假定：效力和行为条件\n2. 行为模式：应为可为和勿为\n3. 法律后果：肯定和否定","ex":""},{"id":"fl-072","ch":"静态的法（一）· 法的本体","g":"规则分类","hint":"静态的法（一） › 法的要素 › 规则","a":"1. 授权：规定权利；义务：规定义务；权义复合\n2. 强行：内容具有强制性；任意：内容具有任意性\n3. 确定：内容明确；委任：概括指示其他机关来确定；准用：引用其他规则来确定其内容\n4. 调整：对现有行为的调整；构成：依据现有规定去行为","ex":""},{"id":"fl-073","ch":"静态的法（一）· 法的本体","g":"原则","hint":"静态的法（一） › 法的要素","a":"1. 特征\n2. 适用\n3. 意义","ex":""},{"id":"fl-074","ch":"静态的法（一）· 法的本体","g":"特征","hint":"静态的法（一） › 法的要素 › 原则","a":"1. 抽象笼统：不预设逻辑结构\n2. 不是全有或全无：并存使用→个案中权衡分量\n3. 适用范围广泛：而规则仅适用于某一类型行为","ex":""},{"id":"fl-075","ch":"静态的法（一）· 法的本体","g":"适用","hint":"静态的法（一） › 法的要素 › 原则","a":"1. 一般时：规则优先，原则可做裁判理由\n2. 特殊时：规则出现漏洞或个案不正义","ex":""},{"id":"fl-076","ch":"静态的法（一）· 法的本体","g":"意义","hint":"静态的法（一） › 法的要素 › 原则","a":"1. 指导立法：集中体现法律精神＋是法律规则的基础\n2. 指导实施：法律漏洞或个案不正义时，指导执法司法","ex":""},{"id":"fl-077","ch":"静态的法（一）· 法的本体","g":"概念","hint":"静态的法（一） › 法的要素","a":"1. 分类\n2. 意义","ex":""},{"id":"fl-078","ch":"静态的法（一）· 法的本体","g":"分类","hint":"静态的法（一） › 法的要素 › 概念","a":"1. 主体：各种“人”\n2. 客体：物、行为、精神产品、人身等\n3. 事实：事件＋行为\n4. 关系：权利＋义务","ex":""},{"id":"fl-079","ch":"静态的法（一）· 法的本体","g":"意义","hint":"静态的法（一） › 法的要素 › 概念","a":"1. 表达：概念以及概念联结\n2. 认识：利于理解和认识→实践\n3. 改进：提高科学性→提高专业性和独立性","ex":""},{"id":"fl-080","ch":"静态的法（一）· 法的本体","g":"法的渊源","hint":"静态的法（一）","a":"1. 正式（仅列常考 的主观题考点）\n2. 非正式","ex":""},{"id":"fl-081","ch":"静态的法（一）· 法的本体","g":"正式（仅列常考 的主观题考点）","hint":"静态的法（一） › 法的渊源","a":"1. 法律\n2. 行政法规\n3. 监察法规\n4. 地方性法规\n5. 民族自治法规\n6. 部委规章\n7. 地方政府规章","ex":""},{"id":"fl-082","ch":"静态的法（一）· 法的本体","g":"法律","hint":"静态的法（一） › 法的渊源 › 正式（仅列常考 的主观题考点）","a":"1. 法律保留：绝对（政人司罪）＋相对（主机自基征税）\n2. 授权立法：明确目的权限时限等；6个月前要反馈","ex":""},{"id":"fl-083","ch":"静态的法（一）· 法的本体","g":"行政法规","hint":"静态的法（一） › 法的渊源 › 正式（仅列常考 的主观题考点）","a":"1. 执行上边的\n2. 搞好自己的","ex":""},{"id":"fl-084","ch":"静态的法（一）· 法的本体","g":"监察法规","hint":"静态的法（一） › 法的渊源 › 正式（仅列常考 的主观题考点）","a":"1. 执行上边的\n2. 搞好自己的","ex":""},{"id":"fl-085","ch":"静态的法（一）· 法的本体","g":"地方性法规","hint":"静态的法（一） › 法的渊源 › 正式（仅列常考 的主观题考点）","a":"1. 执行上边的\n2. 搞好自己的\n3. 先行一步的\n4. 市：基层、城乡建设管理、生态、历史文化","ex":""},{"id":"fl-086","ch":"静态的法（一）· 法的本体","g":"民族自治法规","hint":"静态的法（一） › 法的渊源 › 正式（仅列常考 的主观题考点）","a":"1. 主体：自治区州县人大\n2. 权限：变通特权及限制（宪/专门规定/基本原则不可变）","ex":""},{"id":"fl-087","ch":"静态的法（一）· 法的本体","g":"部委规章","hint":"静态的法（一） › 法的渊源 › 正式（仅列常考 的主观题考点）","a":"1. 执行上边的\n2. 不得损人利己","ex":""},{"id":"fl-088","ch":"静态的法（一）· 法的本体","g":"地方政府规章","hint":"静态的法（一） › 法的渊源 › 正式（仅列常考 的主观题考点）","a":"1. 执行上边的\n2. 搞好自己的\n3. 先行一步的（实施满两年，需要转为地方性法规）\n4. 不得损人\n5. 市：基层、城乡建设管理、生态、历史文化","ex":""},{"id":"fl-089","ch":"静态的法（一）· 法的本体","g":"非正式","hint":"静态的法（一） › 法的渊源","a":"1. 习惯\n2. 政策\n3. 指导性案例\n4. 其他","ex":""},{"id":"fl-090","ch":"静态的法（一）· 法的本体","g":"习惯","hint":"静态的法（一） › 法的渊源 › 非正式","a":"1. 是指生产生活中、约定俗称的惯常做法","ex":""},{"id":"fl-091","ch":"静态的法（一）· 法的本体","g":"政策","hint":"静态的法（一） › 法的渊源 › 非正式","a":"1. 各级党组织以及国家机关的红头文件","ex":""},{"id":"fl-092","ch":"静态的法（一）· 法的本体","g":"指导性案例","hint":"静态的法（一） › 法的渊源 › 非正式","a":"1. 统一适用标准\n2. 规范自由裁量权\n3. 准确适用法律","ex":""},{"id":"fl-093","ch":"静态的法（一）· 法的本体","g":"其他","hint":"静态的法（一） › 法的渊源 › 非正式","a":"1. 道德、正义标准、法律学说等","ex":""},{"id":"fl-094","ch":"静态的法（一）· 法的本体","g":"法的部门","hint":"静态的法（一）","a":"1. 划分标准\n2. 划分原则","ex":""},{"id":"fl-095","ch":"静态的法（一）· 法的本体","g":"划分标准","hint":"静态的法（一） › 法的部门","a":"1. 首要：对象\n2. 辅助：方法","ex":""},{"id":"fl-096","ch":"静态的法（一）· 法的本体","g":"首要：对象","hint":"静态的法（一） › 法的部门 › 划分标准","a":"1. 社会关系（人们之间有社会意义的交互行为）","ex":""},{"id":"fl-097","ch":"静态的法（一）· 法的本体","g":"辅助：方法","hint":"静态的法（一） › 法的部门 › 划分标准","a":"1. 分配权利义务的原则和标准\n2. 分配的责任性质","ex":""},{"id":"fl-098","ch":"静态的法（一）· 法的本体","g":"划分原则","hint":"静态的法（一） › 法的部门","a":"1. 客观\n2. 合目的\n3. 相对稳定\n4. 发展\n5. 主次\n6. 平衡","ex":""},{"id":"fl-099","ch":"静态的法（一）· 法的本体","g":"客观","hint":"静态的法（一） › 法的部门 › 划分原则","a":"1. 实际社会关系以及法律法规的客观数量","ex":""},{"id":"fl-100","ch":"静态的法（一）· 法的本体","g":"合目的","hint":"静态的法（一） › 法的部门 › 划分原则","a":"1. 便于人们掌握本国现行法律→首要原则","ex":""},{"id":"fl-101","ch":"静态的法（一）· 法的本体","g":"相对稳定","hint":"静态的法（一） › 法的部门 › 划分原则","a":"1. 划分法律部门要有前瞻性","ex":""},{"id":"fl-102","ch":"静态的法（一）· 法的本体","g":"发展","hint":"静态的法（一） › 法的部门 › 划分原则","a":"1. 不是固定不变的","ex":""},{"id":"fl-103","ch":"静态的法（一）· 法的本体","g":"主次","hint":"静态的法（一） › 法的部门 › 划分原则","a":"1. 又称重点论，即按照主导因素","ex":""},{"id":"fl-104","ch":"静态的法（一）· 法的本体","g":"平衡","hint":"静态的法（一） › 法的部门 › 划分原则","a":"1. 整体上要平衡，不能太宽太窄","ex":""}]},{"n":"静态的法（二）· 法的要素与效力","cards":[{"id":"fl-105","ch":"静态的法（二）· 法的要素与效力","g":"静态的法（本章总纲）","hint":"总纲 · 下面分 4 条","a":"1. 本质\n2. 特征\n3. 作用\n4. 价值","ex":""},{"id":"fl-106","ch":"静态的法（二）· 法的要素与效力","g":"本质","hint":"静态的法","a":"1. 自然派\n2. 分析派\n3. 社会派","ex":""},{"id":"fl-107","ch":"静态的法（二）· 法的要素与效力","g":"自然派","hint":"静态的法 › 本质","a":"1. 自然法→自然权利→天赋人权→自由平等；（自然法是）人的理性→社会契约→成立国家和政府→产生人定法→人定法低于自然法→恶法非法","ex":""},{"id":"fl-108","ch":"静态的法（二）· 法的要素与效力","g":"分析派","hint":"静态的法 › 本质","a":"1. 正说：分析实在法律制度，实证主义立场 反说：反对超越现行法律制度→反对价值分析；反对形而上学和追求终极真理","ex":""},{"id":"fl-109","ch":"静态的法（二）· 法的要素与效力","g":"社会派","hint":"静态的法 › 本质","a":"1. 正说：主张法的社会性→主张社会中的法和法的社会现实 反说：反对仅仅形式逻辑","ex":""},{"id":"fl-110","ch":"静态的法（二）· 法的要素与效力","g":"特征","hint":"静态的法","a":"1. 主体\n2. 权限\n3. 程序\n4. 内容\n5. 客体","ex":""},{"id":"fl-111","ch":"静态的法（二）· 法的要素与效力","g":"主体","hint":"静态的法 › 特征","a":"1. 国家制定或认可→国家意志性和权威性","ex":""},{"id":"fl-112","ch":"静态的法（二）· 法的要素与效力","g":"权限","hint":"静态的法 › 特征","a":"1. 国家强制力保障→国家强制性和程序性","ex":""},{"id":"fl-113","ch":"静态的法（二）· 法的要素与效力","g":"程序","hint":"静态的法 › 特征","a":"1. 程序性","ex":""},{"id":"fl-114","ch":"静态的法（二）· 法的要素与效力","g":"内容","hint":"静态的法 › 特征","a":"1. 权利义务为内容：权利义务的明确性和一致性","ex":""},{"id":"fl-115","ch":"静态的法（二）· 法的要素与效力","g":"客体","hint":"静态的法 › 特征","a":"1. 人们行为的社会规范→规范性和普遍性","ex":""},{"id":"fl-116","ch":"静态的法（二）· 法的要素与效力","g":"作用","hint":"静态的法","a":"1. 规范作用\n2. 社会作用\n3. 局限性","ex":""},{"id":"fl-117","ch":"静态的法（二）· 法的要素与效力","g":"规范作用","hint":"静态的法 › 作用","a":"1. 指引自己：确定（义务）＋不确定（权利）\n2. 评价他人：专门＋舆论\n3. 教育一般人：示警＋示范\n4. 预测将来（当事人相互预测）：预测行为或结果\n5. 强制坏人：约束或强制违法犯罪","ex":""},{"id":"fl-118","ch":"静态的法（二）· 法的要素与效力","g":"社会作用","hint":"静态的法 › 作用","a":"1. 阶级统治：基本经济、政治和意识形态制度\n2. 公共服务：生产、生活等","ex":""},{"id":"fl-119","ch":"静态的法（二）· 法的要素与效力","g":"局限性","hint":"静态的法 › 作用","a":"1. 调整范围：管不了、管一点和管一半\n2. 法的特性与社会现实：抽象vs具体、稳定vs变动\n3. 人的因素：立执司守均需要人参与\n4. 社会客观条件：经济、政治以及文化发展水平等","ex":""},{"id":"fl-120","ch":"静态的法（二）· 法的要素与效力","g":"价值","hint":"静态的法","a":"1. 秩序\n2. 安全\n3. 自由\n4. 平等\n5. 正义\n6. 人权\n7. 效率\n8. 价值冲突","ex":""},{"id":"fl-121","ch":"静态的法（二）· 法的要素与效力","g":"秩序","hint":"静态的法 › 价值","a":"1. 分类：解决纠纷＋和谐有序\n2. 意义：依理想秩序→权利义务和责任→经济政治社会生活","ex":""},{"id":"fl-122","ch":"静态的法（二）· 法的要素与效力","g":"安全","hint":"静态的法 › 价值","a":"1. 个体安全\n2. 社会安全\n3. 政治安全","ex":""},{"id":"fl-123","ch":"静态的法（二）· 法的要素与效力","g":"自由","hint":"静态的法 › 价值","a":"1. 特征：法律性、自主性、本性\n2. 意义：确认范围方式＋保免受侵害（国家、他人和自身）","ex":""},{"id":"fl-124","ch":"静态的法（二）· 法的要素与效力","g":"平等","hint":"静态的法 › 价值","a":"1. 分类：形式平等和实质平等（合理差别）\n2. 意义：原则＋地位＋财富资源机会负担＋责任","ex":""},{"id":"fl-125","ch":"静态的法（二）· 法的要素与效力","g":"正义","hint":"静态的法 › 价值","a":"1. 分类：程序＋实体正义\n2. 特征：时代＋超时代；统一＋多样；＋主观＋客观\n3. 意义：评价标准→立法革故鼎新＋指导法律实施","ex":""},{"id":"fl-126","ch":"静态的法（二）· 法的要素与效力","g":"人权","hint":"静态的法 › 价值","a":"1. 特征：普遍、本源、综合、历史\n2. 意义：人是主体、人是目的、人是标准","ex":""},{"id":"fl-127","ch":"静态的法（二）· 法的要素与效力","g":"效率","hint":"静态的法 › 价值","a":"1. 财富增长＋活动便利\n2. 意义：物质、产权、经济体制、知产、责任","ex":""},{"id":"fl-128","ch":"静态的法（二）· 法的要素与效力","g":"价值冲突","hint":"静态的法 › 价值","a":"1. 价值位阶：基本优先＋人权和正义初始优先\n2. 个案平衡：兼顾各方利益\n3. 比例：伤害最小、结果均衡等\n4. 人民根本利益：中国特色","ex":""}]},{"n":"社会中的法","cards":[{"id":"fl-129","ch":"社会中的法","g":"社会中的法（本章总纲）","hint":"总纲 · 下面分 5 条","a":"1. 一般关系\n2. 法与经济\n3. 法与政治\n4. 法与社会治理\n5. 法与文化","ex":""},{"id":"fl-130","ch":"社会中的法","g":"一般关系","hint":"社会中的法","a":"1. 社会是基础\n2. 法是社会关系调整器","ex":""},{"id":"fl-131","ch":"社会中的法","g":"社会是基础","hint":"社会中的法 › 一般关系","a":"1. 社会是前提：社会性质决定法＋归根到底由物质决定\n2. 法是社会产物：新社会对应新法、旧社会对应旧法","ex":""},{"id":"fl-132","ch":"社会中的法","g":"法是社会关系调整器","hint":"社会中的法 › 一般关系","a":"1. 协调矛盾→法律是首要调整工具\n2. 治疗有机体疾病","ex":""},{"id":"fl-133","ch":"社会中的法","g":"法与经济","hint":"社会中的法","a":"1. 经济基础\n2. 科技\n3. 市场经济","ex":""},{"id":"fl-134","ch":"社会中的法","g":"经济基础","hint":"社会中的法 › 法与经济","a":"1. 经济基础决定法：性质、内容和发展变化\n2. 法反作用经济：确认、保障、促进、限制、加速或延缓","ex":""},{"id":"fl-135","ch":"社会中的法","g":"科技","hint":"社会中的法 › 法与经济","a":"1. 影响概念原则、教育宣传、调整范围、内容依据、机制\n2. 为科技提供手段、环境、准则和防范负作用","ex":""},{"id":"fl-136","ch":"社会中的法","g":"市场经济","hint":"社会中的法 › 法与经济","a":"1. 主体：独立地位和主体行为需要法\n2. 自由平等和稳定：这也是法律基本价值的组成部分\n3. 对外开放：统筹国内法治和涉外法治\n4. 契约经济：契约的效力需要法\n5. 宏观调控：确认保障促进限制等","ex":""},{"id":"fl-137","ch":"社会中的法","g":"法与政治","hint":"社会中的法","a":"1. 一般关系\n2. 法与国家\n3. 法与政策","ex":""},{"id":"fl-138","ch":"社会中的法","g":"一般关系","hint":"社会中的法 › 法与政治","a":"1. 政治主导作用：政治发展变化→引起法的发展变化\n2. 法的反作用：政治主体、权限、程序和内容方面","ex":""},{"id":"fl-139","ch":"社会中的法","g":"法与国家","hint":"社会中的法 › 法与政治","a":"1. 国家是前提：国家政权＋国家权力\n2. 法律反作用：确认、保障、促进和限制","ex":""},{"id":"fl-140","ch":"社会中的法","g":"法与政策","hint":"社会中的法 › 法与政治","a":"1. 本质一致：经济基础和阶级意志\n2. 特征区别：主体、权限、程序和内容维度\n3. 二者衔接：政策是法律核心内容；实践中相互保障","ex":""},{"id":"fl-141","ch":"社会中的法","g":"法与社会治理","hint":"社会中的法","a":"1. 配套措施\n2. 法治化的意义","ex":""},{"id":"fl-142","ch":"社会中的法","g":"配套措施","hint":"社会中的法 › 法与社会治理","a":"1. 发挥社会组织和人民团体的作用\n2. 重视社会安全和平安中国建设\n3. 推进多层次多领域依法治理\n4. 构建共建共治共享的体制机制\n5. 及时有效的解决社会矛盾","ex":""},{"id":"fl-143","ch":"社会中的法","g":"法治化的意义","hint":"社会中的法 › 法与社会治理","a":"1. 实现以人民为中心\n2. 坚持公平正义\n3. 扩大社会参与\n4. 国家机关高效运转\n5. 有效化解复杂矛盾","ex":""},{"id":"fl-144","ch":"社会中的法","g":"法与文化","hint":"社会中的法","a":"1. 法律文化\n2. 法与道德的区别\n3. 法与道德的联系","ex":""},{"id":"fl-145","ch":"社会中的法","g":"法律文化","hint":"社会中的法 › 法与文化","a":"1. 法律意识的意义：立执司守、无法时、落后时\n2. 传统法律文化的意义：明德慎罚、民本、公平、和谐等\n3. 特征：阶级、独立、多样、民族","ex":""},{"id":"fl-146","ch":"社会中的法","g":"法与道德的区别","hint":"社会中的法 › 法与文化","a":"1. 调整范围：行为＋交互行为\n2. 权利义务：权利本位＋重视一致性\n3. 评价尺度：合法与否有效与否\n4. 实现方式：国家强制力＋外在保障\n5. 产生方式：自觉\n6. 表现形式：成文法为主","ex":""},{"id":"fl-147","ch":"社会中的法","g":"法与道德的联系","hint":"社会中的法 › 法与文化","a":"1. 道德是基础和评价标准：价值、理论和社会基础+补漏洞\n2. 法律是传播和保障手段：确认保障＋促进传播＋改造","ex":""}]},{"n":"法治","cards":[{"id":"fl-148","ch":"法治","g":"法治（本章总纲）","hint":"总纲 · 下面分 2 条","a":"1. 法治一般原理\n2. 中国特色法治原理","ex":""},{"id":"fl-149","ch":"法治","g":"法治一般原理","hint":"法治","a":"1. 法治概念\n2. 法治与法制\n3. 法治与民主\n4. 法治原则","ex":""},{"id":"fl-150","ch":"法治","g":"法治概念","hint":"法治 › 法治一般原理","a":"1. 控权保民、法律至上","ex":""},{"id":"fl-151","ch":"法治","g":"控权保民、法律至上","hint":"法治 › 法治一般原理 › 法治概念","a":"1. 与人治对立的治国方略\n2. 规范国家权力和社会生活的完备规则体系\n3. 蕴含了特定价值规定性的生活方式","ex":""},{"id":"fl-152","ch":"法治","g":"法治与法制","hint":"法治 › 法治一般原理","a":"1. 法治：良法与善治vs法制：有法有运行","ex":""},{"id":"fl-153","ch":"法治","g":"法治：良法与善治vs法制：有法有运行","hint":"法治 › 法治一般原理 › 法治与法制","a":"1. 实质意义：控权保民\n2. 良法：形式（特征）＋实质（价值）\n3. 与人治对立：强调法律至上\n4. 与民主宪政融合：民主是前提","ex":""},{"id":"fl-154","ch":"法治","g":"法治与民主","hint":"法治 › 法治一般原理","a":"1. 民主是前提和基础\n2. 法治是保障","ex":""},{"id":"fl-155","ch":"法治","g":"民主是前提和基础","hint":"法治 › 法治一般原理 › 法治与民主","a":"1. 民主是政治前提：国体政体等\n2. 力量源泉：激发群众的参与热情\n3. 决定法的创制质量：民主立法是手段\n4. 法的发展：民主监督推进执法司法","ex":""},{"id":"fl-156","ch":"法治","g":"法治是保障","hint":"法治 › 法治一般原理 › 法治与民主","a":"1. 确认保障人民主体地位：国体政体等\n2. 规定民主权利：扩大政治参与\n3. 确认民主的范围和方式\n4. 是保卫民主的重要武器","ex":""},{"id":"fl-157","ch":"法治","g":"法治原则","hint":"法治 › 法治一般原理","a":"1. 法律至上\n2. 权利保障\n3. 权力制约\n4. 正当程序","ex":""},{"id":"fl-158","ch":"法治","g":"法律至上","hint":"法治 › 法治一般原理 › 法治原则","a":"1. 概念：根本、至高无上地位、最基本原则、首要、资产\n2. 意义：权利保障、权力制约、正当程序、行动中的法","ex":""},{"id":"fl-159","ch":"法治","g":"权利保障","hint":"法治 › 法治一般原理 › 法治原则","a":"1. 尊重和保障人权：终极目标\n2. 法律面前人人平等\n3. 权利义务相一致","ex":""},{"id":"fl-160","ch":"法治","g":"权力制约","hint":"法治 › 法治一般原理 › 法治原则","a":"1. 强调制约行政权的原因：广泛、单方、主动以及直接\n2. 意义：有利于法律至上、保民、正当程序等","ex":""},{"id":"fl-161","ch":"法治","g":"正当程序","hint":"法治 › 法治一般原理 › 法治原则","a":"1. 含义：任何人不能做自己的法官＋听取申辩\n2. 历史：源于自然正义→英国大宪章→美国宪法","ex":""},{"id":"fl-162","ch":"法治","g":"中国特色法治原理","hint":"法治","a":"1. 法治原则\n2. 法治体系\n3. 共同推进和一体建设","ex":""},{"id":"fl-163","ch":"法治","g":"法治原则","hint":"法治 › 中国特色法治原理","a":"1. 党的领导\n2. 人民主体地位\n3. 平等\n4. 法治德治相结合\n5. 中国实际出发","ex":""},{"id":"fl-164","ch":"法治","g":"党的领导","hint":"法治 › 中国特色法治原理 › 法治原则","a":"1. 最本质特征最根本保证\n2. 全过程：立执司守\n3. 各方面：依法履职＋带头守法","ex":""},{"id":"fl-165","ch":"法治","g":"人民主体地位","hint":"法治 › 中国特色法治原理 › 法治原则","a":"1. 人大制度\n2. 为了依靠造福保护和保障人民\n3. 依法保障权利、履行应尽义务\n4. 实现公平正义和共同富裕","ex":""},{"id":"fl-166","ch":"法治","g":"平等","hint":"法治 › 中国特色法治原理 › 法治原则","a":"1. 都要尊重宪法法律权威\n2. 都要在宪法法律范围内活动\n3. 平等的享有权利履行义务\n4. 任何人没有特权","ex":""},{"id":"fl-167","ch":"法治","g":"法治德治相结合","hint":"法治 › 中国特色法治原理 › 法治原则","a":"1. 都要抓\n2. 都重视\n3. 道德滋养和支撑法治\n4. 法治保障和促进道德","ex":""},{"id":"fl-168","ch":"法治","g":"中国实际出发","hint":"法治 › 中国特色法治原理 › 法治原则","a":"1. 古：传统法律文化\n2. 今中：从国情出发，总结法治经验\n3. 外：外国有益经验","ex":""},{"id":"fl-169","ch":"法治","g":"法治体系","hint":"法治 › 中国特色法治原理","a":"1. 完善的法律规范体系\n2. 高效的法治实施体系\n3. 保障体系\n4. 监督体系\n5. 党内法规体系","ex":""},{"id":"fl-170","ch":"法治","g":"完善的法律规范体系","hint":"法治 › 中国特色法治原理 › 法治体系","a":"1. 加强宪法实施和监督\n2. 完善立法体制\n3. 推进科学和民主立法\n4. 加强重点领域立法","ex":""},{"id":"fl-171","ch":"法治","g":"高效的法治实施体系","hint":"法治 › 中国特色法治原理 › 法治体系","a":"1. 宪法实施是首要任务\n2. 严格执法：执法体制改革、综合执法等\n3. 公正司法：人权、人民参与、监督、职权、独立、严格\n4. 全民守法：长期基础工作","ex":""},{"id":"fl-172","ch":"法治","g":"保障体系","hint":"法治 › 中国特色法治原理 › 法治体系","a":"1. 法治专门队伍：忠诚公正廉洁＋技能培训等\n2. 法治服务队伍：律师、公证员、仲裁员、志愿者等\n3. 法治人才队伍：理论人才和实践人才","ex":""},{"id":"fl-173","ch":"法治","g":"监督体系","hint":"法治 › 中国特色法治原理 › 法治体系","a":"1. 国家监督\n2. 社会监督","ex":""},{"id":"fl-174","ch":"法治","g":"党内法规体系","hint":"法治 › 中国特色法治原理 › 法治体系","a":"1. 是党治党管党和治国理政的依据\n2. 与法律要衔接协调","ex":""},{"id":"fl-175","ch":"法治","g":"共同推进和一体建设","hint":"法治 › 中国特色法治原理","a":"1. 依法治国依法执政和依法行政共同推进\n2. 法治国家法治政府法治社会一体建设","ex":""},{"id":"fl-176","ch":"法治","g":"依法治国依法执政和依法行政共同推进","hint":"法治 › 中国特色法治原理 › 共同推进和一体建设","a":"1. 依法治国（同法治国家）\n2. 依法执政：治国理政（立执司守）＋ 治党管党（党员与组织→执政体制改革→实现党的宗旨）\n3. 依法行政：法定职责必须为、法无授权不可为","ex":""},{"id":"fl-177","ch":"法治","g":"法治国家法治政府法治社会一体建设","hint":"法治 › 中国特色法治原理 › 共同推进和一体建设","a":"1. 法治国家（法律至上、控权、保民、正当程序）\n2. 法治政府（诚信、阳光、程序、人民、有限、责任）\n3. 法治社会（全民守法是基础＋社会治理是手段）","ex":""}]}],"tabs":[{"id":"home","n":"总览"},{"id":"browse","n":"速览"},{"id":"recite","n":"背诵"},{"id":"wheel","n":"大轮盘"},{"id":"me","n":"统计"}],"wheel":"fl_wheel.html"}</script>
+<script>
+(function(){
+'use strict';
+var BOOK=JSON.parse(document.getElementById('book-data').textContent);
+var SUBJ=BOOK.subj, NAME=BOOK.name, CHS=BOOK.chs, TOTAL=0;
+CHS.forEach(function(c){ TOTAL+=c.cards.length; });
+var IVL=[10*60e3,30*60e3,12*60e3*60,864e5,2*864e5,4*864e5,8*864e5,16*864e5,30*864e5,60*864e5,120*864e5];
+var LAB=['未学','10分','30分','12时','1天','2天','4天','8天','16天','30天','60天'];
+var LS='yidiantong.book.'+SUBJ+'.v1';
+var DAY=864e5, DEF={status:{},fav:[],due:{},seen:{},last:null,core:true,log:{},srs:{},acc:{},
+  today:{plan:[],done:{},newN:20,reviewN:0},goal:20};
+var S={};
+try{ S=JSON.parse(localStorage.getItem(LS)||'{}')||{}; }catch(e){ S={}; }
+for(var k in DEF){ if(S[k]===undefined||S[k]===null) S[k]=DEF[k]; }
+if(!S.today||typeof S.today!=='object') S.today={plan:[],done:{},newN:20,reviewN:0};
+
+/* ---------- 工具 ---------- */
+function pad(n){ return n<10?('0'+n):(''+n); }
+function dkOf(ms){ var d=new Date(ms==null?Date.now():ms); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function now(){ return Date.now(); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+function save(){ try{ localStorage.setItem(LS,JSON.stringify(S)); }catch(e){} schedulePush(); }
+function toast(t){ var el=document.getElementById('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },1800); }
+function cardList(){ var out=[]; CHS.forEach(function(c){ c.cards.forEach(function(x){ out.push(x); }); }); return out; }
+var ALL=cardList(), BYID={};
+ALL.forEach(function(c){ BYID[c.id]=c; });
+
+/* ---------- 记录口径（与壳的学习页一致）---------- */
+function gOf(id){ return S.srs[id]?Math.min(10,Math.max(0,Math.round(S.srs[id].g||0))):0; }
+function dueOf(id){ return S.due[id]||0; }
+function isLearned(id){ return !!S.status[id]; }
+function dueNow(){ var t=now(),n=0; for(var id in S.due){ if(S.status[id]&&S.due[id]<=t) n++; } return n; }
+function learnedN(){ var n=0; for(var id in S.status){ if(S.status[id]) n++; } return n; }
+function masteredN(){ var n=0; for(var id in S.srs){ if(S.status[id]&&(S.srs[id].g||0)>=8) n++; } return n; }
+function todayN(){ return S.log[dkOf()]||0; }
+function todayOk(){ var a=(S.acc||{})[dkOf()]||{}; return a; }
+function accToday(){ var a=todayOk(), t=(a.ok||0)+(a.mid||0)+(a.no||0); return t?Math.round((a.ok||0)/t*100):null; }
+function acc14(){ var ok=0,all=0; for(var i=0;i<14;i++){ var a=(S.acc||{})[dkOf(now()-i*DAY)]||{}; ok+=(a.ok||0); all+=(a.ok||0)+(a.mid||0)+(a.no||0); } return all?Math.round(ok/all*100):null; }
+function streak(){ var n=0,d=0; var base=dkOf(); if(!S.log[base]) d=1; for(var i=d;i<400;i++){ if(S.log[dkOf(now()-i*DAY)]) n++; else break; } return n; }
+function buckets(){ var b=[0,0,0,0,0,0,0,0,0,0,0]; ALL.forEach(function(c){ var g=gOf(c.id); if(S.status[c.id]) b[Math.min(10,g+1)]++; }); b[0]=Math.max(0,TOTAL-learnedN()); return b; }
+function markAcc(v){
+  var k=dkOf(); var a=(S.acc[k]=S.acc[k]||{ok:0,mid:0,no:0});
+  if(v==='ok') a.ok=(a.ok||0)+1; else if(v==='mid') a.mid=(a.mid||0)+1; else a.no=(a.no||0)+1;
+}
+/* 判定：记得升一档、模糊保持、忘了降一档；第一次判就进排期 */
+function judge(id,v){
+  var g=gOf(id), ng=g;
+  if(v==='ok') ng=Math.max(1,Math.min(10,g+1));
+  else if(v==='mid') ng=Math.max(1,g);
+  else ng=Math.max(0,g-1);
+  S.status[id]=1; S.srs[id]={g:ng,r:0}; S.due[id]=now()+IVL[Math.max(0,ng)];
+  S.seen[id]=now();
+  if(!S.log[dkOf()]) S.log[dkOf()]=0;
+  S.log[dkOf()]=(S.log[dkOf()]||0)+1;
+  S.today.done[id]=1;
+  markAcc(v);
+  S.last=id; save(); paintChip();
+}
+
+/* ---------- 今天该背什么 ---------- */
+function queue(){
+  var t=now(), due=[], fresh=[];
+  ALL.forEach(function(c){
+    if(!S.status[c.id]) { fresh.push(c.id); return; }
+    if(S.due[c.id]&&S.due[c.id]<=t) due.push(c.id);
+  });
+  due.sort(function(a,b){ return (S.due[a]||0)-(S.due[b]||0); });
+  fresh.sort(function(a,b){ return a<b?-1:1; });
+  var q=due.slice(0);
+  var quota=Math.max(0,Number(S.goal)||20);
+  var doneToday=Object.keys(S.today.done||{}).length;
+  var room=Math.max(0, quota - doneToday);
+  if(due.length===0) q=q.concat(fresh.slice(0,room));   /* 墨墨规矩：到期没清完不推新卡 */
+  return q;
+}
+
+/* ---------- 视图 ---------- */
+var VIEW=BOOK.tabs[0].id, CUR=null, REV=false, Q=[];
+function go(v){
+  VIEW=v; REV=false;
+  if(v==='recite'){ Q=queue(); if(!CUR||Q.indexOf(CUR)<0) CUR=Q[0]||null; }
+  render(); paintFoot();
+  window.scrollTo(0,0);
+  post({t:'tab',id:v});
+}
+function back(){ post({t:'back'}); }
+
+function header(){
+  return '<div class="h1">'+esc(NAME)+'</div>'+
+    '<div class="sub">'+CHS.length+' 章 · '+TOTAL+' 个考点'+(learnedN()?(' · 已背 '+learnedN()):'')+'</div>';
+}
+function homeHtml(){
+  var b=buckets(), sum=0; for(var i=1;i<b.length;i++) sum+=b[i];
+  var pct=TOTAL?Math.round(masteredN()/TOTAL*100):0;
+  var seg=''; if(sum){ for(var i=1;i<b.length;i++){ if(!b[i]) continue; seg+='<i style="width:'+(b[i]/sum*100).toFixed(2)+'%;background:'+segColor(i)+'"></i>'; } }
+  var h='<div class="card">'+
+    '<div class="h1" style="font-size:15.5px">今天</div>'+
+    '<div class="m3">'+
+      '<div class="'+(dueNow()?'hot':'')+'"><b>'+dueNow()+'</b><span>待复习</span></div>'+
+      '<div><b>'+todayN()+'</b><span>今天已背</span></div>'+
+      '<div><b>'+Math.max(0,(Number(S.goal)||20)-Object.keys(S.today.done||{}).length)+'<small>/'+(Number(S.goal)||20)+'</small></b><span>新卡剩</span></div>'+
+    '</div>'+
+    '<div class="bar">'+(seg||'<i style="width:100%;background:rgba(30,26,20,.07)"></i>')+'</div>'+
+    '<div class="barLab"><span>没背 '+(TOTAL-learnedN())+'</span><span>背过 '+learnedN()+'</span><span>掌握 '+masteredN()+'</span></div>'+
+    '<div class="hint">'+(dueNow()?('有 '+dueNow()+' 个到期，先清掉这些再上新卡。'):('没有到期的，今天可以推 '+(Number(S.goal)||20)+' 个新考点。'))+'</div>'+
+    '<div class="btn"><button class="pri" onclick="go(\'recite\')">开始背诵</button><button onclick="go(\'browse\')">看全部</button></div>'+
+  '</div>';
+  h+='<div class="card"><div class="row"><span>掌握（隔 16 天以上还记得）</span><b>'+masteredN()+' / '+TOTAL+' · '+pct+'%</b></div>'+
+    '<div class="row"><span>连续打卡</span><b>'+streak()+' 天</b></div>'+
+    '<div class="row"><span>今日正确率</span><b'+(accToday()==null?'':' class="'+(accToday()>=60?'ok':'bad')+'"')+'>'+(accToday()==null?'还没有作答':accToday()+'%')+'</b></div></div>';
+  h+='<div class="card"><div class="h1" style="font-size:15px;margin-bottom:8px">章节</div>';
+  CHS.forEach(function(c,i){
+    var lc=c.cards.filter(function(x){ return isLearned(x.id); }).length;
+    h+='<div class="ch" onclick="openCh('+i+')"><div><div class="n">'+esc(c.n)+'</div><div class="d">'+c.cards.length+' 个考点 · 已背 '+lc+'</div></div><div class="k">›</div></div>';
+  });
+  h+='</div>';
+  return h;
+}
+function segColor(i){ var c=['#EDE7D6','#BFD6C6','#A9C9B4','#8DBB9F','#76AC8B','#5F9C77','#4C8B66','#3E7B59','#31694B','#24573D','#1C4735']; return c[Math.max(0,Math.min(10,i))]||'#1C4735'; }
+function recipHtml(){
+  if(!CUR){
+    return '<div class="card"><div class="h1" style="font-size:16px">今天这一轮背完了</div>'+
+      '<div class="sub" style="margin-top:6px">今天已背 '+todayN()+' 个'+(dueNow()?('，还有 '+dueNow()+' 个到期等着清。'):'，没有到期的。')+'</div>'+
+      '<div class="btn"><button class="pri" onclick="go(\'recite\')">再背一轮</button><button onclick="go(\'browse\')">看全部</button></div></div>';
+  }
+  var c=BYID[CUR], g=gOf(c.id);
+  var h='<div class="rc"><div class="rcTag">'+esc(c.ch)+' · '+LAB[Math.min(10,g+1)]+'档</div>'+
+    '<div class="rcQ">'+esc(c.g)+'</div>'+
+    ((c.hint&&c.hint!==c.ch&&c.hint!==c.g)?('<div class="rcPath">'+esc(c.hint)+'</div>'):'')+
+    '<div class="rcA'+(REV?' on':'')+'" id="ans"><div class="lab">答案</div><div class="txt">'+esc(c.a)+'</div>'+
+      (c.ex?('<div class="ex">'+esc(c.ex)+'</div>'):'')+'</div>';
+  if(!REV){ h+='<button class="reveal" onclick="reveal()">看答案</button>'; }
+  else{
+    h+='<div class="rcBar"><button class="no" onclick="ans(\'no\')">忘了</button>'+
+       '<button class="mid" onclick="ans(\'mid\')">模糊</button>'+
+       '<button class="ok" onclick="ans(\'ok\')">记得</button></div>';
+  }
+  h+='</div>';
+  h+='<div class="rcMeta"><span>这一轮还剩 '+Math.max(0,Q.length)+' 张（含这张）</span><span>今天已背 '+todayN()+' · 正确率 '+(accToday()==null?'—':(accToday()+'%'))+'</span></div>';
+  return h;
+}
+function reveal(){ REV=true; render(); }
+function ans(v){
+  if(!CUR) return;
+  judge(CUR,v);
+  toast(v==='ok'?'记得 · 下次 '+LAB[Math.min(10,gOf(CUR)+1)]+'后':(v==='mid'?'模糊 · 保持原档':'忘了 · 降一档'));
+  Q=queue(); CUR=Q[0]||null; REV=false; render(); paintFoot();
+}
+function browseHtml(){
+  ALLOPEN=false;
+  var h='<div class="card"><div class="sub" style="font-size:13px;color:var(--ink)">速览 · '+CHS.length+' 章 '+TOTAL+' 个考点'+'</div><div class="hint">点一条展开看答案；每条都带「记得/模糊/忘了」，在背诵页判过的记在这里。</div>'+chipsHtml()+
+    '<div class="btn" style="margin-top:8px"><button id="allBtn" onclick="toggleAll()">全部展开</button></div></div>';
+  CHS.forEach(function(c,ci){
+    h+='<div class="card" id="ch-'+ci+'"><div class="h1" style="font-size:15.5px;margin-bottom:6px">'+esc(c.n)+'</div>'+
+      '<div class="sub" style="margin-bottom:8px">'+c.cards.length+' 个考点</div>';
+    c.cards.forEach(function(x,i){
+      var g=gOf(x.id);
+      h+='<div class="bw" id="bw-'+x.id+'" onclick="tog(\''+x.id+'\')"><div class="q">'+(i+1)+'. '+esc(x.g)+' <span style="color:var(--ink4);font-weight:400;font-size:10.5px">'+(S.status[x.id]?LAB[Math.min(10,g+1)]:'未背')+'</span></div>'+
+        '<div class="a">'+esc(x.a)+(x.ex?('\n'+x.ex):'')+'</div></div>';
+    });
+    h+='</div>';
+  });
+  return h;
+}
+var ALLOPEN=false;
+function toggleAll(){ ALLOPEN=!ALLOPEN; var bs=document.querySelectorAll('.bw');
+  for(var i=0;i<bs.length;i++){ if(ALLOPEN) bs[i].classList.add('on'); else bs[i].classList.remove('on'); }
+  var b=document.getElementById('allBtn'); if(b) b.textContent=ALLOPEN?'全部收起':'全部展开';
+}
+function chipsHtml(){
+  var h='<div class="chips">';
+  CHS.forEach(function(c,i){ h+='<button onclick="openCh('+i+')">'+esc(chShort(c.n))+'</button>'; });
+  return h+'</div>';
+}
+function tog(id){ var el=document.getElementById('bw-'+id); if(el) el.classList.toggle('on'); }
+function chShort(n){ return String(n).split('·')[0].trim(); }
+function openCh(i){
+  go('browse');
+  setTimeout(function(){
+    var el=document.getElementById('ch-'+i); if(!el) return;
+    var top=el.getBoundingClientRect().top+window.scrollY-(document.querySelector('.top').offsetHeight+10);
+    window.scrollTo({top:Math.max(0,top),behavior:'smooth'});
+    el.classList.add('hot'); setTimeout(function(){ el.classList.remove('hot'); },1700);
+  },60);
+}
+function meHtml(){
+  var b=buckets(), sum=0; for(var i=1;i<b.length;i++) sum+=b[i];
+  var seg=''; if(sum){ for(var i=1;i<b.length;i++){ if(!b[i]) continue; seg+='<i style="width:'+(b[i]/sum*100).toFixed(2)+'%;background:'+segColor(i)+'"></i>'; } }
+  var h='<div class="card"><div class="h1" style="font-size:15.5px">掌握情况</div><div class="m3">'+
+    '<div><b>'+learnedN()+'</b><span>已背</span></div>'+
+    '<div><b>'+masteredN()+'</b><span>掌握</span></div>'+
+    '<div class="'+(dueNow()?'hot':'')+'"><b>'+dueNow()+'</b><span>待复习</span></div></div>'+
+    '<div class="bar">'+(seg||'<i style="width:100%;background:rgba(30,26,20,.07)"></i>')+'</div>'+
+    '<div class="barLab"><span>未学 '+b[0]+'</span><span>背过 '+sum+'</span><span>最牢 '+(b[10]||0)+'</span></div></div>';
+  h+='<div class="card"><div class="row"><span>今天判了几次</span><b>'+todayN()+'</b></div>'+
+    '<div class="row"><span>今日正确率</span><b'+(accToday()==null?'':' class="'+(accToday()>=60?'ok':'bad')+'"')+'>'+(accToday()==null?'还没有作答':accToday()+'%')+'</b></div>'+
+    '<div class="row"><span>近两周正确率</span><b>'+(acc14()==null?'还没有作答':acc14()+'%')+'</b></div>'+
+    '<div class="row"><span>连续打卡</span><b>'+streak()+' 天</b></div>'+
+    '<div class="row"><span>每天新考点</span><b><button class="sb" onclick="goal(-5)">−</button>'+(Number(S.goal)||20)+'<button class="sb" onclick="goal(5)">＋</button></b></div>'+
+    '<div class="hint">新考点一天推多少，随时能改；到期没清完的那天会自动少推。</div></div>';
+  h+='<div class="card"><div class="hint">分档是照「隔多久还记不记得」算的：16 天以上还记着才算掌握。到期没清完就不推新考点，跟另外两科一个规矩。</div>'+
+    '<div class="btn"><button onclick="askMe()">账号与会员</button><button onclick="back()">回书库</button></div></div>';
+  return h;
+}
+function askMe(){ post({t:'askMe'}); }
+function goal(d){
+  var g=Number(S.goal)||20; g=Math.max(5,Math.min(80,g+d)); S.goal=g;
+  save(); render(); toast('每天推 '+g+' 个新考点');
+}
+function wheelHtml(){ return ''; }
+function ensureWheel(){
+  var box=document.getElementById('wbox'); if(!box) return;
+  if(box.getAttribute('data-ready')||!BOOK.wheel) return;
+  var fr=document.createElement('iframe');
+  fr.setAttribute('title','大轮盘'); fr.setAttribute('referrerpolicy','no-referrer');
+  fr.src=BOOK.wheel; box.appendChild(fr); box.setAttribute('data-ready','1');
+}
+
+function render(){
+  var el=document.getElementById('main');
+  el.className = (VIEW==='wheel')?'wheel':'';
+  document.body.classList.toggle('wmode', VIEW==='wheel');
+  if(VIEW==='wheel') ensureWheel();
+  el.innerHTML = (VIEW==='recite')?recipHtml():(VIEW==='browse'?browseHtml():(VIEW==='me'?meHtml():(VIEW==='wheel'?wheelHtml():homeHtml())));
+  var ch=document.getElementById('chip');
+  var pct=TOTAL?Math.round(masteredN()/TOTAL*100):0; ch.textContent=pct+'%';
+}
+function paintChip(){ var ch=document.getElementById('chip'); if(ch){ var pct=TOTAL?Math.round(masteredN()/TOTAL*100):0; ch.textContent=pct+'%'; } }
+function paintFoot(){
+  var el=document.getElementById('foot'); if(!el) return;
+  var SV={home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.4"/><path d="M8 8.4h8M8 12h8M8 15.6h5"/></svg>',
+    browse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>',
+    recite:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.2" y="5.6" width="17.6" height="12.8" rx="2.6"/><path d="M7.4 10.2h9.2M7.4 13.6h5.6"/></svg>',
+    me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5.5 19.5V12M12 19.5V7M18.5 19.5v-5"/></svg>',
+    wheel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3.6v6.2M12 14.2v6.2M3.6 12h6.2M14.2 12h6.2"/></svg>'};
+  el.innerHTML=BOOK.tabs.map(function(t){
+    return '<button class="'+(VIEW===t.id?'on':'')+'" onclick="go(\''+t.id+'\')"><span class="ic">'+(SV[t.id]||'')+'</span>'+esc(t.n)+'</button>';
+  }).join('');
+}
+
+/* ---------- 报到与云端 ---------- */
+var PACK_SUB=SUBJ;
+function post(m){ try{ parent.postMessage(Object.assign({src:'pack'},m),'*'); }catch(e){} }
+var paperSent='';
+function reportPaper(){
+  try{
+    var bg=getComputedStyle(document.body).backgroundColor;
+    if(!bg||bg==='rgba(0, 0, 0, 0)'||bg===paperSent) return;
+    paperSent=bg; post({t:'paper',c:bg});
+  }catch(e){}
+}
+function setTheme(mode){
+  if(mode==='night') document.body.classList.add('night'); else document.body.classList.remove('night');
+  setTimeout(reportPaper,120);
+}
+function setFs(fz){ if(fz) document.documentElement.style.setProperty('--fs',(fz>=110?17:(fz<=95?15:16))+'px'); }
+function stat(){
+  var pct=TOTAL?Math.round(masteredN()/TOTAL*100):0;
+  post({t:'stat',pct:pct,items:{tot:TOTAL,rec:learnedN(),due:dueNow(),today:todayN()}});
+}
+
+var AU=null, REVNO=0, PUSHING=false, PTIMER=0, RETRY=0;
+function packData(){
+  return {v:2,at:Date.now(),subject:SUBJ,status:S.status,fav:S.fav,due:S.due,seen:S.seen,log:S.log,
+    srs:S.srs,acc:S.acc,today:S.today,last:S.last,goal:S.goal};
+}
+function req(path,opt){
+  opt=opt||{};
+  if(!AU) return Promise.reject(new Error('未登录'));
+  var h={'apikey':"sb_publishable_Jo6sLcvuEpRQEbMJ6nnOHQ_sxA_U5nL",'Content-Type':'application/json','Authorization':'Bearer '+AU.access_token};
+  if(opt.prefer) h['Prefer']=opt.prefer;
+  return new Promise(function(resolve,reject){
+    var ctl=new AbortController(); var to=setTimeout(function(){ try{ctl.abort();}catch(e){} },opt.timeout||18000);
+    fetch("https://lbykbafnkhwxqtfuaoio.supabase.co"+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined,signal:ctl.signal})
+    .then(function(r){ return r.text().then(function(t){
+      var j=null; try{ j=t?JSON.parse(t):null; }catch(e){ j=t; }
+      if(!r.ok){
+        if(r.status===401&&!opt.__retry){
+          return new Promise(function(res2){
+            function hh(ev){ var d=ev.data; if(d&&d.src==='shell'&&d.t==='auth'){ window.removeEventListener('message',hh); AU=d.session; res2(); } }
+            window.addEventListener('message',hh); post({t:'refreshAuth'});
+            setTimeout(function(){ window.removeEventListener('message',hh); reject(new Error('登录已过期')); },15000);
+          }).then(function(){ return req(path,Object.assign({},opt,{__retry:true})); });
+        }
+        throw new Error('HTTP '+r.status);
+      }
+      return j;
+    }); })
+    .then(function(v){ clearTimeout(to); resolve(v); })
+    .catch(function(e){ clearTimeout(to); reject(e); });
+  });
+}
+function schedulePush(){ if(!AU) return; clearTimeout(PTIMER); PTIMER=setTimeout(function(){ push(false); },2200); }
+function push(force){
+  if(!AU||PUSHING) return;
+  PUSHING=true;
+  var body={data:packData()};
+  /* 先看这一科在账号里有没有行：没有就新建，有就覆盖。PATCH 打到不存在的行也是 204，分辨不出来 */
+  req('/rest/v1/progress?uid=eq.'+AU.uid+'&subject=eq.'+SUBJ+'&select=rev',{timeout:12000})
+  .then(function(rows){
+    if(rows&&rows.length){
+      return req('/rest/v1/progress?uid=eq.'+AU.uid+'&subject=eq.'+SUBJ,{method:'PATCH',body:body,prefer:'return=minimal'});
+    }
+    return req('/rest/v1/progress',{method:'POST',body:{uid:AU.uid,subject:SUBJ,data:packData()},prefer:'return=minimal'});
+  })
+  .then(function(){ PUSHING=false; RETRY=0; })
+  .catch(function(){
+    PUSHING=false;
+    if(RETRY<3){ var w=[20,60,180][RETRY]*1000; RETRY++; setTimeout(function(){ push(false); },w); }
+  });
+}
+function pull(){
+  if(!AU) return;
+  req('/rest/v1/progress?uid=eq.'+AU.uid+'&subject=eq.'+SUBJ+'&select=data,rev&order=rev.desc&limit=1',{timeout:16000})
+  .then(function(rows){
+    var row=(rows&&rows[0])||null; if(!row) return;
+    var d=row.data; if(typeof d==='string'){ try{ d=JSON.parse(d); }catch(e){ d=null; } }
+    if(!d) return;
+    applyCloud(d);
+  }).catch(function(){});
+}
+function maxNum(){ if(arguments.length<1) return 0; var m=0; for(var i=0;i<arguments.length;i++){ var v=Number(arguments[i])||0; if(v>m) m=v; } return m; }
+function applyCloud(d){
+  var i,k;
+  for(k in (d.status||{})) if(!S.status[k]) S.status[k]=1;
+  for(k in (d.srs||{})){
+    var a=S.srs[k]||{g:0}, b=d.srs[k]||{g:0};
+    S.srs[k]={g:Math.max(a.g||0,b.g||0),r:0};
+  }
+  for(k in (d.due||{})){
+    var x=S.due[k]||0, y=Number(d.due[k])||0;
+    S.due[k]=maxNum(x,y);
+  }
+  for(k in (d.seen||{})) S.seen[k]=maxNum(S.seen[k],d.seen[k]);
+  for(k in (d.log||{})) S.log[k]=maxNum(S.log[k],d.log[k]);
+  for(k in (d.acc||{})){
+    var p=S.acc[k]||{ok:0,mid:0,no:0}, q=d.acc[k]||{};
+    S.acc[k]={ok:maxNum(p.ok,q.ok),mid:maxNum(p.mid,q.mid),no:maxNum(p.no,q.no)};
+  }
+  if(d.today&&typeof d.today==='object'){
+    if(Array.isArray(d.today.plan)&&d.today.plan.length>S.today.plan.length) S.today.plan=d.today.plan;
+    for(k in (d.today.done||{})) if(!S.today.done[k]) S.today.done[k]=1;
+  }
+  if(Number(d.goal)) S.goal=Number(d.goal);
+  try{ localStorage.setItem(LS,JSON.stringify(S)); }catch(e){}
+  render(); paintChip(); stat();
+}
+window.addEventListener('message',function(e){
+  var d=e.data||{}; if(d.src!=='shell') return;
+  if(d.t==='tab'){ try{ go(d.id); }catch(err){} }
+  else if(d.t==='theme'){ setTheme(d.night?'night':'light'); setFs(d.fz); }
+  else if(d.t==='auth'){ AU=d.session||null; if(AU){ pull(); } }
+  else if(d.t==='cloudPull'){ pull(); }
+});
+window.addEventListener('online',function(){ if(AU) push(false); });
+
+/* onclick 用的是页面全局，必须把入口挂到 window 上 */
+window.go=go; window.back=back; window.reveal=reveal; window.ans=ans;
+window.tog=tog; window.openCh=openCh; window.askMe=askMe; window.goal=goal; window.toggleAll=toggleAll;
+
+/* ---------- 启动 ---------- */
+try{
+  if(window.parent!==window||/[?&]shell=1/.test(location.search)){
+    document.documentElement.classList.add('shell');
+    try{
+      if('serviceWorker' in navigator){
+        var fakeReg={update:function(){return Promise.resolve();},addEventListener:function(){}};
+        navigator.serviceWorker.register=function(){ return Promise.resolve(fakeReg); };
+        navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); }).catch(function(){});
+      }
+    }catch(e){}
+  }
+}catch(e){}
+
+render(); paintFoot(); paintChip(); reportPaper();
+setTimeout(reportPaper,300);
+setTimeout(function(){ post({t:'ready',tabs:BOOK.tabs}); stat(); },420);
+})();
+</script>
+</body>
+</html>
