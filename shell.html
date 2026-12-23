@@ -491,7 +491,7 @@ input:focus{border-color:rgba(31,74,56,.4)}
 'use strict';
 /* 版本号单一事实来源：四段 主.次.修.序，每次发布只 +1，严禁跳号；
    所有显示与检测都引用 APP_VER，不再各处写死 */
-var APP_VER='1.2.4.0';
+var APP_VER='1.2.5.0';
 /* 账号库地址：提到最前面定义，页面早期（还读不到后面的代码时）发请求也不会变成 undefined */
 var SB_URL='https://lbykbafnkhwxqtfuaoio.supabase.co';
 var SB_ANON='sb_publishable_Jo6sLcvuEpRQEbMJ6nnOHQ_sxA_U5nL';
@@ -616,6 +616,7 @@ var BOOKS=[
 /* ---------- 更新日志（最新一条版本号必须等于 APP_VER）---------- */
 var KIND={feat:'新增',fix:'修复',ui:'界面',opt:'优化'};
 var CHANGELOG=[
+  {v:'1.2.5.0',d:'2026-12-23',kind:'feat',sum:'客服回了消息，在「我的」就能看到红点，不用反复点进去刷新',items:['「我的 → 在线客服」后面出现「N 条新回复」标记：客服回复后一分钟内就会亮起，进去看完自动消失','每 60 秒自动查一次未读，切回应用时也会立刻查一次；只在数字变化时更新界面，不打断你正在做的事','客服面板底部新增「会员与开通」「兑换卡密」两个入口：问完价不用退出面板再找兑换页','客服发来的收款码、卡密、截图照旧正常显示；未读数只存在本机，不占额外空间']},
   {v:'1.2.4.0',d:'2026-12-23',kind:'fix',sum:'客服对话能用了吗：收款码、卡密、截图现在都能看见，消息也不会再卡在「发送中」',items:['以前客服发来的收款码、卡密、截图在应用里只显示成一句文字，看不到图和卡密号；现在收款码直接显示可以点开放大，卡密显示成一张卡，点「复制并去兑换」就跳到兑换页并自动填好','对话不再每 3 秒整块重画：以前轮询会重绘整个面板，打字打到一半会跳、滚动位置也会乱，现在只更新消息区','同一条消息不会重复出现：网络慢时轮询会把同一条重复拉回来，现在按消息编号去重','发消息卡住有兜底：12 秒还没送达会标成「未送达，点此重发」，不再一直显示「发送中」','收款码图片只放内存、不写进本地存储，避免把手机的存储配额撑爆导致进度存不进去']},
   {v:'1.2.3.0',d:'2026-12-23',kind:'feat',sum:'第一次用不再不知道从哪下手；会员快到期会提前提醒',items:['新增「开始之前」新手引导：首次打开自动说明三步用法（先看总览 → 背诵怎么用 → 换设备先登录），之后从「我的 → 开始之前」随时再看','会员到期提醒：还剩 3 天以内、或已经到期，打开应用时顶部提示一次（每天最多一次，不弹窗、不打扰），可直接点「去续费」','「我的」会员卡增加到期状态提示：快到期或已到期一眼能看出来','页面出现加载异常时不再白屏：底部出现「刷新重试 / 回首页」，一个会话最多提示两次']},
   {v:'1.2.2.0',d:'2026-12-23',kind:'feat',sum:'收费上线准备：会员能用到什么、怎么开通、能不能退，都写在应用里了',items:['「我的」会员卡新增「会员与开通」：写清会员具体含哪些功能、不登录能用到什么、当前版本不含哪些内容','开通流程固定为四步：联系客服说要多久 → 付款 → 收到卡密 → 回「兑换卡密」自己兑，天数立即到账','新增「说明与条款」：内容来源、使用范围、账号与数据、退款与售后、免责，都能在应用内直接看到','免费口径同步调整：法制史「时间轴」对所有人开放（原来占免费位的一图流原页已下架）','各科里「需要会员」的提示改成与现状一致的说法，不再提示已经下架的内容']},
@@ -1042,7 +1043,7 @@ function dateAdd(dstr,n){
 function load(){try{var r=localStorage.getItem(LS);return r?JSON.parse(r):null}catch(e){return null}}
 function save(){try{localStorage.setItem(LS,JSON.stringify(ST))}catch(e){}}
 var DEF={vip:0,vipUntil:'',signDays:0,signedDate:'',daily:0,dDate:'',pInvite:0,invite:0,guided:false,vipWarn:'',
-  invCode:'',fzPct:0,zzPct:0,enPct:0,lastBook:'fz',lastTab:'',
+  invCode:'',fzPct:0,zzPct:0,enPct:0,lastBook:'fz',lastTab:'',chatUnread:0,
   theme:{fz:100,night:false},stats:{},chat:[],
   act:{on:true,off:'活动暂时关闭，已经抽到的不会收回',signTickets:1,inviteOn:true,inviteTickets:0,inviterDays:0,inviteeDays:0}};
 var ST=load()||{};
@@ -1696,6 +1697,9 @@ window.__autoBoot='after';
 
 /* 会话维护：定时提前刷新 token；回前台检查；上线后重试 */
 setInterval(function(){ if(authOk()) ensureToken(false); },4*60*1000);
+setTimeout(function(){ try{ refreshChatUnread(); }catch(e){} },3000);
+setInterval(function(){ try{ if(authOk()) refreshChatUnread(); }catch(e){} },60*1000);
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&authOk()){ try{ refreshChatUnread(); }catch(e){} } });
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&authOk()) ensureToken(false); });
 window.addEventListener('online',function(){ if(authOk()) ensureToken(true); });
 
@@ -1784,7 +1788,9 @@ function meHtml(){
       '<div class="row" style="margin-top:8px"><span>英语 · 功能句</span><b>'+ST.enPct+'%</b></div><div class="bar-in"><i style="width:'+ST.enPct+'%"></i></div></div>'+
 
     '<div class="card" style="padding:4px 14px">'+
-      '<div class="row" onclick="S.openSheet(\'chat\')"><span class="lt"><span class="lead">'+ic('chat-centered')+'</span>在线客服</span>'+chev+'</div><div class="hr"></div>'+
+      '<div class="row" onclick="S.openSheet(\'chat\')"><span class="lt"><span class="lead">'+ic('chat-centered')+'</span>在线客服'+
+        (Number(ST.chatUnread||0)>0?'<span style="display:inline-block;margin-left:6px;background:#c1502e;color:#fff;font-size:10px;line-height:16px;padding:0 6px;border-radius:9px;vertical-align:1px">'+Number(ST.chatUnread)+' 条新回复</span>':'')+
+        '</span>'+chev+'</div><div class="hr"></div>'+
       '<div class="row" onclick="S.openSheet(\'dev\')"><span class="lt"><span class="lead gray">'+ic('device-mobile')+'</span>登录设备 / 修改密码'+(ST.devBlocked?'<span style="color:#a8392f;font-size:11px;margin-left:8px">已达上限</span>':'')+'</span>'+chev+'</div><div class="hr"></div>'+
       '<div class="row" onclick="S.openSheet(\'theme\')"><span class="lt"><span class="lead gray">'+ic('moon')+'</span>显示设置</span>'+
       '<span class="chev" style="color:var(--ink3);font-size:11px">'+ST.theme.fz+'% · '+(ST.theme.night?'夜间':'日间')+'</span></div></div>'+
@@ -1893,7 +1899,9 @@ function sheetHtml(kind){
       '<div class="hint" style="margin-top:4px">客服消息与法制史一点通是同一条会话，签到、抽奖、会员、卡密都能一起问。</div>'+
       '<button class="btn" style="margin-top:10px" onclick="S.openSheet(\'me\')">去登录</button></div>';
     return '<div class="card" id="chatLog" style="max-height:42vh;overflow-y:auto">'+chatLogHTML()+'</div>'+
-      '<div class="card"><input id="cin" placeholder="说说遇到的问题…" onkeydown="if(event.key===\'Enter\')S.sendMsg()"><button class="btn sm" onclick="S.sendMsg()">发送</button></div>';
+      '<div class="card"><input id="cin" placeholder="说说遇到的问题…" onkeydown="if(event.key===\'Enter\')S.sendMsg()"><button class="btn sm" onclick="S.sendMsg()">发送</button></div>'+
+      '<div style="display:flex;gap:8px;padding:0 2px 8px"><button class="btn ghost sm" style="flex:1;margin:0" onclick="S.openSheet(\'buy\')">会员与开通</button>'+
+      '<button class="btn ghost sm" style="flex:1;margin:0" onclick="S.openSheet(\'redeem\')">兑换卡密</button></div>';
   }
   if(kind==='guide') return '<div class="card"><div style="font-size:13.5px;font-weight:700;margin-bottom:8px">三步知道怎么用</div>'+
       '<div class="hint" style="line-height:1.95"><b>1 · 先看总览</b><br>首页是七科进度，点哪一科就进哪一科；法制史还能按朝代直接跳。<br><br>'+
@@ -2573,6 +2581,14 @@ S.redeem=function(){
 /* ---------- 客服：与法制史一点通共用同一条会话（support_msgs + chat_send / chat_pull）---------- */
 var CHAT_SEEN=0, CHAT_TIMER=null, CHAT_BUSY=false;
 function chatRpc(p,body){ return sbReq('/rest/v1/rpc/'+p,{method:'POST',body:body||{},timeout:15000}); }
+/* 客服有没有回我：60 秒查一次，只在数字变化时重绘「我的」，不打扰用户 */
+function refreshChatUnread(){
+  if(!authOk()){ if(Number(ST.chatUnread||0)){ ST.chatUnread=0; save(); } return; }
+  chatRpc('chat_unread',{}).then(function(j){
+    var n=Number((j&&j.n)||0);
+    if(n!==Number(ST.chatUnread||0)){ ST.chatUnread=n; save(); if(sheetKind==='me') openSheet('me'); }
+  }).catch(function(){});
+}
 function chatPaint(){
   save();
   if(sheetKind!=='chat') return;
@@ -2625,6 +2641,7 @@ S.chatLoad=function(reset){
       ST.chat=pend; chatPaint(); return;
     }
     if(arr.length) chatTake(arr,reset);
+    if(Number(ST.chatUnread||0)){ ST.chatUnread=0; save(); if(sheetKind==='me') openSheet('me'); }
   }).catch(function(){});
 };
 S.chatEnter=function(first){
