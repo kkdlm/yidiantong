@@ -2959,8 +2959,8 @@ window.__bootOk=function(){ window.__booted=true; var d=document.getElementById(
     <p class="gate-s">登录后才能使用。注册免费，每天可背 5 张闪卡，进度自动存到账号里。</p>
     <div class="gate-inv" id="gateInv" hidden></div>
     <div class="gate-box">
-      <div class="gate-li"><i>1</i><span>免费账号：每天 5 张背诵卡，正文、背诵、速览都可正常使用</span></div>
-      <div class="gate-li"><i>2</i><span>会员：全站背诵不限量、刷题、换设备不丢进度</span></div>
+      <div class="gate-li"><i>1</i><span>免费账号：朝代时间轴全开 + 每天 5 张背诵闪卡</span></div>
+      <div class="gate-li"><i>2</i><span>会员：全科背诵不限量、挖空默写、刷题、换设备不丢进度</span></div>
       <div class="gate-li"><i>3</i><span>一个账号最多 3 台设备，手机换机不用重新买</span></div>
     </div>
     <button class="gate-btn" onclick="gateTo('me')">登录 / 注册</button>
@@ -3765,14 +3765,14 @@ function chipRow(){
   centerChips();
 }
 function setZtSrc(v){
-  if(!isVip() && v==='book'){ askVip('《背诵一本通》全文是会员功能，非会员可用「整合版」'); return; }
+  if(!isVip() && v==='book'){ askVip('《背诵一本通》全文是会员功能；非会员可看「时间轴」，每天还能背 5 张闪卡'); return; }
   S.ztsrc=(v==='book'?'book':'card'); save();
   if(S.mode!=='zhuan'){ S.mode='zhuan'; }
   applyMode(); chipRow(); renderList(); centerChips();
   mtoast(S.ztsrc==='book'?'已切到背诵一本通：整本书原文':'已切回整合版：目录照背诵一本通，正文是四份文件');
 }
 function setSrcSeg(v){
-  if(!isVip()){ askVip('精讲一本通是会员功能，非会员可用「专题史 · 整合版」'); return; }
+  if(!isVip()){ askVip('精讲一本通是会员功能；非会员可看「时间轴」与每天 5 张闪卡'); return; }
   if(S.mode==='zhuan'){ setZtSrc(v==='book'?'book':'card'); return; }
   setDaiSrc(v==='jj'?'jj':'card');
 }
@@ -6741,7 +6741,7 @@ function startHatQuiz(){
 }
 
 function toggleMode(){
-  if(!isVip()){ askVip('断代史视图与精讲一本通是会员功能，非会员可用「专题史 · 整合版」'); return; }
+  if(!isVip()){ askVip('断代史与精讲全文是会员功能；非会员可看「时间轴」，每天还能背 5 张闪卡'); return; }
   S.mode = (S.mode==='zhuan'?'dai':'zhuan'); save();
   applyMode();
   renderHome(); chipRow(); renderList();
@@ -6775,7 +6775,7 @@ function applyMode(){
     : (S.daisrc==='jj' ? '搜「禹刑」「六礼」「春秋决狱」' : '搜考点，如「唐律疏议」「春秋决狱」「十恶」');
 }
 function setTopic(t){
-  if(!isVip() && t!=='y'){ askVip('专题的其余视图需要会员，非会员可看「一图流原页」'); return; }
+  if(!isVip() && t!=='tl'){ askVip('这一页需要会员，「时间轴」可以直接看'); return; }
   TOPIC=t||'tl';
   document.querySelectorAll('#topicSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===TOPIC));
   const hd=document.getElementById('topicHead');
@@ -8885,7 +8885,7 @@ const CARDKEY_ON=true; /* 卡密已启用 */
 function vipUntilMs(){ return Math.max(Number(S.vipUntil||0), Number(S.ckPaidUntil||0)); }
 function isVip(){ if(EXTRA&&EXTRA.banned) return false; return vipUntilMs()>Date.now(); }
 /* ---------- 非会员免费额度（v3.19.0）----------
-   规则：速览只能用「专题史 · 整合版」；专题只能用「一图流原页」；
+   规则：速览只能用「专题史 · 整合版」；时间轴全员可看（原一图流原页已下架）；
         背诵闪卡每天 5 张（按卡片去重计数，跨设备不同步、按本机自然日重置）；
         刷题、挖空默写、断代史、精讲一本通、背诵一本通、时间轴等需会员。 */
 const FREE_BK=5;
@@ -11552,7 +11552,7 @@ function topLayer(){
 addEventListener('scroll',topLayer,{passive:true});
 function go(v){
   if(v!=='me' && blocked()){ askLogin(); return; }
-  if(!isVip() && v==='quiz'){ askVip('刷题是会员功能：非会员可先背 5 张/天、看专题整合版'); return; }
+  if(!isVip() && v==='quiz'){ askVip('刷题是会员功能：非会员可先看「时间轴」、每天背 5 张闪卡'); return; }
   if(v==='recite'){ setSub('rec'); return; }
   if(v==='cloze'){ setSub('clo'); return; }
   if(!isVip()) applyFreeLocks();

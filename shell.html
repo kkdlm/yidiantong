@@ -491,7 +491,7 @@ input:focus{border-color:rgba(31,74,56,.4)}
 'use strict';
 /* 版本号单一事实来源：四段 主.次.修.序，每次发布只 +1，严禁跳号；
    所有显示与检测都引用 APP_VER，不再各处写死 */
-var APP_VER='1.2.1.0';
+var APP_VER='1.2.2.0';
 /* 账号库地址：提到最前面定义，页面早期（还读不到后面的代码时）发请求也不会变成 undefined */
 var SB_URL='https://lbykbafnkhwxqtfuaoio.supabase.co';
 var SB_ANON='sb_publishable_Jo6sLcvuEpRQEbMJ6nnOHQ_sxA_U5nL';
@@ -616,6 +616,7 @@ var BOOKS=[
 /* ---------- 更新日志（最新一条版本号必须等于 APP_VER）---------- */
 var KIND={feat:'新增',fix:'修复',ui:'界面',opt:'优化'};
 var CHANGELOG=[
+  {v:'1.2.2.0',d:'2026-12-23',kind:'feat',sum:'收费上线准备：会员能用到什么、怎么开通、能不能退，都写在应用里了',items:['「我的」会员卡新增「会员与开通」：写清会员具体含哪些功能、不登录能用到什么、当前版本不含哪些内容','开通流程固定为四步：联系客服说要多久 → 付款 → 收到卡密 → 回「兑换卡密」自己兑，天数立即到账','新增「说明与条款」：内容来源、使用范围、账号与数据、退款与售后、免责，都能在应用内直接看到','免费口径同步调整：法制史「时间轴」对所有人开放（原来占免费位的一图流原页已下架）','各科里「需要会员」的提示改成与现状一致的说法，不再提示已经下架的内容']},
   {v:'1.2.1.0',d:'2026-12-23',kind:'opt',sum:'法制史：原书图片全部下架，正文改为照书排版',items:['按版权要求，法制史不再提供任何原书扫描页与讲义原页：专题里的整表原页、考点页的书页原图、速览里的精讲原书页、背诵里的原书插图，全部撤下','正文改为照书排版：宋体、首行缩进两字、行距放宽、考点标题用「一、二、三」序号，章名居中，读起来和翻书一致','专题页保留「时间轴」：按朝代排法典与制度，纯文字，不涉及图片','底部导航由「专题」改为「时间轴」；首页去掉两个只能看图的入口','已经掌握的内容、进度、收藏都不受影响']},
   {v:'1.2.0.0',d:'2026-12-22',kind:'opt',sum:'上线准备：全部内容改为随站点托管，法制史失效配图不再显示破图',items:['七科内容、法理学大轮盘、管理后台全部随本站一起发布，不再依赖任何外部临时链接，从根本上杜绝「链接过期—整站打不开」','法制史中缺失的配图改为「配图暂缺」占位卡片，显示该图原本的考点与页码，点按可重试，不再出现裂图图标','这是面向公开使用准备的第一版，后续会逐步补齐配图与内容校对']},
   {v:'1.1.1.9',d:'2026-12-18',kind:'fix',sum:'修复法理学大轮盘打不开；轮盘改为随站点托管',items:['大轮盘的页面地址此前是临时短链，过期后只显示一行 url is expired','现在轮盘文件随站点一起托管，和七科内容同一来源，不会再过期','如果以前进过大轮盘看不到内容，更新后重新打开一次即可']},
@@ -1667,7 +1668,7 @@ function openSheet(kind){
   var prev=sheetKind;
   sheetKind=kind;
   $('sheetTitle').textContent=({me:'我的',lottery:'每日抽奖',invite:'邀请有礼',redeem:'兑换卡密',
-    chat:'在线客服',ver:'版本记录',faq:'常见问题',theme:'显示设置',dev:'登录设备',devgate:'登录设备已达上限',pwd:'修改登录密码'})[kind]||'我的';
+    chat:'在线客服',ver:'版本记录',faq:'常见问题',theme:'显示设置',dev:'登录设备',devgate:'登录设备已达上限',pwd:'修改登录密码',buy:'会员与开通',terms:'说明与条款'})[kind]||'我的';
   $('sheetBody').innerHTML=sheetHtml(kind);
   $('mask').classList.add('on'); $('sheet').classList.add('on'); setGapFill('paper');
   if(kind==='chat') S.chatEnter(prev!=='chat');
@@ -1702,10 +1703,13 @@ function meHtml(){
       '<span class="pill '+(days>0?'gold':'red')+'">'+(days>0?('还剩 '+days+' 天'):'未开通')+'</span></div>'+
       '<div class="sub" style="margin-top:5px">有效期至 '+esc(ST.vipUntil)+' · 全部科目通用</div>'+
       '<div class="bar-in"><i style="width:'+barW+'%"></i></div>'+
-      '<button class="btn ghost sm" onclick="S.openSheet(\'redeem\')">续费 · 兑换卡密</button></div>'
+      '<div style="display:flex;gap:8px;margin-top:2px">'+
+      '<button class="btn ghost sm" style="flex:1" onclick="S.openSheet(\'buy\')">开通 / 续费</button>'+
+      '<button class="btn ghost sm" style="flex:1" onclick="S.openSheet(\'redeem\')">兑换卡密</button></div></div>'
     : '<div class="card"><div class="row" style="padding:0"><span class="card-title">'+ic('crown')+'会员</span>'+
       '<span class="pill red">需登录</span></div>'+
-      '<div class="hint" style="margin-top:6px">会员跟着账号走，三科通用。登录后自动显示你账号的有效期，换设备也不会丢。</div></div>';
+      '<div class="hint" style="margin-top:6px">会员跟着账号走，全科通用。登录后自动显示你账号的有效期，换设备也不会丢。</div>'+
+      '<button class="btn ghost sm" onclick="S.openSheet(\'buy\')">会员包含什么 · 如何开通</button></div>';
   return accountCard + vipCard +
 
     '<div class="card"><div class="row" style="padding:0"><span class="card-title">'+ic('calendar-check')+'每日签到</span>'+
@@ -1748,7 +1752,8 @@ function meHtml(){
     '<div class="card" style="padding:4px 14px">'+
       '<div class="row" onclick="S.openSheet(\'faq\')"><span class="lt"><span class="lead gray">'+ic('question')+'</span>常见问题</span>'+chev+'</div><div class="hr"></div>'+
       '<div class="row" onclick="S.openSheet(\'ver\')"><span class="lt"><span class="lead gray">'+ic('gear')+'</span>版本记录 / 检查更新</span>'+
-      '<span class="chev" style="color:var(--ink3);font-size:11px">v'+esc(ST.ver)+'</span></div></div>'+
+      '<span class="chev" style="color:var(--ink3);font-size:11px">v'+esc(ST.ver)+'</span></div><div class="hr"></div>'+
+      '<div class="row" onclick="S.openSheet(\'terms\')"><span class="lt"><span class="lead gray">'+ic('shield-check')+'</span>内容来源 / 使用与退款说明</span>'+chev+'</div></div>'+
     '<div class="hint" style="text-align:center;padding:4px 0 6px">会员、签到、抽奖、邀请、客服 · 全科共用一份</div>';
 }
 function sheetHtml(kind){
@@ -1777,6 +1782,38 @@ function sheetHtml(kind){
       (total?rows:'<div class="hint">你好，这里是法硕一点通客服。签到、抽奖、会员、卡密问题都能直接问，管理员看到就会回你。</div>')+'</div>'+
       '<div class="card"><input id="cin" placeholder="说说遇到的问题…" onkeydown="if(event.key===\'Enter\')S.sendMsg()"><button class="btn sm" onclick="S.sendMsg()">发送</button></div>';
   }
+  if(kind==='buy') return '<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:6px">会员能用什么</div>'+
+      '<div class="hint" style="line-height:1.9">· 七科正文与背诵，不限量<br>'+
+      '· 断代史视图、精讲一本通全文、背诵一本通全文<br>'+
+      '· 挖空默写、刷题（含真题）<br>'+
+      '· 学习进度、收藏、错题跨设备同步<br>'+
+      '· 签到、抽奖、邀请共用一份会员</div></div>'+
+    '<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:6px">不登录也能用的</div>'+
+      '<div class="hint" style="line-height:1.9">· 朝代时间轴（法制史全朝代）<br>'+
+      '· 每天 5 张背诵闪卡<br>'+
+      '· 各科基础正文与总览</div></div>'+
+    '<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:6px">现在的版本不含什么</div>'+
+      '<div class="hint" style="line-height:1.9">原书扫描页、讲义原页（一图流整表、书页影印、精讲原书页）已按版权要求<b>全部下架</b>，会员同样不含这类图片内容。以前版本里看到过的，本版不再提供，也不作为会员权益。</div></div>'+
+    '<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:6px">怎么开通</div>'+
+      '<div class="hint" style="line-height:1.9">1. 点下面「联系客服」，说明要开通多久<br>2. 客服给付款方式，付完把截图发过去<br>3. 收到一串卡密<br>4. 回「兑换卡密」自己兑换，天数立即到账</div>'+
+      '<button class="btn" style="margin-top:8px" onclick="S.openSheet(\'chat\')">联系客服开通</button>'+
+      '<button class="btn ghost" style="margin-top:8px" onclick="S.openSheet(\'redeem\')">我有卡密，去兑换</button></div>'+
+    '<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:6px">退款</div>'+
+      '<div class="hint" style="line-height:1.9">卡密未兑换：7 天内可全额退。<br>已兑换生效：不支持退款。<br>进度、收藏不会因为会员到期而删除。</div>'+
+      '<button class="btn ghost" style="margin-top:8px" onclick="S.openSheet(\'terms\')">看完整说明</button></div>';
+
+  if(kind==='terms') return '<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:6px">内容来源</div>'+
+      '<div class="hint" style="line-height:1.9">考点体系以《考试分析》《考试大纲》为参照，结合公开出版的辅导书整理、改写而成；本应用<b>不包含</b>任何原书扫描页、影印页、整页书影。遇有与官方教材不一致处，以官方大纲与教材为准，并欢迎在客服里指出，我们会核对修正。</div></div>'+
+    '<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:6px">使用范围</div>'+
+      '<div class="hint" style="line-height:1.9">仅限你本人学习使用。禁止复制、转载、售卖、二次分发内容，禁止用于任何培训或商业用途。违反的账号会被停用，已付费用不退。</div></div>'+
+    '<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:6px">账号与数据</div>'+
+      '<div class="hint" style="line-height:1.9">只有登录后才保存进度，用于跨设备同步。我们保存邮箱（登录用）、学习进度、签到与会员到期时间；不读取通讯录、相册、位置。一个账号最多 3 台设备，可在「登录设备」里解绑。注销账号可联系客服删除。</div></div>'+
+    '<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:6px">退款与售后</div>'+
+      '<div class="hint" style="line-height:1.9">卡密未兑换：付款后 7 天内可全额退，联系客服原路退回。<br>已兑换生效：虚拟内容已交付，不支持退款。<br>因本站故障导致无法使用超过 7 天，按剩余天数折算补偿或退款。<br>遇到打不开、内容有错，先在客服说明科目和页面，我们核对后修。</div></div>'+
+    '<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:6px">免责</div>'+
+      '<div class="hint" style="line-height:1.9">本应用是学习辅助工具，不是官方出版物，也不承诺考试结果。考试范围与表述以教育部考试中心发布的考试大纲、《考试分析》及当年官方文件为准。</div></div>'+
+    '<button class="btn ghost" onclick="S.openSheet(\'chat\')">还有问题，找客服</button>';
+
   if(kind==='ver') return '<div class="card"><div class="row"><span>当前版本</span><b>v'+esc(APP_VER)+'</b></div>'+
     '<div class="hint" style="padding-top:6px">桌面图标还是旧界面时，把图标删掉重新添加一次，指向的才是最新版；只在浏览器里清缓存不一定管用。</div></div>'+
     '<div class="card" style="padding:4px 15px">'+
