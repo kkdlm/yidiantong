@@ -491,7 +491,7 @@ input:focus{border-color:rgba(31,74,56,.4)}
 'use strict';
 /* 版本号单一事实来源：四段 主.次.修.序，每次发布只 +1，严禁跳号；
    所有显示与检测都引用 APP_VER，不再各处写死 */
-var APP_VER='1.2.3.0';
+var APP_VER='1.2.4.0';
 /* 账号库地址：提到最前面定义，页面早期（还读不到后面的代码时）发请求也不会变成 undefined */
 var SB_URL='https://lbykbafnkhwxqtfuaoio.supabase.co';
 var SB_ANON='sb_publishable_Jo6sLcvuEpRQEbMJ6nnOHQ_sxA_U5nL';
@@ -616,6 +616,7 @@ var BOOKS=[
 /* ---------- 更新日志（最新一条版本号必须等于 APP_VER）---------- */
 var KIND={feat:'新增',fix:'修复',ui:'界面',opt:'优化'};
 var CHANGELOG=[
+  {v:'1.2.4.0',d:'2026-12-23',kind:'fix',sum:'客服对话能用了吗：收款码、卡密、截图现在都能看见，消息也不会再卡在「发送中」',items:['以前客服发来的收款码、卡密、截图在应用里只显示成一句文字，看不到图和卡密号；现在收款码直接显示可以点开放大，卡密显示成一张卡，点「复制并去兑换」就跳到兑换页并自动填好','对话不再每 3 秒整块重画：以前轮询会重绘整个面板，打字打到一半会跳、滚动位置也会乱，现在只更新消息区','同一条消息不会重复出现：网络慢时轮询会把同一条重复拉回来，现在按消息编号去重','发消息卡住有兜底：12 秒还没送达会标成「未送达，点此重发」，不再一直显示「发送中」','收款码图片只放内存、不写进本地存储，避免把手机的存储配额撑爆导致进度存不进去']},
   {v:'1.2.3.0',d:'2026-12-23',kind:'feat',sum:'第一次用不再不知道从哪下手；会员快到期会提前提醒',items:['新增「开始之前」新手引导：首次打开自动说明三步用法（先看总览 → 背诵怎么用 → 换设备先登录），之后从「我的 → 开始之前」随时再看','会员到期提醒：还剩 3 天以内、或已经到期，打开应用时顶部提示一次（每天最多一次，不弹窗、不打扰），可直接点「去续费」','「我的」会员卡增加到期状态提示：快到期或已到期一眼能看出来','页面出现加载异常时不再白屏：底部出现「刷新重试 / 回首页」，一个会话最多提示两次']},
   {v:'1.2.2.0',d:'2026-12-23',kind:'feat',sum:'收费上线准备：会员能用到什么、怎么开通、能不能退，都写在应用里了',items:['「我的」会员卡新增「会员与开通」：写清会员具体含哪些功能、不登录能用到什么、当前版本不含哪些内容','开通流程固定为四步：联系客服说要多久 → 付款 → 收到卡密 → 回「兑换卡密」自己兑，天数立即到账','新增「说明与条款」：内容来源、使用范围、账号与数据、退款与售后、免责，都能在应用内直接看到','免费口径同步调整：法制史「时间轴」对所有人开放（原来占免费位的一图流原页已下架）','各科里「需要会员」的提示改成与现状一致的说法，不再提示已经下架的内容']},
   {v:'1.2.1.0',d:'2026-12-23',kind:'opt',sum:'法制史：原书图片全部下架，正文改为照书排版',items:['按版权要求，法制史不再提供任何原书扫描页与讲义原页：专题里的整表原页、考点页的书页原图、速览里的精讲原书页、背诵里的原书插图，全部撤下','正文改为照书排版：宋体、首行缩进两字、行距放宽、考点标题用「一、二、三」序号，章名居中，读起来和翻书一致','专题页保留「时间轴」：按朝代排法典与制度，纯文字，不涉及图片','底部导航由「专题」改为「时间轴」；首页去掉两个只能看图的入口','已经掌握的内容、进度、收藏都不受影响']},
@@ -1795,6 +1796,90 @@ function meHtml(){
       '<div class="row" onclick="S.openSheet(\'terms\')"><span class="lt"><span class="lead gray">'+ic('shield-check')+'</span>内容来源 / 使用与退款说明</span>'+chev+'</div></div>'+
     '<div class="hint" style="text-align:center;padding:4px 0 6px">会员、签到、抽奖、邀请、客服 · 全科共用一份</div>';
 }
+/* ---------- 客服消息渲染（支持文字/收款码/卡密/截图/下单） ---------- */
+var CHAT_RT={};   /* 图片等大体积内容只放内存，不写进 localStorage，免得撑爆存储 */
+function chatLogHTML(){
+  var total=ST.chat.length, off=Math.max(0,total-40);
+  if(!total) return '<div class="hint">你好，这里是法硕一点通客服。会员、卡密、打不开、内容有错都能直接问，看到就会回。</div>';
+  var h='';
+  for(var k=off;k<total;k++) h+=chatBubbleHTML(ST.chat[k],k);
+  return h;
+}
+function chatBubbleHTML(m,gi){
+  var meta=CHAT_RT[m.sid]||null, k=m.kind||'text';
+  var side=m.me?'right':'left';
+  var wrap=function(inner){
+    return '<div style="margin:7px 0;text-align:'+side+'">'+inner+'</div>';
+  };
+  var stat='';
+  if(m.me&&m.st!=='sent') stat='<div style="font-size:10.5px;margin-top:3px;color:'+(m.st==='fail'?'#a8392f':'#8a8172')+'">'+
+    (m.st==='fail'?'<a href="javascript:;" onclick="S.resend('+gi+')" style="color:#a8392f;text-decoration:underline">未送达，点此重发</a>':'发送中…')+'</div>';
+
+  /* 客服发来的收款码 */
+  if(!m.me&&k==='pay'){
+    var img=(meta&&meta.img)||'', note=(meta&&meta.note)||'';
+    return wrap('<div style="display:inline-block;max-width:84%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 11px">'+
+      '<div style="font-size:11.5px;color:#8a8172;margin-bottom:6px">收款码</div>'+
+      (img?'<img src="'+esc(img)+'" alt="收款码" onclick="S.chatZoom(this.src)" style="display:block;width:190px;max-width:100%;border-radius:8px;cursor:zoom-in">'
+           :'<div style="font-size:12px;color:#a8392f;line-height:1.7">收款码没显示出来，请让客服再发一次</div>')+
+      (note?'<div style="font-size:11.5px;color:#6b6152;margin-top:6px;line-height:1.65">'+esc(note)+'</div>':'')+
+      (m.t?'<div style="font-size:11.5px;color:#6b6152;margin-top:6px;line-height:1.65">'+esc(m.t)+'</div>':'')+
+      '<button class="btn sm" style="margin-top:9px;width:100%" onclick="S.chatPaid()">我已转账，等卡密</button></div>');
+  }
+  /* 客服发来的卡密 */
+  if(!m.me&&k==='card'){
+    var dd=(meta&&meta.days)?(' · '+meta.days+' 天'):'';
+    return wrap('<div style="display:inline-block;max-width:84%;text-align:left;background:#fffdf5;border:1px solid #e2d3ad;border-radius:12px;padding:10px 11px">'+
+      '<div style="font-size:11.5px;color:#8a6a2e;margin-bottom:5px">会员卡密'+esc(dd)+'</div>'+
+      '<div style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all;line-height:1.6">'+esc(m.t)+'</div>'+
+      '<button class="btn sm" style="margin-top:9px;width:100%" onclick="S.useCard(this)" data-code="'+esc(m.t)+'">复制并去兑换</button></div>');
+  }
+  /* 截图（用户自己发的，或客服发的图） */
+  if(k==='img'){
+    var src=(meta&&meta.img)||'';
+    return wrap('<div style="display:inline-block;max-width:70%">'+
+      (src?'<img src="'+esc(src)+'" alt="截图" onclick="S.chatZoom(this.src)" style="width:150px;max-width:100%;border-radius:10px;border:1px solid var(--line);cursor:zoom-in">'
+          :'<span style="display:inline-block;padding:8px 11px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:12px;color:#8a8172">（截图）</span>')+
+      '</div>'+stat);
+  }
+
+  /* 普通文字气泡 */
+  return wrap('<span style="display:inline-block;padding:8px 11px;border-radius:10px;font-size:12.5px;line-height:1.65;max-width:78%;text-align:left;word-break:break-word;'+
+    (m.me?'background:rgba(31,74,56,.09);color:var(--green);':'background:#fff;border:1px solid var(--line);')+'">'+esc(m.t).replace(/\n/g,'<br>')+'</span>'+stat);
+}
+S.chatZoom=function(src){
+  if(!src) return;
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(20,18,14,.86);display:flex;align-items:center;justify-content:center;padding:18px';
+  d.innerHTML='<img src="'+esc(src)+'" alt="查看大图" style="max-width:100%;max-height:88vh;border-radius:10px">';
+  d.onclick=function(){ d.remove(); };
+  document.body.appendChild(d);
+};
+S.chatPaid=function(){
+  if(!authOk()){ toast('先登录'); return; }
+  if(CHAT_BUSY) return;
+  CHAT_BUSY=true;
+  var body='我已转账，等卡密';
+  chatRpc('chat_send',{p_body:body,p_kind:'paid'}).then(function(j){
+    if(j&&j.id) CHAT_SEEN=Math.max(CHAT_SEEN,Number(j.id)||0);
+    ST.chat.push({me:true,t:body,kind:'paid',st:'sent',sid:0,at:Date.now()});
+    chatPaint();
+    setTimeout(function(){ if(sheetKind==='chat') S.chatLoad(false); },900);
+    toast('已告诉客服，核对完就把卡密发到这里');
+  }).catch(function(){ toast('没送出去，再说一句「我已转账」也行'); });
+  setTimeout(function(){ CHAT_BUSY=false; },800);
+};
+S.useCard=function(btn){
+  var code=(btn&&btn.getAttribute('data-code'))||'';
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText&&code) navigator.clipboard.writeText(code); }catch(e){}
+  openSheet('redeem');
+  setTimeout(function(){
+    var el=document.getElementById('cdk');
+    if(el){ el.value=code; }
+    toast(code?'卡密已复制并填好，点「立即兑换」':'去「兑换卡密」那张卡里填一下');
+  },260);
+};
+
 function sheetHtml(kind){
   if(kind==='me') return meHtml();
   if(kind==='lottery') return lotteryHtml();
@@ -1804,21 +1889,10 @@ function sheetHtml(kind){
     '<div class="card"><div class="sub">会员卡密</div><input id="cdk" placeholder="请输入会员卡密" autocomplete="off">'+
     '<button class="btn" onclick="S.redeem()">立即兑换</button></div>';
   if(kind==='chat'){
-    var total=ST.chat.length, off=Math.max(0,total-40);
-    var rows=ST.chat.slice(off).map(function(m,idx){
-      var gi=off+idx;
-      return '<div style="margin:6px 0;text-align:'+(m.me?'right':'left')+'">'+
-        '<span style="display:inline-block;padding:8px 11px;border-radius:10px;font-size:12.5px;line-height:1.6;max-width:78%;'+
-        (m.me?'background:rgba(31,74,56,.09);color:var(--green);':'background:#fff;border:1px solid var(--line);')+'">'+esc(m.t)+'</span>'+
-        (m.me&&m.st!=='sent'?'<div style="font-size:10.5px;margin-top:3px;color:'+(m.st==='fail'?'#a8392f':'#8a8172')+'">'+
-          (m.st==='fail'?'<a href="javascript:;" onclick="S.resend('+gi+')" style="color:#a8392f;text-decoration:underline">未送达，点此重发</a>':'发送中…')+'</div>':'')+
-        '</div>';
-    }).join('');
     if(!authOk()) return '<div class="card"><div class="sub">登录后才能和客服对话</div>'+
       '<div class="hint" style="margin-top:4px">客服消息与法制史一点通是同一条会话，签到、抽奖、会员、卡密都能一起问。</div>'+
       '<button class="btn" style="margin-top:10px" onclick="S.openSheet(\'me\')">去登录</button></div>';
-    return '<div class="card" id="chatLog" style="max-height:42vh;overflow-y:auto">'+
-      (total?rows:'<div class="hint">你好，这里是法硕一点通客服。签到、抽奖、会员、卡密问题都能直接问，管理员看到就会回你。</div>')+'</div>'+
+    return '<div class="card" id="chatLog" style="max-height:42vh;overflow-y:auto">'+chatLogHTML()+'</div>'+
       '<div class="card"><input id="cin" placeholder="说说遇到的问题…" onkeydown="if(event.key===\'Enter\')S.sendMsg()"><button class="btn sm" onclick="S.sendMsg()">发送</button></div>';
   }
   if(kind==='guide') return '<div class="card"><div style="font-size:13.5px;font-weight:700;margin-bottom:8px">三步知道怎么用</div>'+
@@ -2500,25 +2574,45 @@ S.redeem=function(){
 var CHAT_SEEN=0, CHAT_TIMER=null, CHAT_BUSY=false;
 function chatRpc(p,body){ return sbReq('/rest/v1/rpc/'+p,{method:'POST',body:body||{},timeout:15000}); }
 function chatPaint(){
-  var keep='';
-  try{ var el=$('cin'); keep=el?el.value:''; }catch(e){}
   save();
-  if(sheetKind==='chat'){
-    openSheet('chat');
-    try{ var e2=$('cin'); if(e2&&keep) e2.value=keep; }catch(e){}
-    setTimeout(function(){ try{ var b=$('chatLog'); if(b) b.scrollTop=b.scrollHeight; }catch(e){} },40);
-  }
+  if(sheetKind!=='chat') return;
+  var box=document.getElementById('chatLog');
+  if(!box){ openSheet('chat'); return; }   /* 只在弹层不在时才重建，避免每 3 秒整层重绘 */
+  var keep='';
+  try{ var el=document.getElementById('cin'); keep=el?el.value:''; }catch(e){}
+  box.innerHTML=chatLogHTML();
+  try{ var e2=document.getElementById('cin'); if(e2&&keep) e2.value=keep; }catch(e){}
+  box.scrollTop=box.scrollHeight;
 }
 function chatTake(arr,reset){
   /* 重置时保留还在发送中/没送达的本机消息，避免历史晚到把刚发的话吞掉 */
   var pend=reset?ST.chat.filter(function(x){ return x.me&&x.st!=='sent'; }):[];
+  var seen={};
+  if(!reset){ for(var q=0;q<ST.chat.length;q++){ if(ST.chat[q].sid) seen[ST.chat[q].sid]=1; } }
   if(reset) ST.chat=[];
   for(var i=0;i<(arr||[]).length;i++){
     var m=arr[i]||{}, sid=Number(m.id)||0;
     if(sid) CHAT_SEEN=Math.max(CHAT_SEEN,sid);
-    ST.chat.push({me:(m.role==='user'),t:String(m.body||''),st:'sent',sid:sid});
+    /* 同一条消息不重复插入（轮询重复返回、或本机已乐观插入过） */
+    if(sid&&seen[sid]) continue;
+    if(sid) seen[sid]=1;
+    var kd=m.kind||'text';
+    var meta=m.meta||null;
+    if(meta&&(meta.img||meta.days||meta.note)) CHAT_RT[sid]=meta;   /* 图片只放内存 */
+    /* 本机刚发的那条，用服务端这条替换掉，避免重复两行 */
+    if(m.role==='user'){
+      for(var p2=0;p2<ST.chat.length;p2++){
+        if(ST.chat[p2].me&&ST.chat[p2].st!=='sent'&&String(ST.chat[p2].t)===String(m.body||'')){
+          ST.chat[p2].st='sent'; ST.chat[p2].sid=sid; ST.chat[p2].kind=kd;
+          sid=-1; break;
+        }
+      }
+      if(sid===-1) continue;
+    }
+    ST.chat.push({me:(m.role==='user'),t:String(m.body||''),kind:kd,st:'sent',sid:sid});
   }
   if(reset&&pend.length) ST.chat=ST.chat.concat(pend);
+  if(ST.chat.length>200) ST.chat=ST.chat.slice(ST.chat.length-200);
   chatPaint();
 }
 S.chatLoad=function(reset){
@@ -2544,11 +2638,20 @@ S.chatEnter=function(first){
 };
 S.chatSend=function(m){
   m.st='sending'; chatPaint();
-  chatRpc('chat_send',{p_body:String(m.t||'').slice(0,300),p_kind:'text'}).then(function(j){
-    m.st='sent'; if(j&&j.id) CHAT_SEEN=Math.max(CHAT_SEEN,Number(j.id)||0);
+  var done=false;
+  var guard=setTimeout(function(){
+    if(done) return;
+    done=true; m.st='fail'; chatPaint();
+  },12000);
+  chatRpc('chat_send',{p_body:String(m.t||'').slice(0,300),p_kind:m.kind||'text'}).then(function(j){
+    if(done) return; done=true; clearTimeout(guard);
+    m.st='sent'; if(j&&j.id){ m.sid=Number(j.id)||0; CHAT_SEEN=Math.max(CHAT_SEEN,m.sid); }
     chatPaint();
     setTimeout(function(){ if(sheetKind==='chat') S.chatLoad(false); },900);
-  }).catch(function(){ m.st='fail'; chatPaint(); toast('消息没送出去，点气泡重发'); });
+  }).catch(function(){
+    if(done) return; done=true; clearTimeout(guard);
+    m.st='fail'; chatPaint(); toast('消息没送出去，点气泡重发');
+  });
 };
 S.sendMsg=function(){
   if(CHAT_BUSY) return;
