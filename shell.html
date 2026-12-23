@@ -41,7 +41,7 @@ html{background-color:#FDFDFC}
   --sh-sm:0 1px 2px rgba(28,24,16,.05),0 2px 6px rgba(28,24,16,.04);
   --sh-md:0 2px 4px rgba(28,24,16,.04),0 8px 20px rgba(28,24,16,.08);
   --sh-lg:0 8px 16px rgba(28,24,16,.08),0 20px 48px rgba(28,24,16,.14);
-  --hdr:54px; --foot:52px; --footh:68px; --maxw:640px;
+  --hdr:46px; --foot:52px; --footh:68px; --maxw:640px;
   /* 顶部/底部安全区一律由系统回传值决定（限幅防止异常偏大），JS 不再改写，
      否则会与真实状态栏重叠 */
   --safe-b:min(env(safe-area-inset-bottom,0px),40px); --safe-t:min(env(safe-area-inset-top,0px),62px);
@@ -577,14 +577,14 @@ html.night .mmBtn button.pri{background:linear-gradient(180deg,#37674E,#2A5340)}
 }
 html{background-color:#FDFDFC}
 body{background-color:#FDFDFC;
-  background-image:radial-gradient(120% 50% at 50% 0%,#FFFFFF 0%,#FDFDFC 45%,#FDFDFC 100%)}
+  background-image:none}
 /* 顶栏 */
 .bar{background:#FDFDFC;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 .bar .tt b,.tt b{font-weight:600;letter-spacing:.2px}
 .tt small{color:var(--ink3);letter-spacing:.2px}
 .seal{background:#14342A;border-radius:9px;box-shadow:none}
 /* 首页 hero */
-.hero{padding:20px 2px 0}
+.hero{padding:10px 2px 0}
 .hero-k{font-size:9px;letter-spacing:3.4px;color:#8E9396;font-weight:600}
 .hero-t{margin:11px 0 0;font:700 33px/1.12 'Songti SC','STSong',serif;letter-spacing:1px;color:#121417}
 .hero-s{margin:10px 0 0;font-size:12px;color:#7C8185;letter-spacing:.3px;line-height:1.6}
@@ -943,7 +943,7 @@ html.night .hero-wm{color:rgba(191,227,210,.065)}
 'use strict';
 /* 版本号单一事实来源：四段 主.次.修.序，每次发布只 +1，严禁跳号；
    所有显示与检测都引用 APP_VER，不再各处写死 */
-var APP_VER='1.3.0.0';
+var APP_VER='1.3.0.1';
 /* 账号库地址：提到最前面定义，页面早期（还读不到后面的代码时）发请求也不会变成 undefined */
 var SB_URL='https://lbykbafnkhwxqtfuaoio.supabase.co';
 var SB_ANON='sb_publishable_Jo6sLcvuEpRQEbMJ6nnOHQ_sxA_U5nL';
@@ -1068,6 +1068,12 @@ var BOOKS=[
 /* ---------- 更新日志（最新一条版本号必须等于 APP_VER）---------- */
 var KIND={feat:'新增',fix:'修复',ui:'界面',opt:'优化'};
 var CHANGELOG=[
+  {v:'1.3.0.1',d:'2026-12-23',kind:'fix',sum:'修掉书内顶部（时间那一行）露白边：现在整块跟着书页底色走',items:[
+    '原因：外壳给页面加过一层从纯白开始的光晕，它盖在页面底色上面；进书以后底色已经换成书页的米色，但顶部那层白还在，于是时间那一行就白了',
+    '现在外壳底色只由一处控制：在书库里是整站白，进书后立刻换成该科书页底色（法制史浅灰绿、政治暖米、英语与法理等浅米），退出再换回来，接缝看不出来',
+    '七科各自的底色预先写进了外壳，不用等书页加载完才变色，第一次进书也不会闪一下白',
+    '夜间进书同样是深墨绿底，不会出现顶上一条亮边',
+    '顺带把顶栏压薄、首页大标题上移，顶部空白更少']},
   {v:'1.3.0.0',d:'2026-12-23',kind:'ui',sum:'整站视觉重做：白底、宋体大标题、去卡片的书目列表，界面不再一片米黄',items:[
     '底色从米黄改成近白，卡片与页面之间的层次拉开了，不再糊成一片',
     '首页重新设计：巨大的宋体书名标题配一个极淡的「法」字水印，下面是连续天数/今日已背/待复习三项数据',
@@ -1623,7 +1629,12 @@ function applyNight(on){
             :(GAPFILL_DAY||{bar:'#FDFDFC',paper:'#FDFDFC',ink:'#0b0d0c'});
   try{ setGapFill(gapByState()); }catch(e){}
 }
-var PACKPAPER={};
+var PACKPAPER={fz:'#EAEDE1',zz:'#F4EEE0',en:'#F4F1E8',xf:'#F6F3E8',xc:'#F6F3E8',mf:'#F6F3E8',fl:'#F6F3E8'};
+/* 书内状态栏区取书页底色：日间用该科 paper，夜间统一深色，避免顶部露出壳的白底 */
+function paperColor(id){
+  if((ST&&ST.theme&&ST.theme.night)||document.documentElement.classList.contains('night')) return '#0E1411';
+  return PACKPAPER[id||ST.book]||'#FDFDFC';
+}
 function setGapFill(k){
   var c = (typeof k==='string' && (k.charAt(0)==='#'||k.indexOf('rgb')===0)) ? k : (GAPFILL[k]||GAPFILL.bar);
   try{
@@ -1632,9 +1643,7 @@ function setGapFill(k){
   }catch(e){}
 }
 function gapByState(){
-  if(document.body.classList.contains('inbook')){
-    var c=PACKPAPER[ST.book]; return c||'paper';
-  }
+  if(document.body.classList.contains('inbook')) return paperColor();
   return 'bar';
 }
 applyNight(ST.theme&&ST.theme.night);
@@ -1645,7 +1654,7 @@ function showFrame(id){
   rec.el.classList.remove('off'); rec.use=++seq;
   /* 沉浸式：壳横条整条隐去，包内顶栏成为唯一顶部，返回键融入包内 */
   document.body.classList.add('inbook');
-  setGapFill(PACKPAPER[id]||'paper');
+  setGapFill(paperColor(id));
   $('reader').classList.add('on');
   $('lib').style.display='none';
   evict(id);
@@ -2063,7 +2072,7 @@ window.addEventListener('message',function(e){
   if(d.t==='jjview'){ setReaderChrome(!!d.on); return; } if(d.t==='signout'){ AUTH=null; saveAuth(); broadcastAuth(); try{ if(typeof render==='function') render(); }catch(e){} try{ if(ST.view==='me'){ S.openSheet('me'); } }catch(e){} try{ toast('已退出登录'); }catch(e){} return; }
   if(d.t==='paper'){
     if(typeof d.c==='string'&&d.c) PACKPAPER[id]=d.c;
-    if(document.body.classList.contains('inbook')&&ST.book===id) setGapFill(d.c);
+    if(document.body.classList.contains('inbook')&&ST.book===id) setGapFill(paperColor(id));
     return;
   }
   if(d.t==='ready'){
@@ -2222,7 +2231,7 @@ function openSheet(kind){
   $('sheetTitle').textContent=({me:'我的',lottery:'每日抽奖',invite:'邀请有礼',redeem:'兑换卡密',
     chat:'在线客服',ver:'版本记录',faq:'常见问题',theme:'显示设置',dev:'登录设备',devgate:'登录设备已达上限',pwd:'修改登录密码',buy:'会员与开通',terms:'说明与条款',guide:'开始之前'})[kind]||'我的';
   $('sheetBody').innerHTML=sheetHtml(kind);
-  $('mask').classList.add('on'); $('sheet').classList.add('on'); setGapFill('paper');
+  $('mask').classList.add('on'); $('sheet').classList.add('on'); setGapFill(gapByState());
   if(kind==='chat') S.chatEnter(prev!=='chat');
 }
 function closeSheet(){ $('mask').classList.remove('on'); $('sheet').classList.remove('on'); sheetKind=''; setGapFill(gapByState()); }
