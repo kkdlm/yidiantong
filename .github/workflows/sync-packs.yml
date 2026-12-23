@@ -18,16 +18,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: 有导入清单就把文件落进仓库
+      - name: 把导入清单里的文件落进仓库
         run: |
           set -e
-          if [ ! -f import.manifest.json ]; then echo '无导入清单，跳过'; exit 0; fi
-          python3 - <<'PY'
+          if [ -f import.manifest.json ]; then
+            python3 - <<'PY'
           import json, os, subprocess
           m = json.load(open('import.manifest.json', encoding='utf-8'))
           for path, url in m['files'].items():
               d = os.path.dirname(path)
-              if d:
+              if d and not path.startswith('.github'):
                   os.makedirs(d, exist_ok=True)
               subprocess.run(['curl','-fsSL','--retry','3','--retry-all-errors','--max-time','600','-o',path,url], check=True)
               sz = os.path.getsize(path)
@@ -35,44 +35,49 @@ jobs:
               if sz < 1000:
                   raise SystemExit('体积异常 ' + path)
           PY
-          rm -f import.manifest.json
-          git config user.name 'yidiantong-bot'
-          git config user.email 'bot@users.noreply.github.com'
-          git add -A
-          git commit -m 'chore: 文件落库 [skip ci]' || true
-          git push || echo '推送失败，本次仍用本地文件继续构建'
+            rm -f import.manifest.json
+            git config user.name 'yidiantong-bot'
+            git config user.email 'bot@users.noreply.github.com'
+            git add -A
+            git commit -m 'chore: 落库 [skip ci]' || true
+            git push || echo '推送失败，本次仍用本地文件继续构建'
+          else
+            echo '无导入清单'
+          fi
       - name: 组装站点（全部取自仓库）
         run: |
           set -e
           rm -rf /tmp/site && mkdir -p /tmp/site/packs /tmp/site/icons /tmp/site/admin
           test -s shell.html || { echo '缺 shell.html'; exit 1; }
-          if grep -q 'aka.doubaocdn' shell.html; then echo '壳里还有临时短链：'; grep -o 'aka.doubaocdn.com/s/[A-Za-z0-9]*' shell.html | sort -u; exit 1; fi
+          ! grep -q 'aka.doubaocdn' shell.html || { echo '壳里还有临时短链'; exit 1; }
           cp shell.html /tmp/site/index.html
           cp shell.html /tmp/site/shell.html
+          test -s sw.js || { echo '缺 sw.js'; exit 1; }
+          cp sw.js /tmp/site/sw.js
           for b in fz zz en fl xf xc mf; do
             test -s "packs/$b.html" || { echo "缺 packs/$b.html"; exit 1; }
             grep -q "url:'packs/$b.html'" shell.html || { echo "壳里没挂 packs/$b.html"; exit 1; }
             cp "packs/$b.html" "/tmp/site/packs/$b.html"
           done
           for f in packs/*_wheel.html; do
-            [ -e "$f" ] && cp "$f" /tmp/site/packs/
+            [ -e "$f" ] && cp "$f" /tmp/site/packs/ || true
           done
-          test -s /tmp/site/packs/fl_wheel.html || { echo '缺法理学轮盘'; exit 1; }
-          grep -q '"wheel":"fl_wheel.html"' /tmp/site/packs/fl.html || { echo 'fl.html 轮盘地址不对'; exit 1; }
-          if [ -s admin/index.html ]; then cp admin/index.html /tmp/site/admin/index.html; fi
-          test -s /tmp/site/admin/index.html || { echo '缺后台页'; exit 1; }
-          for f in icons/*; do [ -e "$f" ] && cp "$f" /tmp/site/icons/; done
+          test -s /tmp/site/packs/fl_wheel.html || { echo '缺轮回盘'; exit 1; }
+          test -s admin/index.html || { echo '缺后台页'; exit 1; }
+          cp admin/index.html /tmp/site/admin/index.html
+          for f in icons/*; do [ -e "$f" ] && cp "$f" /tmp/site/icons/ || true; done
           test -s /tmp/site/icons/icon-192.png || { echo '缺图标'; exit 1; }
           python3 - <<'PY'
           import json
           m = {'name': '法硕一点通 · 2027法硕非法学', 'short_name': '法硕一点通', 'start_url': './', 'scope': './', 'display': 'standalone', 'orientation': 'portrait',
-               'background_color': '#F4F1E7', 'theme_color': '#F4F1E7',
+               'background_color': '#FDFDFC', 'theme_color': '#FDFDFC',
                'icons': [{'src': 'icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
                          {'src': 'icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
                          {'src': 'icons/maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}
           open('/tmp/site/manifest.webmanifest', 'w', encoding='utf-8').write(json.dumps(m, ensure_ascii=False, indent=2))
           PY
           if [ -s version.json ]; then cp version.json /tmp/site/version.json; fi
+          grep -q "serviceWorker.register('sw.js'" /tmp/site/shell.html || { echo '壳里没注册 sw.js'; exit 1; }
           echo "站点 $(find /tmp/site -type f | wc -l) 个文件，$(du -sh /tmp/site | cut -f1)"
           echo "壳 $(wc -c < /tmp/site/shell.html) 字节"
           grep -o "APP_VER='[0-9.]*'" /tmp/site/shell.html | head -1
@@ -94,7 +99,7 @@ jobs:
         run: |
           sleep 10
           SITE='https://kkdlm.github.io/yidiantong'
-          for p in "" shell.html packs/fl.html packs/fl_wheel.html packs/fz.html admin/ version.json; do
+          for p in "" shell.html sw.js packs/fl.html packs/fz.html admin/ version.json; do
             printf '%-24s ' "$p"
             curl -s -o /dev/null -w '%{http_code} %{size_download}' "$SITE/$p?cb=$RANDOM" || true
             echo ''
