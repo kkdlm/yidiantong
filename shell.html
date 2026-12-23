@@ -486,7 +486,85 @@ b,.today .cell b,.pill{font-variant-numeric:tabular-nums}
   color:#F3EEE1;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 5px 12px -6px rgba(26,65,48,.6)}
 /* 客服对话区给足高度，弹层不至于半空 */
 #chatLog{min-height:190px}
+/* ===== 夜间模式：外壳与书内一起变 ===== */
+html.night{--ink:#E9E4D7;--ink2:#C7C1B1;--ink3:#948D7C;--ink4:#6E6858;
+  --green:#4E8A6A;--green2:#5E9B7A;--green3:#3E7357;--red:#C9694E;--red2:#D87F63;
+  --gold:#C9A96A;--gold2:#DCC08B;
+  --paper:#171A14;--paper2:#1E221A;--card:#20241C;--card2:#1B1F18;
+  --line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.13);
+  --sh-md:0 2px 4px rgba(0,0,0,.32),0 10px 24px rgba(0,0,0,.4);
+  --sh-lg:0 10px 20px rgba(0,0,0,.42),0 26px 60px rgba(0,0,0,.55)}
+html.night,html.night body{background-color:#12150F;color:var(--ink);
+  background-image:radial-gradient(130% 70% at 50% 0%,#1C2118 0%,#14170F 52%,#10130E 100%)}
+html.night .bar{background:rgba(20,23,16,.88)}
+html.night .tt small{color:var(--ink3)}
+html.night .seal{background:#2E5A45;color:#E6F0E8}
+html.night .foot{background:rgba(24,28,20,.82);border-color:rgba(255,255,255,.08);
+  box-shadow:0 8px 26px -12px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.06)}
+html.night .foot a{color:var(--ink3)}
+html.night .foot a.on{background:rgba(78,138,106,.16);color:#BFE0CC}
+html.night .mask{background:rgba(0,0,0,.58)}
+html.night .sheet{background:linear-gradient(180deg,#1C2018 0%,#171A14 58%,#14170F 100%);
+  box-shadow:0 -1px 0 rgba(201,169,106,.26),0 -20px 54px -14px rgba(0,0,0,.75)}
+html.night .sheet .grab{background:rgba(255,255,255,.18)}
+html.night .sheet .hd .x{background:rgba(255,255,255,.08);color:var(--ink2)}
+html.night .brand-t{color:#EDE7D8}
+html.night .brand-k{color:#C9A96A}
+html.night .card{background:linear-gradient(180deg,#23271E 0%,#1E221A 100%);border-color:rgba(255,255,255,.06);
+  box-shadow:0 1px 1px rgba(0,0,0,.3),0 10px 26px -14px rgba(0,0,0,.6)}
+html.night .bk{background:linear-gradient(180deg,#24281F 0%,#1E221A 100%);border-color:rgba(255,255,255,.06);
+  box-shadow:0 1px 1px rgba(0,0,0,.3),0 12px 26px -14px rgba(0,0,0,.6)}
+html.night .bk .go{background:linear-gradient(180deg,#3E7357,#2F5C45);color:#EAF3EC}
+html.night .bk .go.soon{background:rgba(255,255,255,.07);color:var(--ink3)}
+html.night .bk .last{background:rgba(201,169,106,.14);border-color:rgba(201,169,106,.3);color:#DCC08B}
+html.night .bk-prog{background:rgba(255,255,255,.09)}
+html.night .bk-prog i{background:linear-gradient(90deg,#5E9B7A,#8FD0AE)}
+html.night .btn{background:linear-gradient(180deg,#3E7357 0%,#2F5C45 100%);color:#EAF3EC;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 22px -12px rgba(0,0,0,.75)}
+html.night .btn:active{background:linear-gradient(180deg,#3A6B51,#2A5340)}
+html.night .btn.ghost{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.16);color:#B7D6C3}
+html.night .today{background:linear-gradient(180deg,#24281F,#1E221A);border-color:rgba(255,255,255,.06)}
+html.night .today .cell b{color:#BFE0CC}
+html.night .today .sep{background:linear-gradient(180deg,transparent,rgba(255,255,255,.14),transparent)}
+html.night .mmDue{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.022));
+  border-color:rgba(255,255,255,.06);border-left-color:rgba(201,169,106,.62)}
+html.night .mmBtn button{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#B7D6C3}
+html.night .mmBtn button.pri{background:linear-gradient(180deg,#3E7357,#2F5C45);color:#EAF3EC;border-color:transparent}
+html.night .dots .d{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.09);color:var(--ink3)}
+html.night .dots .d.on{background:linear-gradient(180deg,#3E7357,#2F5C45);border-color:rgba(94,155,122,.6);color:#E6F0E8}
+html.night .lead{background:rgba(78,138,106,.18);color:#9ED0B4}
+html.night .lead.gold{background:rgba(201,169,106,.18);color:#DCC08B}
+html.night .lead.red{background:rgba(201,105,78,.18);color:#E39B84}
+html.night .lead.gray{background:rgba(255,255,255,.08);color:var(--ink2)}
+html.night .pill{background:rgba(78,138,106,.18);color:#A9D4BC}
+html.night .pill.red{background:rgba(255,255,255,.07);color:#E9A992;border:1px solid rgba(233,169,146,.24)}
+html.night .pill.gold{background:rgba(255,255,255,.07);color:#DCC08B;border:1px solid rgba(220,192,139,.22)}
+html.night .opt,html.night .chip,html.night input{background:rgba(255,255,255,.055);color:var(--ink);border-color:rgba(255,255,255,.1)}
+html.night input::placeholder{color:var(--ink4)}
+html.night .hr,html.night .mmDet .sep{background:rgba(255,255,255,.07)}
+html.night .bar-in{background:rgba(255,255,255,.1)}
+html.night .bar-in i{background:linear-gradient(90deg,#5E9B7A,#8FD0AE)}
+html.night .rule:after{background:rgba(255,255,255,.07)}
+html.night .sheet .bd{color:var(--ink)}
+html.night .hint,html.night .sub,html.night .t{color:var(--ink3)}
+html.night .mmPct b{color:#9ED0B4}
+html.night .prog{color:#9ED0B4}
+html.night #chatLog{background:transparent}
+/* 设置里的开关 */
+.sw{position:relative;width:44px;height:26px;border-radius:26px;flex:0 0 auto;
+  background:rgba(30,26,18,.14);transition:background .22s}
+.sw:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .22s cubic-bezier(.3,1.4,.5,1)}
+.sw.on{background:linear-gradient(180deg,#3E7357,#2F5C45)}
+.sw.on:after{transform:translateX(18px)}
+html.night .sw{background:rgba(255,255,255,.14)}
+html.night .sw.on{background:linear-gradient(180deg,#5E9B7A,#3E7357)}
+.tag-mute{flex:0 0 auto;font-size:10.5px;font-weight:500;color:#8C8476;letter-spacing:.3px;
+  border:1px solid rgba(30,26,18,.1);background:rgba(255,255,255,.62);border-radius:20px;padding:2px 9px}
+html.night .tag-mute{color:#A79F8C;border-color:rgba(255,255,255,.13);background:rgba(255,255,255,.06)}
+html.night .mmBtn button.pri{background:linear-gradient(180deg,#37674E,#2A5340)}
 </style>
+
 
 
 </head>
@@ -569,7 +647,7 @@ b,.today .cell b,.pill{font-variant-numeric:tabular-nums}
 'use strict';
 /* 版本号单一事实来源：四段 主.次.修.序，每次发布只 +1，严禁跳号；
    所有显示与检测都引用 APP_VER，不再各处写死 */
-var APP_VER='1.2.6.0';
+var APP_VER='1.2.6.1';
 /* 账号库地址：提到最前面定义，页面早期（还读不到后面的代码时）发请求也不会变成 undefined */
 var SB_URL='https://lbykbafnkhwxqtfuaoio.supabase.co';
 var SB_ANON='sb_publishable_Jo6sLcvuEpRQEbMJ6nnOHQ_sxA_U5nL';
@@ -694,6 +772,7 @@ var BOOKS=[
 /* ---------- 更新日志（最新一条版本号必须等于 APP_VER）---------- */
 var KIND={feat:'新增',fix:'修复',ui:'界面',opt:'优化'};
 var CHANGELOG=[
+  {v:'1.2.6.1',d:'2026-12-23',kind:'fix',sum:'夜间模式现在整站生效：书架、我的、学习页一起变暗，不再只有书里变',items:['以前只有打开书之后才是暗的，外面的书架、我的、设置页还是浅色，晚上切过去反而更刺眼；现在外壳整套配了暗色：深墨绿底、低亮文字、暗卡片与暗弹层','顶栏、底部导航、弹层遮罩、客服、签到格、按钮、进度条都跟着变，不会出现一半亮一半暗','「我的 → 显示设置」里的夜间模式改成了开关，一行就能切，并写明是整站与书内一起变','切回日间会立刻恢复，手机顶部状态栏的底色也跟着换','顺带修掉：学习页「未开始」标签在夜间看不清字的问题']},
   {v:'1.2.6.0',d:'2026-12-23',kind:'ui',sum:'整体换了一版观感：首页有今日数据、书卡带进度条，按钮和弹层更细腻',items:['首页顶部改成书名号式的「我的书目」，下面一条金色短线，主次更清楚','新增今日数据条：连续签到天数、今天背了多少、还有多少到期；没有数据时不显示，不会摆一排 0','每本书的卡片底部加了一条细进度条，进度文字不再被挤成两行','按钮、卡片、底栏、弹层统一了材质：按钮按下有轻微回弹，卡片阴影分两层更干净，弹层背景做了毛玻璃','每日签到 7 个格子：已签到的改成墨绿实心，红色只留给真正的警告','学习页提示改成左侧带金色竖线的信息条；各科没开始时显示「未开始」标签，说明压成一行，不再四科重复同一段话']},
   {v:'1.2.5.2',d:'2026-12-23',kind:'fix',sum:'把客服里那条甩不掉的「你好」彻底清掉',items:['原因找到了：以前有一条没发成功的话被存在手机里，而每次重进客服时程序会把它重新排到对话最下面，所以看着像“又自动发了一条”；状态也一直停在「发送中」','现在两小时以前的这类旧消息会直接丢掉，不再显示；两小时以内的保留，并标成「未送达，点此重发」','打开客服面板时也会顺手清一次，不用等下次启动','发出 15 秒还没成功就改显示「未送达」，不会长时间转圈']},
   {v:'1.2.5.1',d:'2026-12-23',kind:'fix',sum:'修掉「每次进客服都像自动发了一条你好、还一直显示发送中」',items:['原因：上次发消息时应用被切走或关掉，那条消息的状态停在「发送中」并被存了下来，下次再进来就原样显示，看起来像是自动又发了一次','现在启动时会检查：只要还有停在「发送中」的旧消息，一律判为「未送达」，并给一个「点此重发」，点了才真的再发一次','显示上也加了兜底：发出 20 秒还没成功，就自动改显示「未送达，点此重发」，不会永远转圈','发送失败会说清原因：登录过期提示去重新登录、网络没连上提示连上后重发，不再一律说「没送出去」']},
@@ -1228,6 +1307,18 @@ function flushPending(id){
 /* 屏幕最底下那条（网页画不到的高度）由页面底色填满：默认填成底栏颜色，
    底栏就与屏幕底连成一片；抽屉/书内/阅读器各自改成对应底色 */
 var GAPFILL={bar:'#F4F1E7',paper:'#F4F1E7',ink:'#0b0d0c'};
+var GAPFILL_DAY={bar:'#F4F1E7',paper:'#F4F1E7',ink:'#0b0d0c'};
+var GAPFILL_NIGHT={bar:'#14170F',paper:'#14170F',ink:'#0b0d0c'};
+/* 夜间模式：外壳与书内一起切 */
+function applyNight(on){
+  on=!!on;
+  try{ document.documentElement.classList.toggle('night',on); }catch(e){}
+  var m=document.querySelector('meta[name="theme-color"]');
+  if(m){ try{ m.setAttribute('content',on?'#14170F':'#F4F1E7'); }catch(e){} }
+  GAPFILL=on?(GAPFILL_NIGHT||{bar:'#14170F',paper:'#14170F',ink:'#0b0d0c'})
+            :(GAPFILL_DAY||{bar:'#F4F1E7',paper:'#F4F1E7',ink:'#0b0d0c'});
+  try{ setGapFill(gapByState()); }catch(e){}
+}
 var PACKPAPER={};
 function setGapFill(k){
   var c = (typeof k==='string' && (k.charAt(0)==='#'||k.indexOf('rgb')===0)) ? k : (GAPFILL[k]||GAPFILL.bar);
@@ -1242,6 +1333,7 @@ function gapByState(){
   }
   return 'bar';
 }
+applyNight(ST.theme&&ST.theme.night);
 setGapFill('bar');
 function showFrame(id){
   Object.keys(FR).forEach(function(k){ FR[k].el.classList.add('off'); });
@@ -1491,8 +1583,7 @@ function mmCard(b,d){
   var goName=(b.id==='en'?'去背单词':'去背诵');
   if(!d||!d.has){
     return '<div class="card"><div class="mmHead"><span class="mmName"><i class="mmDot" style="background:'+b.color+'"></i>'+esc(b.name)+'</span>'+
-      '<span style="flex:0 0 auto;font-size:10.5px;font-weight:500;color:#8C8476;letter-spacing:.3px;'+
-        'border:1px solid rgba(30,26,18,.1);background:rgba(255,255,255,.62);border-radius:20px;padding:2px 9px">未开始</span></div>'+
+      '<span class="tag-mute">未开始</span></div>'+
       '<div class="hint" style="margin-top:9px;font-size:11px">'+(b.id==='en'?'共 '+(b.tot||'')+' 张卡':'共 '+(b.tot||'')+' 个考点')+' · 背两张就开始按到期 / 新卡 / 掌握度出统计</div>'+
       '<div class="mmBtn" style="margin-top:10px"><button class="pri" onclick="S.open(\''+b.id+'\',\''+tab+'\')">'+goName+'</button></div></div>';
   }
@@ -2095,9 +2186,12 @@ function sheetHtml(kind){
   if(kind==='theme') return '<div class="card"><div class="row"><span>正文字号</span><b>'+ST.theme.fz+'%</b></div>'+
     '<div style="display:flex;gap:7px;margin-top:6px">'+
     [90,100,115].map(function(v){return '<button class="opt" style="text-align:center;margin:0;'+(ST.theme.fz===v?'border-color:rgba(31,74,56,.45);background:rgba(31,74,56,.08);font-weight:600':'')+'" onclick="S.setTheme(\'fz\','+v+')">'+v+'%</button>'}).join('')+'</div></div>'+
-    '<div class="card"><div class="row"><span>夜间模式</span><b>'+(ST.theme.night?'开':'关')+'</b></div>'+
-    '<button class="btn ghost sm" onclick="S.setTheme(\'night\','+(!ST.theme.night)+')">'+(ST.theme.night?'切回日间':'切到夜间')+'</button>'+
-    '<div class="hint">设置对所有科目生效，各科会按自身样式应用。</div></div>';
+    '<div class="card tappable" onclick="S.setTheme(\'night\','+(!ST.theme.night)+')">'+
+      '<div class="row" style="padding:0"><span class="lt"><span class="lead gold">'+ic(ST.theme.night?'moon':'sun')+'</span>'+
+      '<span><b>夜间模式</b><span class="hint" style="display:block;margin:2px 0 0">'+
+      (ST.theme.night?'已开启 · 整站与书内都是暗色':'整站变暗，书内同步，晚上看不刺眼')+'</span></span></span>'+
+      '<span class="sw'+(ST.theme.night?' on':'')+'"></span></div></div>'+
+    '<div class="hint" style="padding:0 4px">字号与夜间设置对所有科目生效，七个书目一起变。</div>';
   if(kind==='pwd') return '<div class="card"><div class="card-title" style="margin-bottom:2px">修改登录密码</div>'+
     '<div class="hint" style="padding:0 0 8px">改完这台不用重新登录；别的手机下次打开要用新密码。会员与进度都不受影响。</div>'+
     '<input id="pw1" type="password" autocomplete="new-password" placeholder="新密码，至少 6 位">'+
@@ -2813,7 +2907,9 @@ S.resend=function(idx){
 
 /* ---------- 主题 ---------- */
 S.setTheme=function(k,v){
-  ST.theme[k]=v; save(); sendTheme(); openSheet('theme');
+  ST.theme[k]=v; save();
+  if(k==='night') applyNight(v);
+  sendTheme(); openSheet('theme');
   toast(k==='fz'?('字号已设为 '+v+'%'):(v?'已切到夜间':'已切回日间'));
 };
 
