@@ -954,7 +954,7 @@ html.night .hero-wm{color:rgba(191,227,210,.065)}
 'use strict';
 /* 版本号单一事实来源：四段 主.次.修.序，每次发布只 +1，严禁跳号；
    所有显示与检测都引用 APP_VER，不再各处写死 */
-var APP_VER='1.3.0.6';
+var APP_VER='1.3.0.7';
 /* 账号库地址：提到最前面定义，页面早期（还读不到后面的代码时）发请求也不会变成 undefined */
 var SB_URL='https://lbykbafnkhwxqtfuaoio.supabase.co';
 var SB_ANON='sb_publishable_Jo6sLcvuEpRQEbMJ6nnOHQ_sxA_U5nL';
@@ -1079,6 +1079,10 @@ var BOOKS=[
 /* ---------- 更新日志（最新一条版本号必须等于 APP_VER）---------- */
 var KIND={feat:'新增',fix:'修复',ui:'界面',opt:'优化'};
 var CHANGELOG=[
+  {v:'1.3.0.7',d:'2026-12-24',kind:'feat',sum:'新增「环境自检」：顶部白条、不更新、进不去时可一键复制机型/版本/缓存信息，或不清进度地重置离线缓存',items:[
+    '「我的 → 版本记录 / 检查更新」底部新增环境自检：显示系统与主屏模式、安全区高度、当前状态栏取色、Service Worker 与缓存版本、远端版本等',
+    '一键复制诊断信息，反馈问题时粘贴即可，不用再口头描述机型和版本；诊断不含密码',
+    '「清缓存并重启」只重建离线网页包，不删学习进度、收藏和会员；同时把“动不动删图标重加”的旧引导改为自动更新口径']},
   {v:'1.3.0.6',d:'2026-12-24',kind:'fix',sum:'针对 iOS 主屏顶部白条：进书时用系统可识别的方式刷新状态栏颜色（重建 theme-color），不再运行时切换已废弃的全屏状态栏参数',items:[
     '查证 iOS 18/26/27 主屏应用机制：顶部条带由系统按 theme-color 绘制，且部分版本不会响应单页应用内对该标签的动态修改；现在颜色变化时会替换为全新的 theme-color 标签，强制系统重新取色',
     '移除运行时切换 apple-mobile-web-app-status-bar-style（该参数在新版 iOS 已废弃且按添加图标时固化，运行时改动反而造成不一致）',
@@ -2296,10 +2300,11 @@ function openSheet(kind){
   var prev=sheetKind;
   sheetKind=kind;
   $('sheetTitle').textContent=({me:'我的',lottery:'每日抽奖',invite:'邀请有礼',redeem:'兑换卡密',
-    chat:'在线客服',ver:'版本记录',faq:'常见问题',theme:'显示设置',dev:'登录设备',devgate:'登录设备已达上限',pwd:'修改登录密码',buy:'会员与开通',terms:'说明与条款',guide:'开始之前'})[kind]||'我的';
+    chat:'在线客服',ver:'版本记录',diag:'环境自检',faq:'常见问题',theme:'显示设置',dev:'登录设备',devgate:'登录设备已达上限',pwd:'修改登录密码',buy:'会员与开通',terms:'说明与条款',guide:'开始之前'})[kind]||'我的';
   $('sheetBody').innerHTML=sheetHtml(kind);
   $('mask').classList.add('on'); $('sheet').classList.add('on'); setGapFill(gapByState());
   if(kind==='chat') S.chatEnter(prev!=='chat');
+  if(kind==='diag') setTimeout(fillDiag,0);
 }
 function closeSheet(){ $('mask').classList.remove('on'); $('sheet').classList.remove('on'); sheetKind=''; setGapFill(gapByState()); }
 S.closeSheet=closeSheet; S.openSheet=openSheet;
@@ -2544,7 +2549,7 @@ function sheetHtml(kind){
     '<button class="btn ghost" onclick="S.openSheet(\'chat\')">还有问题，找客服</button>';
 
   if(kind==='ver') return '<div class="card"><div class="row"><span>当前版本</span><b>v'+esc(APP_VER)+'</b></div>'+
-    '<div class="hint" style="padding-top:6px">桌面图标还是旧界面时，把图标删掉重新添加一次，指向的才是最新版；只在浏览器里清缓存不一定管用。</div></div>'+
+    '<div class="hint" style="padding-top:6px">更新一般会自动完成，<b>不用删桌面图标</b>。若长时间仍是旧版或顶部颜色异常，用下方「环境自检」一键复制信息或清缓存重启。</div></div>'+
     '<div class="card" style="padding:4px 15px">'+
       CHANGELOG.map(function(c,i){return '<div class="clog">'+
         '<div class="clog-h"><span class="v">v'+esc(c.v)+'</span><span class="d">'+esc(c.d)+'</span>'+
@@ -2557,7 +2562,9 @@ function sheetHtml(kind){
         (((c.items||[]).length>3)?'<button class="clog-more" onclick="clogMore(this)">展开全部 '+(c.items||[]).length+' 项</button>':'')+
       '</div>';}).join('')+
     '</div>'+
-    '<button class="btn ghost" onclick="S.checkVer(true)">检查更新</button>';
+    '<button class="btn ghost" onclick="S.checkVer(true)">检查更新</button>'+
+    '<button class="btn ghost sm" style="margin-top:8px;color:var(--ink3)" onclick="S.openSheet(\'diag\')">排查白屏 / 顶部白条 / 不更新（环境自检）</button>';
+  if(kind==='diag') return diagHtml();
   if(kind==='faq') return '<div class="card"><div style="font-size:13px;font-weight:700">科目与会员</div>'+
     '<div class="hint">首次打开某科目需要下载内容（法制史约 6.7MB），之后再次打开会更快。会员、签到、抽奖、邀请、客服在所有科目间通用。</div></div>'+
     '<div class="card"><div style="font-size:13px;font-weight:700">抽奖次数规则</div>'+
@@ -2567,7 +2574,7 @@ function sheetHtml(kind){
     '<div class="card"><div style="font-size:13px;font-weight:700">两台设备进度不一样</div>'+
     '<div class="hint">先确认两边登录的是同一个账号，再看「我的」是不是都显示已登录。都登录了还差一点，等十来秒再打开一次；两边都学过时不会互相盖掉，会合并取更熟的那份。</div></div>'+
     '<div class="card"><div style="font-size:13px;font-weight:700">桌面图标还是旧界面</div>'+
-    '<div class="hint">把桌面上的图标删掉，再从站点重新「添加到主屏幕」一次，指向的才是最新版。只在浏览器里清缓存不一定管用。</div></div>';
+    '<div class="hint">先把应用从后台彻底划掉、重开一两次，或到「版本记录 → 环境自检」里清缓存重启；仍不行再删除图标重新添加。学习进度跟账号绑定，重新添加不会丢。</div></div>';
   if(kind==='theme') return '<div class="card"><div class="row"><span>正文字号</span><b>'+ST.theme.fz+'%</b></div>'+
     '<div style="display:flex;gap:7px;margin-top:6px">'+
     [90,100,115].map(function(v){return '<button class="opt" style="text-align:center;margin:0;'+(ST.theme.fz===v?'border-color:rgba(31,74,56,.45);background:rgba(31,74,56,.08);font-weight:600':'')+'" onclick="S.setTheme(\'fz\','+v+')">'+v+'%</button>'}).join('')+'</div></div>'+
@@ -3393,6 +3400,102 @@ function checkRemote(manual){
    .catch(function(){ if(manual) toast('检查不到更新信息（离线时正常）'); });
 }
 S.checkVer=function(manual){ checkRemote(!!manual); };
+
+/* ---------- 环境自检：只读诊断 + 一键复制 / 清缓存重启，便于远程定位白条与不更新 ---------- */
+function safeInsetPx(){
+  try{
+    var d=document.createElement('div');
+    d.style.cssText='position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
+    document.body.appendChild(d); var h=d.offsetHeight; d.remove(); return h+'px';
+  }catch(e){ return '?'; }
+}
+function diagHtml(){
+  return '<div class="card"><div class="card-title">环境自检</div>'+
+    '<div class="hint" style="margin:4px 0 8px;line-height:1.8">遇到顶部白条、进不去、更新后仍是旧版时，点「复制诊断信息」发给客服即可定位。诊断只含机型、版本与缓存状态，<b>不含密码</b>。</div>'+
+    '<pre id="diagOut" style="white-space:pre-wrap;word-break:break-all;font-size:11px;line-height:1.7;background:rgba(0,0,0,.045);border-radius:10px;padding:10px;margin:0;min-height:120px">正在读取…</pre></div>'+
+    '<button class="btn" onclick="S.diagCopy()">复制诊断信息</button>'+
+    '<button class="btn ghost" onclick="S.checkVer(true)">立即检查更新</button>'+
+    '<button class="btn ghost" style="color:#a8392f" onclick="S.diagReset()">清缓存并重启（不删学习记录）</button>'+
+    '<div class="hint" style="padding:0 4px;line-height:1.8">清缓存只删除离线网页包并重新下载，<b>不会删除</b>学习进度、收藏和会员；法制史等大包重启后第一次打开需联网。平时更新自动完成，无需手动清缓存，也不用删桌面图标。</div>';
+}
+function diagBaseLines(){
+  var L=[]; function add(k,v){ L.push(k+': '+v); }
+  add('时间', new Date().toLocaleString());
+  add('应用版本', APP_VER+' / ST '+(ST.ver||'?'));
+  try{
+    var ua=navigator.userAgent||'';
+    if(/iPhone|iPad|iPod/i.test(ua)){ var m=/OS (\d+[_\d]*)/.exec(ua); add('系统', 'iOS '+(m?m[1].replace(/_/g,'.'):'?')); }
+    else if(/Android/i.test(ua)){ add('系统','Android'); } else { add('系统','桌面/其他'); }
+    add('UA', ua.slice(0,170));
+  }catch(e){}
+  try{
+    var standalone=(navigator.standalone===true);
+    var dm='?';
+    if(window.matchMedia){
+      if(matchMedia('(display-mode: standalone)').matches){ standalone=true; dm='standalone'; }
+      else if(matchMedia('(display-mode: browser)').matches){ dm='browser'; }
+    }
+    add('主屏模式', standalone?('是 ('+dm+')'):'否 ('+dm+')');
+  }catch(e){}
+  add('网络', navigator.onLine?'在线':'离线');
+  try{ add('登录', (typeof authOk==='function'&&authOk())?'已登录':'访客'); }catch(e){}
+  add('当前地址', location.hash||'(书库)');
+  add('body类', document.body.className||'-');
+  try{ add('view/book', (ST.view||'?')+' / '+(ST.book||'-')); }catch(e){}
+  try{ add('夜间', (ST.theme&&ST.theme.night)?'是':'否'); }catch(e){}
+  try{ add('纸色', (typeof paperColor==='function')?paperColor():'?'); }catch(e){}
+  try{ var mt=document.querySelectorAll('meta[name="theme-color"]'); add('theme-color', mt.length?mt[mt.length-1].getAttribute('content'):'无'); }catch(e){}
+  try{ add('html底色', getComputedStyle(document.documentElement).backgroundColor); }catch(e){}
+  try{ add('安全区top', safeInsetPx()+' ; --safe-t='+(getComputedStyle(document.documentElement).getPropertyValue('--safe-t')||'').trim()); }catch(e){}
+  try{ add('屏幕视口', screen.width+'x'+screen.height+' @'+(window.devicePixelRatio||1)+'，inner '+window.innerWidth+'x'+window.innerHeight); }catch(e){}
+  try{ if(window.visualViewport) add('visualViewport', Math.round(visualViewport.width)+'x'+Math.round(visualViewport.height)+' scale='+visualViewport.scale); }catch(e){}
+  try{ add('更新标记', 'try='+getVerKV('try','0')+' dv='+(getVerKV('dv','')||'-')); }catch(e){}
+  return L;
+}
+function fillDiag(){
+  var el=document.getElementById('diagOut'); if(!el) return;
+  var L=diagBaseLines();
+  el.textContent=L.join('\n')+'\n\n读取远端版本与离线缓存…';
+  var swP=Promise.resolve('SW: 不支持');
+  try{
+    if(navigator.serviceWorker){
+      swP=Promise.all([navigator.serviceWorker.getRegistrations(), (window.caches?caches.keys():Promise.resolve([]))])
+        .then(function(a){
+          var ctl=navigator.serviceWorker.controller;
+          return 'SW控制器: '+(ctl?String(ctl.scriptURL).split('/').pop():'无（首次打开或已手动重置）')+
+            '\nSW注册数: '+a[0].length+'\n缓存: '+(a[1].join(',')||'无');
+        }).catch(function(e){ return 'SW读取失败: '+e; });
+    }
+  }catch(e){ swP=Promise.resolve('SW异常: '+e); }
+  var verP=fetch('version.json?diag='+Date.now(),{cache:'no-store'})
+    .then(function(r){ return r.ok?r.json():null; })
+    .then(function(j){ return '远端版本: '+(j&&j.version?j.version:'读取失败'); })
+    .catch(function(){ return '远端版本: 读取失败（离线或网络拦截）'; });
+  Promise.all([verP,swP]).then(function(a){
+    var e2=document.getElementById('diagOut'); if(!e2) return;
+    e2.textContent=L.join('\n')+'\n'+a[0]+'\n'+a[1];
+  });
+}
+S.diagCopy=function(){
+  var el=document.getElementById('diagOut'); var txt=el?el.textContent:'';
+  var ok=function(){ try{ toast('诊断信息已复制，可直接粘贴发送'); }catch(e){} };
+  var fail=function(){ try{ toast('复制失败，请长按文本手动选择复制'); }catch(e){} };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok).catch(fallback); }
+    else fallback();
+  }catch(e){ fallback(); }
+  function fallback(){
+    try{
+      var ta=document.createElement('textarea'); ta.value=txt;
+      ta.style.cssText='position:fixed;left:-9999px;top:0'; document.body.appendChild(ta);
+      ta.focus(); ta.select(); document.execCommand('copy'); ta.remove(); ok();
+    }catch(e){ fail(); }
+  }
+};
+S.diagReset=function(){
+  var msg='清空本机离线缓存并重新打开？\n\n不会删除学习进度、收藏和会员；法制史等大包下次打开需重新联网下载。';
+  try{ if(window.confirm(msg)){ window.__hardReset(); } }catch(e){ location.reload(); }
+};
 window.clogMore=function(btn){
   var ul=btn.parentNode.querySelector('ul');
   var lis=ul.querySelectorAll('li');
