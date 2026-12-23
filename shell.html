@@ -954,7 +954,7 @@ html.night .hero-wm{color:rgba(191,227,210,.065)}
 'use strict';
 /* 版本号单一事实来源：四段 主.次.修.序，每次发布只 +1，严禁跳号；
    所有显示与检测都引用 APP_VER，不再各处写死 */
-var APP_VER='1.3.0.4';
+var APP_VER='1.3.0.5';
 /* 账号库地址：提到最前面定义，页面早期（还读不到后面的代码时）发请求也不会变成 undefined */
 var SB_URL='https://lbykbafnkhwxqtfuaoio.supabase.co';
 var SB_ANON='sb_publishable_Jo6sLcvuEpRQEbMJ6nnOHQ_sxA_U5nL';
@@ -1079,6 +1079,10 @@ var BOOKS=[
 /* ---------- 更新日志（最新一条版本号必须等于 APP_VER）---------- */
 var KIND={feat:'新增',fix:'修复',ui:'界面',opt:'优化'};
 var CHANGELOG=[
+  {v:'1.3.0.5',d:'2026-12-24',kind:'new',sum:'自动更新再加固：桌面图标每次打开都先取新版，回前台立即检查，无需删图标',items:[
+    '桌面图标（含添加到主屏幕）每次启动都先向服务器校验页面，拿到新版直接用；只有断网时才用本机缓存兜底',
+    '应用从后台切回前台时立即检查一次更新，不再等半小时轮询；新版本脚本就绪后自动接管并刷新，不用手动清缓存',
+    '已添加的桌面图标、图标位置和登录状态都保留，更新不要求删除或重新添加图标']},
   {v:'1.3.0.4',d:'2026-12-24',kind:'fix',sum:'彻底修顶部时间栏发白：深色时间字＋书页底色铺到最上沿；冷启动不再先白一下',items:[
     '之前的半透明状态栏配白字在浅米色书页上会看不清；现改为深色时间文字，书页底色一直铺到屏幕最上沿，时间栏与下方是同一块颜色',
     '新增首帧填色：主程序下载期间顶部就已是当前科目颜色，不会先白一条再变色',
@@ -3426,6 +3430,22 @@ function swInit(){
       window.__swReg=reg;
       try{ reg.update(); }catch(e){}
       setInterval(function(){ try{ reg.update(); }catch(e){} },30*60*1000);
+      /* 新脚本下载完：已有旧脚本在跑时，命令它立刻接管，随后 controllerchange 自动刷新 */
+      reg.addEventListener('updatefound',function(){
+        var w=reg.installing; if(!w) return;
+        w.addEventListener('statechange',function(){
+          if(w.state==='installed' && navigator.serviceWorker.controller){
+            try{ w.postMessage({type:'SKIP_WAITING'}); }catch(e){}
+          }
+        });
+      });
+      /* PWA 长期挂后台时，回到前台立刻查一次更新（60 秒节流），不用等 30 分钟轮询 */
+      var lastUpd=0;
+      document.addEventListener('visibilitychange',function(){
+        if(document.visibilityState!=='visible') return;
+        var now=Date.now(); if(now-lastUpd<60000) return; lastUpd=now;
+        try{ reg.update(); }catch(e){}
+      });
     }).catch(function(){});
   }catch(e){}
 }

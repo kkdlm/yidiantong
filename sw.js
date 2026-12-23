@@ -36,6 +36,9 @@ self.addEventListener('message', function (e) {
   if (d.type === 'purge-packs') {
     e.waitUntil(caches.delete(PACKS).then(function () { return caches.open(PACKS); }));
   }
+  /* 页面发现新版本时可命令新脚本立刻接管，不必等所有标签关闭 */
+  if (d.type === 'SKIP_WAITING') { try { self.skipWaiting(); } catch (err) {} }
+  if (d.type === 'CLIENTS_CLAIM') { e.waitUntil(self.clients.claim()); }
 });
 
 function basePath() {
@@ -103,6 +106,17 @@ self.addEventListener('fetch', function (e) {
 
   var base = basePath();
   var p = u.pathname;
+
+  /* 一切页面导航（含主屏图标 start_url、带 ?v= 的刷新）都网络优先：
+     这是已安装 PWA 每次启动取新壳的主通道，不能被旧缓存挡住 */
+  if (req.mode === 'navigate') {
+    e.respondWith(networkFirst(req, SHELL, 3500, 5000).catch(function () {
+      return caches.open(SHELL).then(function (c) { return c.match(cleanKey(req.url)); })
+        .then(function (r) { return r || c.match(cleanKey(base + 'shell.html')); })
+        .then(function (r) { return r || new Response('', { status: 504, statusText: 'offline' }); });
+    }));
+    return;
+  }
 
   /* 页面骨架：永远先问网络，拿到就是最新 */
   var isHtml = (p === base || p === base + 'index.html' || p === base + 'shell.html' || p === base + 'admin/' || p === base + 'admin/index.html');
