@@ -128,7 +128,8 @@ body.inbook .reader{top:0}
 .bk .meta{flex:1;min-width:0}
 .bk .meta b{font-size:15.5px;display:block;line-height:1.35;letter-spacing:.2px}
 .bk .meta span{font-size:11px;color:var(--ink3);display:block;margin-top:3px;line-height:1.5}
-.bk .meta .prog{display:block;margin-top:4px;font-size:11px;color:var(--green);letter-spacing:.1px}
+.bk .meta .prog{display:block;margin-top:4px;font-size:11px;color:var(--green);letter-spacing:.1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .bk .meta .prog b{display:inline;font-size:11.5px}
 .bk .go{border:0;border-radius:11px;padding:10px 15px;background:var(--green);color:#F4EFE2;
   font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;
@@ -397,7 +398,10 @@ input:focus{border-color:rgba(31,74,56,.4)}
 .mm7 .c u.e{background:rgba(30,74,55,.16)}
 .mm7 .c span{font-size:9.5px;color:var(--ink4)}
 .mm7Lab{font-size:10.5px;color:var(--ink3);margin-top:3px;text-align:center}
-.mmDue{font-size:11.5px;color:var(--ink2);background:rgba(30,74,55,.05);border-radius:9px;padding:8px 10px;margin-top:11px;line-height:1.6}
+.mmDue{font-size:12px;color:var(--ink2);background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.45));
+  border:1px solid rgba(30,26,18,.05);border-left:2px solid rgba(201,169,106,.75);
+  border-radius:4px 10px 10px 4px;padding:11px 12px;margin:0 0 13px;line-height:1.7;
+  box-shadow:0 1px 1px rgba(28,24,16,.02),0 6px 16px -12px rgba(28,24,16,.2)}
 .mmDue em{font-style:normal;color:var(--red);font-weight:700}
 .mmBtn{display:flex;gap:8px;margin-top:11px}
 .mmBtn button{flex:1;height:37px;border-radius:11px;border:1px solid var(--line2);background:var(--card);
@@ -411,6 +415,80 @@ input:focus{border-color:rgba(31,74,56,.4)}
 .mmDet .t{font-size:10.5px;color:var(--ink3);line-height:1.7;margin-top:7px}
 .mmDet .sep{height:1px;background:var(--line);margin:8px 0}
 </style>
+<style id="polish-v126">
+/* ===== 质感层：只增强通用组件的材质与反馈，不改结构 ===== */
+*{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{text-rendering:optimizeLegibility}
+/* 首页品牌头 */
+.brand{padding:0 2px 12px}
+.brand-k{font-size:10px;letter-spacing:2.8px;color:#8A6E3C;font-weight:600;text-indent:.5px}
+.brand-t{font:700 24px/1.24 'Songti SC','STSong',serif;letter-spacing:.8px;color:#182A21;margin-top:0}
+.brand-l{width:44px;height:2px;border-radius:2px;margin:11px 0 9px;
+  background:linear-gradient(90deg,#C9A96A 0%,rgba(201,169,106,.15) 100%)}
+.brand-s{font-size:11.5px;color:var(--ink3);letter-spacing:.2px;line-height:1.65}
+/* 今日数据条 */
+.today{display:flex;align-items:center;justify-content:space-between;gap:6px;
+  background:linear-gradient(180deg,#FFFFFF,#FCFAF4);border:1px solid rgba(30,26,18,.05);
+  border-radius:16px;padding:13px 8px;margin:0 0 13px;
+  box-shadow:0 1px 1px rgba(28,24,16,.03),0 8px 22px -12px rgba(28,24,16,.22)}
+.today .cell{flex:1;text-align:center;min-width:0}
+.today .cell b{display:block;font:700 19px/1.1 'Songti SC','STSong',serif;color:#1C4735;letter-spacing:.2px;
+  font-variant-numeric:tabular-nums}
+.today .cell span{display:block;font-size:10px;color:var(--ink3);margin-top:5px;letter-spacing:.4px}
+.today .sep{width:1px;height:26px;background:linear-gradient(180deg,transparent,rgba(30,26,18,.12),transparent)}
+/* 卡片材质：极细内描边 + 分层阴影 */
+.card{border:1px solid rgba(30,26,18,.055);
+  box-shadow:0 1px 1px rgba(28,24,16,.03),0 8px 20px -10px rgba(28,24,16,.16),0 18px 40px -26px rgba(28,24,16,.22)}
+.card.tappable:active{box-shadow:0 1px 1px rgba(28,24,16,.04),0 10px 24px -10px rgba(28,24,16,.2)}
+/* 书卡 */
+.bk{background:linear-gradient(180deg,#FFFFFF 0%,#FDFBF5 100%);
+  border:1px solid rgba(30,26,18,.055);
+  box-shadow:0 1px 1px rgba(28,24,16,.03),0 10px 24px -12px rgba(28,24,16,.22)}
+.bk:active{box-shadow:0 1px 1px rgba(28,24,16,.05),0 14px 30px -12px rgba(28,24,16,.26)}
+.bk .spine{box-shadow:inset -8px 0 12px -7px rgba(0,0,0,.5),inset 4px 0 6px -4px rgba(255,255,255,.45),
+  inset 0 0 0 1px rgba(255,255,255,.14),0 6px 16px -7px rgba(20,16,10,.45)}
+.bk .go{background:linear-gradient(180deg,#245039 0%,#1A4130 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 14px -6px rgba(26,65,48,.62)}
+.bk-prog{height:3px;border-radius:3px;background:rgba(28,71,53,.1);overflow:hidden;margin-top:7px}
+.bk-prog i{display:block;height:100%;border-radius:3px;
+  background:linear-gradient(90deg,#4A7A5F,#1C4735);transition:width .5s cubic-bezier(.2,.8,.3,1)}
+/* 主按钮 */
+.btn{background:linear-gradient(180deg,#245039 0%,#1A4130 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 1px 1px rgba(20,40,30,.16),0 10px 22px -10px rgba(26,65,48,.6);
+  transition:transform .12s cubic-bezier(.2,.8,.3,1),box-shadow .22s,filter .18s}
+.btn:active{transform:scale(.975);filter:brightness(.95);background:linear-gradient(180deg,#20492F,#163A2A)}
+.btn.ghost{background:rgba(255,255,255,.62);border:1px solid rgba(28,71,53,.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 8px -4px rgba(28,24,16,.14)}
+.btn.ghost:active{background:rgba(28,71,53,.05);transform:scale(.975)}
+/* 进度条 */
+.bar-in{background:rgba(28,71,53,.1)}
+.bar-in i{background:linear-gradient(90deg,#3F6E54,#1C4735)}
+/* 顶栏与底栏：更强的玻璃质感 */
+.bar{background:rgba(247,243,234,.84);-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15)}
+.foot a{border-radius:14px}
+.foot a.on{background:rgba(28,71,53,.055);box-shadow:none;color:#173D2C}
+.foot a.on .g{transform:translateY(-1px)}
+.foot a.on .g svg{filter:drop-shadow(0 2px 4px rgba(28,71,53,.18))}
+/* 弹层：遮罩毛玻璃 + 顶部金线 */
+.mask{background:rgba(24,20,14,.38);-webkit-backdrop-filter:blur(6px) saturate(1.06);backdrop-filter:blur(6px) saturate(1.06)}
+.sheet{box-shadow:0 -1px 0 rgba(201,169,106,.4),0 -20px 50px -14px rgba(28,24,16,.34)}
+.sheet .hd b{letter-spacing:.4px}
+/* 行按压反馈 */
+.row:active{background:rgba(30,26,18,.028);border-radius:8px}
+.lead{box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+/* 数字统一等宽对齐 */
+b,.today .cell b,.pill{font-variant-numeric:tabular-nums}
+/* 签到 7 格：完成态用墨绿实心，红色只留给警示 */
+.dots{gap:6px;margin:11px 0 3px}
+.dots .d{height:36px;border-radius:10px;font-size:10.5px;letter-spacing:.2px;
+  border:1px solid rgba(30,26,18,.085);background:rgba(255,255,255,.62);color:var(--ink3)}
+.dots .d.on{background:linear-gradient(180deg,#2B5C43 0%,#1C4735 100%);border-color:rgba(28,71,53,.55);
+  color:#F3EEE1;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 5px 12px -6px rgba(26,65,48,.6)}
+/* 客服对话区给足高度，弹层不至于半空 */
+#chatLog{min-height:190px}
+</style>
+
+
 </head>
 <body>
 
@@ -491,7 +569,7 @@ input:focus{border-color:rgba(31,74,56,.4)}
 'use strict';
 /* 版本号单一事实来源：四段 主.次.修.序，每次发布只 +1，严禁跳号；
    所有显示与检测都引用 APP_VER，不再各处写死 */
-var APP_VER='1.2.5.2';
+var APP_VER='1.2.6.0';
 /* 账号库地址：提到最前面定义，页面早期（还读不到后面的代码时）发请求也不会变成 undefined */
 var SB_URL='https://lbykbafnkhwxqtfuaoio.supabase.co';
 var SB_ANON='sb_publishable_Jo6sLcvuEpRQEbMJ6nnOHQ_sxA_U5nL';
@@ -616,6 +694,7 @@ var BOOKS=[
 /* ---------- 更新日志（最新一条版本号必须等于 APP_VER）---------- */
 var KIND={feat:'新增',fix:'修复',ui:'界面',opt:'优化'};
 var CHANGELOG=[
+  {v:'1.2.6.0',d:'2026-12-23',kind:'ui',sum:'整体换了一版观感：首页有今日数据、书卡带进度条，按钮和弹层更细腻',items:['首页顶部改成书名号式的「我的书目」，下面一条金色短线，主次更清楚','新增今日数据条：连续签到天数、今天背了多少、还有多少到期；没有数据时不显示，不会摆一排 0','每本书的卡片底部加了一条细进度条，进度文字不再被挤成两行','按钮、卡片、底栏、弹层统一了材质：按钮按下有轻微回弹，卡片阴影分两层更干净，弹层背景做了毛玻璃','每日签到 7 个格子：已签到的改成墨绿实心，红色只留给真正的警告','学习页提示改成左侧带金色竖线的信息条；各科没开始时显示「未开始」标签，说明压成一行，不再四科重复同一段话']},
   {v:'1.2.5.2',d:'2026-12-23',kind:'fix',sum:'把客服里那条甩不掉的「你好」彻底清掉',items:['原因找到了：以前有一条没发成功的话被存在手机里，而每次重进客服时程序会把它重新排到对话最下面，所以看着像“又自动发了一条”；状态也一直停在「发送中」','现在两小时以前的这类旧消息会直接丢掉，不再显示；两小时以内的保留，并标成「未送达，点此重发」','打开客服面板时也会顺手清一次，不用等下次启动','发出 15 秒还没成功就改显示「未送达」，不会长时间转圈']},
   {v:'1.2.5.1',d:'2026-12-23',kind:'fix',sum:'修掉「每次进客服都像自动发了一条你好、还一直显示发送中」',items:['原因：上次发消息时应用被切走或关掉，那条消息的状态停在「发送中」并被存了下来，下次再进来就原样显示，看起来像是自动又发了一次','现在启动时会检查：只要还有停在「发送中」的旧消息，一律判为「未送达」，并给一个「点此重发」，点了才真的再发一次','显示上也加了兜底：发出 20 秒还没成功，就自动改显示「未送达，点此重发」，不会永远转圈','发送失败会说清原因：登录过期提示去重新登录、网络没连上提示连上后重发，不再一律说「没送出去」']},
   {v:'1.2.5.0',d:'2026-12-23',kind:'feat',sum:'客服回了消息，在「我的」就能看到红点，不用反复点进去刷新',items:['「我的 → 在线客服」后面出现「N 条新回复」标记：客服回复后一分钟内就会亮起，进去看完自动消失','每 60 秒自动查一次未读，切回应用时也会立刻查一次；只在数字变化时更新界面，不打断你正在做的事','客服面板底部新增「会员与开通」「兑换卡密」两个入口：问完价不用退出面板再找兑换页','客服发来的收款码、卡密、截图照旧正常显示；未读数只存在本机，不占额外空间']},
@@ -1253,19 +1332,33 @@ function libHtml(){
       '<div class="meta"><b>'+esc(b.name)+badge+'</b><span>'+esc(b.desc)+'</span>'+bkProg(b)+'</div>'+btn+'</div>';
   }).join('');
   var last=book(ST.lastBook);
-  return '<div class="h1">我的书目</div><div class="sub">2027 法硕非法学 · 已开放 '+BOOKS.filter(function(x){return !x.soon;}).length+' 科 · 会员全科通用</div>'+
-    '<div style="margin-top:12px">'+rows+'</div>'+
+  return '<div class="brand"><div class="brand-t">我的书目</div>'+
+      '<div class="brand-l"></div><div class="brand-s">七科背诵与刷题 · 已开放 '+BOOKS.filter(function(x){return !x.soon;}).length+' 科 · 会员全科通用</div></div>'+
+    todayBar()+rows+
     (last&&!last.soon?('<div class="card tappable"><div class="row" style="padding:0" onclick="S.open(\''+last.id+'\')"><span style="font-size:12.5px;color:var(--ink3)">继续上次</span><span class="lt" style="gap:7px"><b style="font-size:13.5px">'+esc(last.name)+(ST.lastTab?' · '+esc(ST.lastTab):'')+'</b><span class="chev">'+ic('caret-right')+'</span></span></div></div>'):'')+
     '<div class="card" style="background:rgba(28,71,53,.06);border-color:transparent">'+
       '<div style="font-size:12.5px;font-weight:600;color:var(--green)">一个账号，全科通用</div>'+
       '<div class="hint" style="margin-top:5px">会员、签到、抽奖、邀请、客服在所有科目间通用，无需重复开通。</div></div>';
+}
+function todayBar(){
+  var cs=ST.cloudStat||{}, today=0, due=0, any=false;
+  for(var k in cs){ if(!cs.hasOwnProperty(k)) continue;
+    var v=cs[k]||{}; if(v.tot){ any=true; }
+    today+=Number(v.today||0); due+=Number(v.due||0);
+  }
+  var days=Number(ST.signDays||0);
+  if(!any && !today && !due) return '';
+  return '<div class="today">'+
+    '<div class="cell"><b>'+days+'</b><span>连续天数</span></div><div class="sep"></div>'+
+    '<div class="cell"><b>'+today+'</b><span>今日已背</span></div><div class="sep"></div>'+
+    '<div class="cell"><b>'+due+'</b><span>待复习</span></div></div>';
 }
 function bkProg(b){
   var cs=(ST.cloudStat&&ST.cloudStat[b.id])||null;
   if(!cs||b.soon||!cs.tot) return '';
   var pct=Math.max(0,Math.min(100,Math.round((cs.mastered||0)/cs.tot*100)));
   var t='已背 <b>'+cs.recite+'</b>/'+cs.tot+(cs.due?(' · 待复习 '+cs.due):'')+(cs.today?(' · 今天已背 '+cs.today):'');
-  return '<span class="prog">'+t+'</span>';
+  return '<span class="prog">'+t+'</span><div class="bk-prog"><i style="width:'+pct+'%"></i></div>';
 }
 function statOf(id){
   var it=(ST.stats&&ST.stats[id])||{}, cs=(ST.cloudStat&&ST.cloudStat[id])||{};
@@ -1398,9 +1491,10 @@ function mmCard(b,d){
   var goName=(b.id==='en'?'去背单词':'去背诵');
   if(!d||!d.has){
     return '<div class="card"><div class="mmHead"><span class="mmName"><i class="mmDot" style="background:'+b.color+'"></i>'+esc(b.name)+'</span>'+
-      '<span class="mmPct">账号里还没有记录</span></div>'+
-      '<div class="hint" style="margin-top:8px">进去背两张，这里就会开始统计：到期、新卡、记得越牢的分布。</div>'+
-      '<div class="mmBtn"><button class="pri" onclick="S.open(\''+b.id+'\',\''+tab+'\')">'+goName+'</button></div></div>';
+      '<span style="flex:0 0 auto;font-size:10.5px;font-weight:500;color:#8C8476;letter-spacing:.3px;'+
+        'border:1px solid rgba(30,26,18,.1);background:rgba(255,255,255,.62);border-radius:20px;padding:2px 9px">未开始</span></div>'+
+      '<div class="hint" style="margin-top:9px;font-size:11px">'+(b.id==='en'?'共 '+(b.tot||'')+' 张卡':'共 '+(b.tot||'')+' 个考点')+' · 背两张就开始按到期 / 新卡 / 掌握度出统计</div>'+
+      '<div class="mmBtn" style="margin-top:10px"><button class="pri" onclick="S.open(\''+b.id+'\',\''+tab+'\')">'+goName+'</button></div></div>';
   }
   var has0=0,i2; for(i2=1;i2<d.buckets.length;i2++) has0+=d.buckets[i2];
   /* 今天确实动过（有作答记录）就不算“还没开始背”，只是还没条目进背诵排期 */
@@ -1408,7 +1502,7 @@ function mmCard(b,d){
   if((!d.learned || !has0) && !acted){
     return '<div class="card"><div class="mmHead"><span class="mmName"><i class="mmDot" style="background:'+b.color+'"></i>'+esc(b.name)+'</span>'+
       '<span class="mmPct">共 '+d.tot+(b.id==='en'?' 张':' 个考点')+'</span></div>'+
-      '<div class="mmDue" style="margin-top:10px">还没开始背。'+(b.id==='en'?('今天可以推 '+d.newLeft+' 张新卡'):('今天计划 '+(d.newQuota||0)+' 条，到期复习优先'))+'。</div>'+
+      '<div class="mmDue" style="margin:10px 0 0;border-left-width:2px">还没开始背。'+(b.id==='en'?('今天可以推 '+d.newLeft+' 张新卡'):('今天计划 '+(d.newQuota||0)+' 条，到期复习优先'))+'。</div>'+
       '<div class="mmBtn"><button class="pri" onclick="S.open(\''+b.id+'\',\''+tab+'\')">'+goName+'</button></div></div>';
   }
   var sum=0,i; for(i=1;i<d.buckets.length;i++) sum+=d.buckets[i];
@@ -1472,7 +1566,8 @@ function studyHtml(){
   else if(dueAll>0) tip=BOOKS.length+' 科一共 <em>'+dueAll+'</em> 项到期：先把到期的清掉'+(newAll>0?'，清完再推新卡':'')+'。到期没清就不加新的。';
   else if(newAll>0) tip='今天没有到期的，可以推 <em>'+newAll+'</em> 张新卡。';
   else tip='今天没有到期的，新卡配额也用完了，休息也行。';
-  return '<div class="h1">学习</div><div class="sub">各科的到期 / 新卡 / 记得牢不牢，都在这一页</div>'+
+  return '<div class="brand"><div class="brand-t">学习</div><div class="brand-l"></div>'+
+      '<div class="brand-s">各科的到期 / 新卡 / 记得牢不牢，都在这一页</div></div>'+
     '<div class="mmDue">'+tip+'<span style="display:block;margin-top:5px;font-size:10.5px;color:var(--ink3)">'+mmAgo(ST.boardAt)+' · 连续签到 '+(ST.signDays||0)+'/7 天 · 攒着 '+(ST.pInvite||0)+' 次抽奖</span></div>'+
     rows.map(function(r){ return mmCard(r.b,r.d); }).join('')+
     '<div class="hint">怎么算：每科按「下次该复习的时间」分档，隔 15 天以上还记得才算掌握；掌握按考点（英语按张）算，那条分档条按背过的条目算。到期没清就先不加新卡。今天已背是当天真实作答次数，不按计划数虚报。</div>';
@@ -1490,7 +1585,7 @@ function render(){
   $('reader').classList.remove('on');
   $('lib').style.display='';
   $('lib').innerHTML=(ST.view==='study')?studyHtml():libHtml();
-  if(ST.view==='study'){ $('barSeal').textContent='学'; $('barTitle').innerHTML='法硕一点通<small>三科学习看板</small>'; }
+  if(ST.view==='study'){ $('barSeal').textContent='学'; $('barTitle').innerHTML='法硕一点通<small>七科学习看板</small>'; }
 }
 
 /* ---------- 路由（顶层 hash 为唯一事实来源）----------
