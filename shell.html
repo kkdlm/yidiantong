@@ -954,7 +954,7 @@ html.night .hero-wm{color:rgba(191,227,210,.065)}
 'use strict';
 /* 版本号单一事实来源：四段 主.次.修.序，每次发布只 +1，严禁跳号；
    所有显示与检测都引用 APP_VER，不再各处写死 */
-var APP_VER='1.3.0.5';
+var APP_VER='1.3.0.6';
 /* 账号库地址：提到最前面定义，页面早期（还读不到后面的代码时）发请求也不会变成 undefined */
 var SB_URL='https://lbykbafnkhwxqtfuaoio.supabase.co';
 var SB_ANON='sb_publishable_Jo6sLcvuEpRQEbMJ6nnOHQ_sxA_U5nL';
@@ -1079,6 +1079,10 @@ var BOOKS=[
 /* ---------- 更新日志（最新一条版本号必须等于 APP_VER）---------- */
 var KIND={feat:'新增',fix:'修复',ui:'界面',opt:'优化'};
 var CHANGELOG=[
+  {v:'1.3.0.6',d:'2026-12-24',kind:'fix',sum:'针对 iOS 主屏顶部白条：进书时用系统可识别的方式刷新状态栏颜色（重建 theme-color），不再运行时切换已废弃的全屏状态栏参数',items:[
+    '查证 iOS 18/26/27 主屏应用机制：顶部条带由系统按 theme-color 绘制，且部分版本不会响应单页应用内对该标签的动态修改；现在颜色变化时会替换为全新的 theme-color 标签，强制系统重新取色',
+    '移除运行时切换 apple-mobile-web-app-status-bar-style（该参数在新版 iOS 已废弃且按添加图标时固化，运行时改动反而造成不一致）',
+    '书库仍为近白、法制史等书内顶部为各自纸色、夜间为深色；若桌面图标是更早版本添加且未自动更新，需划掉重开一到两次或用 Safari 打开一次']},
   {v:'1.3.0.5',d:'2026-12-24',kind:'new',sum:'自动更新再加固：桌面图标每次打开都先取新版，回前台立即检查，无需删图标',items:[
     '桌面图标（含添加到主屏幕）每次启动都先向服务器校验页面，拿到新版直接用；只有断网时才用本机缓存兜底',
     '应用从后台切回前台时立即检查一次更新，不再等半小时轮询；新版本脚本就绪后自动接管并刷新，不用手动清缓存',
@@ -1653,10 +1657,6 @@ var GAPFILL_NIGHT={bar:'#0E1012',paper:'#0E1012',ink:'#0b0d0c'};
 function applyNight(on){
   on=!!on;
   try{ document.documentElement.classList.toggle('night',on); }catch(e){}
-  var m=document.querySelector('meta[name="theme-color"]');
-  if(m){ try{ m.setAttribute('content',on?'#0E1012':'#FDFDFC'); }catch(e){} }
-  var am=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-  if(am){ try{ am.setAttribute('content',on?'black-translucent':'default'); }catch(e){} }
   GAPFILL=on?(GAPFILL_NIGHT||{bar:'#0E1012',paper:'#0E1012',ink:'#0b0d0c'})
             :(GAPFILL_DAY||{bar:'#FDFDFC',paper:'#FDFDFC',ink:'#0b0d0c'});
   try{ setGapFill(gapByState()); }catch(e){}
@@ -1667,17 +1667,30 @@ function paperColor(id){
   if((ST&&ST.theme&&ST.theme.night)||document.documentElement.classList.contains('night')) return '#0E1411';
   return PACKPAPER[id||ST.book]||'#FDFDFC';
 }
+function hexColor(c){
+  var hx=c||'', mm=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(hx);
+  if(mm){ hx='#'+[1,2,3].map(function(i){ var v=(+mm[i]).toString(16); return v.length<2?'0'+v:v; }).join(''); }
+  return hx;
+}
+/* iOS 主屏 WebApp 的顶部条带由系统按 theme-color 绘制；单页应用内切书只改属性，
+   部分系统不会重新订阅。颜色真正变化时用一个全新 meta 节点替换，强制重新取色。 */
+function paintStatusBar(c){
+  var hx=hexColor(c); if(!hx) return;
+  try{
+    var mt=document.querySelector('meta[name="theme-color"]');
+    if(mt && (mt.getAttribute('content')||'').toLowerCase()===hx.toLowerCase()) return;
+    var n=document.createElement('meta');
+    n.setAttribute('name','theme-color'); n.setAttribute('content',hx);
+    if(mt&&mt.parentNode) mt.parentNode.replaceChild(n,mt);
+    else (document.head||document.documentElement).appendChild(n);
+  }catch(e){}
+}
 function setGapFill(k){
   var c = (typeof k==='string' && (k.charAt(0)==='#'||k.indexOf('rgb')===0)) ? k : (GAPFILL[k]||GAPFILL.bar);
   try{
     document.documentElement.style.setProperty('background-color',c,'important');
     document.body.style.setProperty('background-color',c,'important');
-    var mt=document.querySelector('meta[name="theme-color"]');
-    if(mt){
-      var hx=c||'', mm=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(hx);
-      if(mm){ hx='#'+[1,2,3].map(function(i){ var v=(+mm[i]).toString(16); return v.length<2?'0'+v:v; }).join(''); }
-      mt.setAttribute('content',hx);   /* 手机状态栏跟着页面底色走，避免顶部一条白 */
-    }
+    paintStatusBar(c);   /* 手机状态栏跟着当前页面底色走，避免顶部一条白 */
   }catch(e){}
 }
 function gapByState(){
