@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#F4F1E7">
+<meta name="theme-color" content="#FDFDFC">
 <title>法硕一点通 · 书库</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -15,8 +15,8 @@
 <meta name="apple-mobile-web-app-title" content="法硕一点通">
 <style id="splash-critical">
 /* 最早解析：弱网下文档没下完时先给窗口米色背景并画出启动屏，避免白屏 */
-html{background-color:#F4F1E7}
-#splash{position:fixed;inset:0;z-index:9999;background:#F4F1E7;display:flex;flex-direction:column;
+html{background-color:#FDFDFC}
+#splash{position:fixed;inset:0;z-index:9999;background:#FDFDFC;display:flex;flex-direction:column;
   align-items:center;justify-content:center;margin:0;padding:0}
 #splash .sp-in{display:flex;flex-direction:column;align-items:center}
 #splash .sp-logo{width:88px;height:88px;border-radius:22px;background:#1C4735;color:#F4EFE2;
@@ -51,11 +51,11 @@ html,body{height:100%}
   html{overflow:hidden}
 /* iOS 26 透明根背景会回退成白色：html/body 显式声明不透明纯色，供 Safari 工具栏/安全区采样；
    渐变作为 background-image 叠加，纯色始终兜底 */
-html{background-color:#F4F1E7}
+html{background-color:#FDFDFC}
 body{margin:0;position:relative;width:100%;
   height:100%;min-height:0;overflow:hidden;
-  display:block;background-color:#F4F1E7;
-  background-image:linear-gradient(180deg,#F7F3EA 0%,var(--paper) 38%,#F4F1E7 68%,#F4F1E7 100%);
+  display:block;background-color:#FDFDFC;
+  background-image:linear-gradient(180deg,#FBFAF6 0%,var(--paper) 38%,#FDFDFC 68%,#FDFDFC 100%);
   /* 渐变只铺到离底边 70pt，最底那一段留给底栏同色：网页画不到的那条也由它填满 */
   background-repeat:no-repeat;background-position:top left;
   background-size:100% calc(100% - 68px);
@@ -106,7 +106,7 @@ body.inbook #bar{display:none}
 body.inbook .foot{display:none}
 body.inbook main{top:var(--safe-t);bottom:var(--safe-b);overflow:hidden;padding-bottom:0}
 body.inbook .reader{top:0}
-.page{padding:12px 12px 16px;max-width:var(--maxw);margin:0 auto}
+.page{padding:8px 18px calc(96px + var(--safe-b));max-width:var(--maxw);margin:0 auto}
 .reader{position:absolute;inset:0;background:var(--paper);display:none}
 .reader.on{display:block}
 .fr{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;display:block}
@@ -196,7 +196,7 @@ body.inbook .reader{top:0}
   z-index:60;display:none;opacity:0;pointer-events:none;transition:opacity .25s}
 .mask.on{display:block;opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;max-height:84vh;display:flex;flex-direction:column;
-  background:linear-gradient(180deg,#FAF7EF 0%,var(--paper) 62%,#F4F1E7 100%);border-radius:var(--r-xl) var(--r-xl) 0 0;
+  background:linear-gradient(180deg,#FDFDFC 0%,var(--paper) 62%,#FDFDFC 100%);border-radius:var(--r-xl) var(--r-xl) 0 0;
   transform:translateY(101%);transition:transform .32s cubic-bezier(.22,.9,.3,1);
   box-shadow:var(--sh-lg)}
 .sheet.on{transform:translateY(0)}
@@ -495,7 +495,7 @@ html.night{--ink:#E9E4D7;--ink2:#C7C1B1;--ink3:#948D7C;--ink4:#6E6858;
   --sh-md:0 2px 4px rgba(0,0,0,.32),0 10px 24px rgba(0,0,0,.4);
   --sh-lg:0 10px 20px rgba(0,0,0,.42),0 26px 60px rgba(0,0,0,.55)}
 html.night,html.night body{background-color:#12150F;color:var(--ink);
-  background-image:radial-gradient(130% 70% at 50% 0%,#1C2118 0%,#14170F 52%,#10130E 100%)}
+  background-image:radial-gradient(130% 70% at 50% 0%,#1C2118 0%,#0E1012 52%,#10130E 100%)}
 html.night .bar{background:rgba(20,23,16,.88)}
 html.night .tt small{color:var(--ink3)}
 html.night .seal{background:#2E5A45;color:#E6F0E8}
@@ -504,7 +504,7 @@ html.night .foot{background:rgba(24,28,20,.82);border-color:rgba(255,255,255,.08
 html.night .foot a{color:var(--ink3)}
 html.night .foot a.on{background:rgba(78,138,106,.16);color:#BFE0CC}
 html.night .mask{background:rgba(0,0,0,.58)}
-html.night .sheet{background:linear-gradient(180deg,#1C2018 0%,#171A14 58%,#14170F 100%);
+html.night .sheet{background:linear-gradient(180deg,#1C2018 0%,#171A14 58%,#0E1012 100%);
   box-shadow:0 -1px 0 rgba(201,169,106,.26),0 -20px 54px -14px rgba(0,0,0,.75)}
 html.night .sheet .grab{background:rgba(255,255,255,.18)}
 html.night .sheet .hd .x{background:rgba(255,255,255,.08);color:var(--ink2)}
@@ -563,7 +563,302 @@ html.night .sw.on{background:linear-gradient(180deg,#5E9B7A,#3E7357)}
   border:1px solid rgba(30,26,18,.1);background:rgba(255,255,255,.62);border-radius:20px;padding:2px 9px}
 html.night .tag-mute{color:#A79F8C;border-color:rgba(255,255,255,.13);background:rgba(255,255,255,.06)}
 html.night .mmBtn button.pri{background:linear-gradient(180deg,#37674E,#2A5340)}
+/* ================= v1.3 重设计：去卡片化 + 编辑风排版 ================= */
+:root{
+  --ink:#15171A; --ink2:#3C4145; --ink3:#767B80; --ink4:#A8ADB1;
+  --green:#14342A; --green2:#1E4A3A; --green3:#2F6350;
+  --red:#A6402B; --red2:#BF5740; --gold:#B08A48; --gold2:#CBA96B;
+  --paper:#FDFDFC; --paper2:#F4F5F2; --card:#FFFFFF; --card2:#F7F8F5;
+  --line:rgba(18,20,22,.075); --line2:rgba(18,20,22,.12);
+  --r-sm:10px; --r-md:14px; --r-lg:16px; --r-xl:24px;
+  --sh-sm:0 1px 2px rgba(18,20,22,.04);
+  --sh-md:0 1px 3px rgba(18,20,22,.05);
+  --sh-lg:0 12px 40px -12px rgba(18,20,22,.22);
+}
+html{background-color:#FDFDFC}
+body{background-color:#FDFDFC;
+  background-image:radial-gradient(120% 50% at 50% 0%,#FFFFFF 0%,#FDFDFC 45%,#FDFDFC 100%)}
+/* 顶栏 */
+.bar{background:#FDFDFC;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.bar .tt b,.tt b{font-weight:600;letter-spacing:.2px}
+.tt small{color:var(--ink3);letter-spacing:.2px}
+.seal{background:#14342A;border-radius:9px;box-shadow:none}
+/* 首页 hero */
+.hero{padding:20px 2px 0}
+.hero-k{font-size:9px;letter-spacing:3.4px;color:#8E9396;font-weight:600}
+.hero-t{margin:11px 0 0;font:700 33px/1.12 'Songti SC','STSong',serif;letter-spacing:1px;color:#121417}
+.hero-s{margin:10px 0 0;font-size:12px;color:#7C8185;letter-spacing:.3px;line-height:1.6}
+.kpis{display:flex;gap:26px;margin-top:18px;padding:15px 0 0;border-top:1px solid rgba(18,20,22,.075)}
+.kpis>i{flex:0 0 auto;font-style:normal;text-align:left}
+.kpis b{display:block;font:700 18px/1.15 'Songti SC','STSong',serif;color:#14342A;
+  font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.kpis span{display:block;font-size:10px;color:#8E9396;margin-top:4px;letter-spacing:.6px}
+/* 书目列表 */
+.blist{margin-top:10px}
+.brow{display:flex;align-items:center;gap:14px;padding:15px 2px;
+  border-bottom:1px solid rgba(18,20,22,.07);cursor:pointer;
+  transition:background .16s ease,transform .12s ease;-webkit-user-select:none;user-select:none}
+.brow:last-child{border-bottom:0}
+.brow:active{background:rgba(18,20,22,.025);transform:scale(.995)}
+.bs{width:34px;height:46px;border-radius:6px;display:grid;place-items:center;flex:0 0 auto;
+  color:#F8F5EE;font:700 15px/1 'Songti SC','STSong',serif;
+  box-shadow:0 1px 3px rgba(20,16,10,.16),inset 0 1px 0 rgba(255,255,255,.16)}
+.bm{flex:1;min-width:0}
+.bn{font-size:15px;font-weight:600;color:#15171A;letter-spacing:.2px;
+  display:flex;align-items:center;gap:7px;line-height:1.35}
+.btag{font-style:normal;font-size:9px;font-weight:600;color:#8A6E3C;letter-spacing:.3px;
+  border:1px solid rgba(176,138,72,.38);border-radius:3px;padding:1px 3px}
+.bmeta{font-size:11.5px;color:#85898D;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bline{height:2px;border-radius:2px;background:rgba(20,52,42,.09);margin-top:8px;overflow:hidden;max-width:210px}
+.bline i{display:block;height:100%;background:#14342A;border-radius:2px;transition:width .5s ease}
+.ba{color:#BFC3C6;margin-left:2px;display:flex;align-items:center}
+.ba svg{width:14px;height:14px}
+.bsoon{font-size:10px;color:#95999D;border:1px solid rgba(18,20,22,.12);border-radius:4px;padding:2px 6px}
+/* 继续上次 / 底部说明 */
+.cont{display:flex;align-items:center;gap:8px;margin-top:20px;padding:13px 15px;
+  border-radius:13px;background:#F3F5F1;border:0;font-size:12.5px;color:#5D6367;cursor:pointer}
+.cont b{color:#15171A;font-weight:600}
+.cont .ba{margin-left:auto;color:#A9AEB1}
+.foot-note{margin:16px 2px 0;font-size:11px;color:#95999D;line-height:1.75;letter-spacing:.2px}
+/* 通用：去重阴影，收敛圆角 */
+.card{background:#fff;border:1px solid rgba(18,20,22,.07);border-radius:14px;
+  box-shadow:none;padding:16px}
+.card.tappable:active{background:#FAFAF8}
+.btn{background:#14342A;border-radius:12px;box-shadow:none;
+  transition:transform .12s ease,background .18s ease}
+.btn:active{background:#1E4A3A;transform:scale(.98)}
+.btn.ghost{background:#fff;border:1px solid rgba(18,20,22,.13);color:#15171A;box-shadow:none}
+.btn.ghost:active{background:#F4F5F2}
+.today{background:#fff;border:1px solid rgba(18,20,22,.07);border-radius:14px;box-shadow:none}
+.bk{background:#fff;border:1px solid rgba(18,20,22,.07);border-radius:14px;box-shadow:none}
+.bk .go{background:#14342A;box-shadow:none;border-radius:10px}
+.lead{border-radius:9px;box-shadow:none}
+.bar-in{background:rgba(20,52,42,.09)}
+.bar-in i{background:#14342A}
+/* 底栏：全宽条，去掉胶囊 */
+.foot{left:0;right:0;bottom:0;transform:none;width:100%;max-width:720px;margin:0 auto;
+  border-radius:0;padding:7px 0 calc(7px + var(--safe-b));
+  background:rgba(251,251,249,.94);border:0;border-top:1px solid rgba(18,20,22,.07);
+  box-shadow:0 -8px 24px -20px rgba(18,20,22,.5);
+  -webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+.foot a{color:#9AA0A4;font-size:10px;letter-spacing:.6px;padding:6px 0 4px;border-radius:0}
+.foot a.on{background:transparent;color:#14342A;font-weight:600}
+.foot a.on .g{transform:none}
+.foot a.on .g svg{filter:none}
+.foot a .g svg{width:22px;height:22px}
+/* 弹层：白底大圆角 */
+.mask{background:rgba(16,18,20,.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sheet{background:#FDFDFC;border-radius:26px 26px 0 0;
+  box-shadow:0 -1px 0 rgba(18,20,22,.06),0 -24px 60px -20px rgba(18,20,22,.35)}
+.sheet .grab{background:rgba(18,20,22,.14);width:36px}
+.sheet .hd b{font:600 17px/1.2 -apple-system,'PingFang SC';letter-spacing:.3px}
+.sheet .hd .x{background:#F1F2EF;color:#5D6367}
+/* 夜间：跟随新配色 */
+html.night{--paper:#0F1113;--paper2:#15181A;--card:#191C1F;--card2:#15181A;
+  --ink:#E8EAEC;--ink2:#C2C6C9;--ink3:#8E9396;--ink4:#63686B;
+  --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14)}
+html.night,html.night body{background-color:#0E1012;color:var(--ink);background-image:none}
+html.night .bar{background:rgba(13,15,17,.9);border-bottom-color:rgba(255,255,255,.07)}
+.bar{border-bottom:0}
+html.night .seal{background:#1E4A3A;color:#DDEBE3}
+html.night .hero-t{color:#EDEFF1}
+html.night .hero-k,html.night .hero-s,html.night .kpis span{color:#8E9396}
+html.night .kpis{border-top-color:rgba(255,255,255,.08)}
+html.night .kpis b{color:#BFD8CC}
+html.night .brow{border-bottom-color:rgba(255,255,255,.07)}
+html.night .brow:active{background:rgba(255,255,255,.03)}
+html.night .bn{color:#E8EAEC}
+html.night .bmeta,html.night .foot-note,html.night .bsoon{color:#8E9396}
+html.night .bline{background:rgba(255,255,255,.1)}
+html.night .bline i{background:#7FC0A2}
+html.night .ba{color:#5D6265}
+html.night .cont{background:#191C1F;color:#AEB3B7}
+html.night .cont b{color:#E8EAEC}
+html.night .card,html.night .today,html.night .bk{background:#191C1F;border-color:rgba(255,255,255,.07)}
+html.night .btn{background:#2C6A55;color:#F2F7F4}
+html.night .btn:active{background:#357B63}
+html.night .btn.ghost{background:transparent;border-color:rgba(255,255,255,.16);color:#D6DBD8}
+html.night .foot{background:rgba(13,15,17,.94);border-top-color:rgba(255,255,255,.07)}
+html.night .foot a{color:#7C8285}
+html.night .foot a.on{color:#BFD8CC}
+html.night .sheet{background:#15181A;box-shadow:0 -1px 0 rgba(255,255,255,.06),0 -24px 60px -20px rgba(0,0,0,.7)}
+html.night .sheet .hd .x{background:#232729;color:#C2C6C9}
+html.night .mask{background:rgba(0,0,0,.62)}
+html.night .bk .go{background:#2C6A55}
+html.night .bar-in{background:rgba(255,255,255,.1)}
+html.night .bar-in i{background:#7FC0A2}
+
+/* ---------- v1.3 收口：分组卡 / 控件统一 ---------- */
+body .card{background:#F6F7F4;border:0;border-radius:16px;padding:15px 16px;
+  box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+body .card+.card,body .card+.blist{margin-top:10px}
+body .card.tappable:active{background:#F0F1EC}
+body .card .row{padding:12px 0}
+body .card .row:first-child{padding-top:1px}
+body .card .row:last-child{padding-bottom:1px}
+body .card .hr{height:1px;background:rgba(18,20,22,.07);margin:0;border:0}
+body .card-title{font-size:11.5px!important;letter-spacing:.6px;color:#6E7478!important;font-weight:600}
+body .pill{font-size:10px;line-height:16px;padding:2px 7px;border-radius:5px;border:0;
+  background:rgba(20,52,42,.075);color:#3C6B57;font-weight:600;letter-spacing:.2px}
+body .pill.red{background:rgba(166,64,43,.085);color:#A6402B}
+body .pill.gold{background:rgba(176,138,72,.14);color:#8A6E3C}
+body .btn{height:47px;font-size:14px;font-weight:600;letter-spacing:.4px;border-radius:12px}
+body .btn.sm{height:41px;font-size:13px;font-weight:600}
+body .lead{width:38px;height:38px;border-radius:11px;background:#E9EBE5;color:#51585B}
+body .lead.gold{background:rgba(176,138,72,.14);color:#A5813C}
+body .lead.gray{background:#E9EBE5;color:#6E7478}
+body .lead svg{width:17px;height:17px}
+body .hint{font-size:11.5px;color:#8A8F92;line-height:1.72;letter-spacing:.15px}
+body .sub{font-size:11.5px;color:#8A8F92}
+body .lt{gap:11px;align-items:center}
+body .card-title svg{width:14px;height:14px;margin-right:7px;opacity:.8;vertical-align:-2px}
+/* 签到步进格 */
+body .dots{gap:7px;margin:13px 0}
+body .dots .d{height:auto;padding:9px 0;border-radius:9px;border:0;
+  background:#E9EBE5;color:#82878B;font-size:10px;font-weight:600;letter-spacing:.1px}
+body .dots .d.on{background:#DCE6DD;color:#10362A;font-weight:700;
+  box-shadow:inset 0 0 0 1px rgba(20,52,42,.14)}
+/* 抽奖卡 */
+body .card.lot{background:#FFFFFF;border:1px solid rgba(18,20,22,.07)}
+body .card.lot.off{background:#F6F7F4;border:0;opacity:.85}
+body .card.lot .lead{background:rgba(176,138,72,.14);color:#A5813C}
+.lot-sub{font-size:11px;color:#8A8F92;padding-top:9px;line-height:1.65;letter-spacing:.15px}
+body .card.lot .lt>div>div:first-child{color:#8A8F92!important;opacity:1!important}
+/* 学习页 */
+body .brand{padding:18px 2px 2px;display:block;background:transparent;border:0}
+body .brand-t{font:700 26px/1.2 'Songti SC','STSong',serif;letter-spacing:.5px}
+body .brand-l{display:none}
+body .brand-s{font-size:11.5px;color:#8A8F92;margin-top:7px;letter-spacing:.2px;line-height:1.7}
+body .mmDue{background:#F6F7F4;border:0;border-left:0;border-radius:14px;padding:13px 15px;
+  font-size:12.5px;color:#3C4145;line-height:1.75;margin-top:12px}
+body .mmDue em{color:#14342A;font-style:normal;font-weight:700;font-size:14px}
+body .mmCard{background:#F6F7F4;border:0;border-radius:16px;box-shadow:none;padding:14px 16px}
+/* 夜间收口 */
+html.night body{background-color:#0E1012;background-image:none}
+html.night .page{color:#E7EAEC}
+html.night body .card,html.night body .mmDue,html.night body .mmCard{background:#1A1E21;border:0}
+html.night body .card.tappable:active{background:#202427}
+html.night body .hr{background:rgba(255,255,255,.08)}
+html.night body .pill{background:rgba(127,192,162,.14);color:#9FD3BA}
+html.night body .pill.red{background:rgba(205,110,88,.16);color:#E0A392}
+html.night body .pill.gold{background:rgba(203,169,107,.16);color:#D8BC86}
+html.night body .lead,html.night body .lead.gray{background:#23272A;color:#B4BABD}
+html.night body .lead.gold{background:rgba(203,169,107,.18);color:#D8BC86}
+html.night body .dots .d{background:#23272A;color:#8A9093}
+html.night body .dots .d.on{background:rgba(127,192,162,.18);color:#BFE3D2}
+html.night body .card.lot{background:#1E2225;border:1px solid rgba(255,255,255,.08)}
+html.night body .card.lot.off{background:#1A1E21;border:0}
+html.night .lot-sub{color:#8A9093}
+html.night body .card-title{color:#8E9396!important}
+html.night body .hint,html.night body .sub,html.night body .brand-s{color:#8A9093}
+html.night body .brand-t{color:#EDEFF1}
+html.night body .mmDue{color:#C7CCCF}
+html.night body .mmDue em{color:#BFE3D2}
+
+/* 学习页卡片收口 */
+body .mmMeta{font-size:11.5px;color:#8A8F92;margin-top:9px;letter-spacing:.15px}
+body .mmBtn{display:flex;gap:8px;justify-content:flex-end;margin-top:13px}
+body .mmBtn button{flex:0 0 auto;height:34px;padding:0 15px;border-radius:9px;font-size:12px;
+  font-weight:600;letter-spacing:.2px;background:transparent;
+  border:1px solid rgba(18,20,22,.14);color:#3C4145;box-shadow:none}
+body .mmBtn button:active{background:rgba(18,20,22,.04)}
+body .mmBtn button.pri{background:#14342A;border-color:#14342A;color:#FDFDFC}
+body .mmBtn button.pri:active{background:#1E4A3A}
+body .mmHead{margin-bottom:2px}
+body .mmName{font-size:14.5px;font-weight:600;letter-spacing:.2px}
+body .mm3>div b{font:700 19px/1.1 'Songti SC','STSong',serif}
+html.night body .mmBtn button{background:transparent;border-color:rgba(255,255,255,.16);color:#C7CCCF}
+html.night body .mmBtn button.pri{background:#2C6A55;border-color:#2C6A55;color:#F2F7F4}
+html.night body .mmMeta{color:#8A9093}
+
+/* 我的页身份头 */
+.meHead{display:flex;align-items:center;gap:13px;padding:0 2px 16px}
+.avatar{width:50px;height:50px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:#14342A;color:#F5F2E8;font:700 19px/1 'Songti SC','STSong',serif;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.avatar.guest{background:#E4E6E0;color:#767C7F;box-shadow:none}
+.meId{min-width:0;flex:1}
+.meName{font-size:14.5px;font-weight:600;color:#15171A;letter-spacing:.2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meSub{font-size:11.5px;color:#8A8F92;margin-top:5px;letter-spacing:.2px}
+body .sheet .hd b{font-size:19px;font-weight:600;letter-spacing:.5px}
+html.night .avatar{background:#2C6A55;color:#EAF3EE}
+html.night .avatar.guest{background:#23272A;color:#8A9093}
+html.night .meName{color:#E8EAEC}
+html.night .meSub{color:#8A9093}
+
+/* 学习卡仪表盘化 */
+body .mm3{display:flex;gap:0;margin-top:15px}
+body .mm3>div{flex:1;min-width:0;background:transparent;border-radius:0;padding:0;text-align:left;
+  display:flex;flex-direction:column}
+body .mm3>div+div{border-left:1px solid rgba(18,20,22,.08);padding-left:15px;margin-left:15px}
+body .mm3 b{font:700 21px/1 'Songti SC','STSong',serif;color:#15171A;
+  letter-spacing:0;font-variant-numeric:tabular-nums}
+body .mm3 b small{font-size:11px;color:#A8ADB1;font-weight:500;letter-spacing:0}
+body .mm3 span{font-size:9.5px;color:#8A8F92;margin-top:7px;letter-spacing:.8px}
+body .mm3>div.hot b{color:#A6402B}
+body .mm3>div.hot{background:transparent}
+body .mmSeg{height:6px;border-radius:3px;overflow:hidden;margin:16px 0 6px;background:rgba(20,52,42,.07)}
+body .mmSegLab{display:flex;justify-content:space-between;font-size:9.5px;color:#A0A5A9;
+  letter-spacing:.2px;gap:8px}
+body .mmSegLab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .mm7{height:34px;margin-top:16px;gap:6px}
+body .mm7 .c u{border-radius:2px;background:#14342A}
+body .mm7 .c u.z{background:#A6402B}
+body .mm7 .c u.e{background:rgba(20,52,42,.12)}
+body .mm7 .c span{font-size:9px;color:#A0A5A9;letter-spacing:.2px}
+body .mm7Lab{font-size:9.5px;color:#A0A5A9;margin-top:5px;text-align:left;letter-spacing:.3px}
+body .mmDet{margin-top:14px;border-top:1px solid rgba(18,20,22,.08);padding-top:4px}
+body .mmDet .row{font-size:12px;color:#4A5054;padding:7px 0;border-bottom:1px solid rgba(18,20,22,.05)}
+body .mmDet .row:last-child{border-bottom:0}
+html.night body .mm3>div+div{border-left-color:rgba(255,255,255,.1)}
+html.night body .mm3 b{color:#E8EAEC}
+html.night body .mm3>div.hot b{color:#E0A392}
+html.night body .mmSeg{background:rgba(255,255,255,.08)}
+html.night body .mm7 .c u{background:#5FA98B}
+html.night body .mm7 .c u.z{background:#C97A5F}
+html.night body .mm7 .c u.e{background:rgba(255,255,255,.12)}
+html.night body .mmDet{border-top-color:rgba(255,255,255,.1)}
+html.night body .mmDet .row{color:#B4BABD;border-bottom-color:rgba(255,255,255,.06)}
+
+/* 未开始态一行式 */
+.mmIdle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+body .mmIdle .mmMeta{margin-top:0}
+body .mmIdle .mmBtn{margin-top:0;gap:0}
+body .mmIdle .mmBtn button{height:32px;padding:0 14px;font-size:12px}
+/* 7 天柱状：等宽细柱，不再横贯 */
+body .mm7 .c u{width:15px;margin:0 auto}
+body .mm7 .c u.e{width:15px}
+
+/* 按钮层级：主实心 / 次浅底 / 三描边 */
+body .btn.tint{background:rgba(20,52,42,.075);color:#14342A;border:0}
+body .btn.tint:active{background:rgba(20,52,42,.12)}
+body .btn.tint.done{background:rgba(20,52,42,.045);color:#8A8F92}
+/* 底栏选中态彻底去底块 */
+body .foot a,body .foot a.on{background:transparent!important;border:0;box-shadow:none}
+/* 夜间：顶栏不透明 + 主按钮压暗 */
+html.night .bar{background:#0D0F11}
+html.night body .btn{background:#25604C;color:#F0F6F2}
+html.night body .btn:active{background:#2E7159}
+html.night body .btn.tint{background:rgba(127,192,162,.14);color:#BFE3D2}
+html.night body .btn.tint.done{background:rgba(255,255,255,.05);color:#7C8285}
+
+/* hero 水印与定位 */
+.hero{position:relative;overflow:hidden}
+.hero-wm{position:absolute;right:-2px;top:2px;font:700 92px/1 'Songti SC','STSong',serif;
+  color:rgba(20,52,42,.05);pointer-events:none;-webkit-user-select:none;user-select:none;
+  letter-spacing:0;z-index:0}
+.hero>*:not(.hero-wm){position:relative;z-index:1}
+html.night .hero-wm{color:rgba(191,227,210,.065)}
 </style>
+
+
+
+
+
+
+
+
 
 
 
@@ -585,7 +880,8 @@ html.night .mmBtn button.pri{background:linear-gradient(180deg,#37674E,#2A5340)}
   <button class="navbtn" id="barBack" onclick="S.backToLib()" hidden aria-label="返回书库"><span id="backIcon"></span></button>
   <div class="seal" id="barSeal">书</div>
   <div class="tt" id="barTitle">法硕一点通<small id="barSub">2027 法硕非法学 · 一站上岸</small></div>
-  <button class="chip" id="verChip" onclick="S.showVer()" title="版本记录">v1.1.1.9</button>
+  <button class="chip" id="verChip" onclick="S.showVer()" title="版本记录"
+    style="border:0;background:transparent;padding:4px 2px;margin-left:auto;font-size:10px;letter-spacing:.4px;color:#A8ADB1">v1.1.1.9</button>
 </header>
 
 <main id="stage">
@@ -628,7 +924,7 @@ html.night .mmBtn button.pri{background:linear-gradient(180deg,#37674E,#2A5340)}
     <div class="a-brand">
       <div class="a-logo">硕</div>
       <div class="a-name">法硕一点通</div>
-      <div class="a-slogan">2027 法硕非法学 · 一个账号三科通用</div>
+      <div class="a-slogan">2027 法硕非法学 · 一个账号七科通用</div>
     </div>
     <div class="a-seg">
       <button id="segPwd" onclick="Auth.setMode('pwd')">密码登录</button>
@@ -638,7 +934,7 @@ html.night .mmBtn button.pri{background:linear-gradient(180deg,#37674E,#2A5340)}
     <div id="authForm"></div>
     <button class="a-primary" id="authPrimary"></button>
     <div class="a-alt" id="authAlt"></div>
-    <div class="a-foot">登录即代表同意<b>一个账号、三科通用</b>：会员、签到、抽奖、邀请、客服与学习进度全部跟账号走，换机不丢进度。</div>
+    <div class="a-foot">登录即代表同意<b>一个账号、七科通用</b>：会员、签到、抽奖、邀请、客服与学习进度全部跟账号走，换机不丢进度。</div>
   </div>
 </div>
 
@@ -647,7 +943,7 @@ html.night .mmBtn button.pri{background:linear-gradient(180deg,#37674E,#2A5340)}
 'use strict';
 /* 版本号单一事实来源：四段 主.次.修.序，每次发布只 +1，严禁跳号；
    所有显示与检测都引用 APP_VER，不再各处写死 */
-var APP_VER='1.2.6.1';
+var APP_VER='1.3.0.0';
 /* 账号库地址：提到最前面定义，页面早期（还读不到后面的代码时）发请求也不会变成 undefined */
 var SB_URL='https://lbykbafnkhwxqtfuaoio.supabase.co';
 var SB_ANON='sb_publishable_Jo6sLcvuEpRQEbMJ6nnOHQ_sxA_U5nL';
@@ -772,6 +1068,14 @@ var BOOKS=[
 /* ---------- 更新日志（最新一条版本号必须等于 APP_VER）---------- */
 var KIND={feat:'新增',fix:'修复',ui:'界面',opt:'优化'};
 var CHANGELOG=[
+  {v:'1.3.0.0',d:'2026-12-23',kind:'ui',sum:'整站视觉重做：白底、宋体大标题、去卡片的书目列表，界面不再一片米黄',items:[
+    '底色从米黄改成近白，卡片与页面之间的层次拉开了，不再糊成一片',
+    '首页重新设计：巨大的宋体书名标题配一个极淡的「法」字水印，下面是连续天数/今日已背/待复习三项数据',
+    '书目从「大卡片 + 打开按钮」改成一行一本书：书脊色块、书名、进度说明、细进度条，右箭头进入，一屏能看全七科',
+    '学习页每科改成仪表盘：待复习 / 今天已背 / 新卡剩 三个数字一组，配分档条与未来七天柱状图；按钮从满宽大按钮收成右上角小按钮',
+    '「我的」页加了身份头（头像 + 邮箱 + 会员状态），卡片说明文字与标签重新排过，签到按钮改成次级样式，与登录按钮分主次',
+    '底栏从悬浮胶囊改成整条通栏，选中项不再有灰色底块',
+    '夜间模式跟着重做：纯黑绿底、暗卡片、压暗的主按钮，切日间/夜间不再出现亮暗交接的色带']},
   {v:'1.2.6.1',d:'2026-12-23',kind:'fix',sum:'夜间模式现在整站生效：书架、我的、学习页一起变暗，不再只有书里变',items:['以前只有打开书之后才是暗的，外面的书架、我的、设置页还是浅色，晚上切过去反而更刺眼；现在外壳整套配了暗色：深墨绿底、低亮文字、暗卡片与暗弹层','顶栏、底部导航、弹层遮罩、客服、签到格、按钮、进度条都跟着变，不会出现一半亮一半暗','「我的 → 显示设置」里的夜间模式改成了开关，一行就能切，并写明是整站与书内一起变','切回日间会立刻恢复，手机顶部状态栏的底色也跟着换','顺带修掉：学习页「未开始」标签在夜间看不清字的问题']},
   {v:'1.2.6.0',d:'2026-12-23',kind:'ui',sum:'整体换了一版观感：首页有今日数据、书卡带进度条，按钮和弹层更细腻',items:['首页顶部改成书名号式的「我的书目」，下面一条金色短线，主次更清楚','新增今日数据条：连续签到天数、今天背了多少、还有多少到期；没有数据时不显示，不会摆一排 0','每本书的卡片底部加了一条细进度条，进度文字不再被挤成两行','按钮、卡片、底栏、弹层统一了材质：按钮按下有轻微回弹，卡片阴影分两层更干净，弹层背景做了毛玻璃','每日签到 7 个格子：已签到的改成墨绿实心，红色只留给真正的警告','学习页提示改成左侧带金色竖线的信息条；各科没开始时显示「未开始」标签，说明压成一行，不再四科重复同一段话']},
   {v:'1.2.5.2',d:'2026-12-23',kind:'fix',sum:'把客服里那条甩不掉的「你好」彻底清掉',items:['原因找到了：以前有一条没发成功的话被存在手机里，而每次重进客服时程序会把它重新排到对话最下面，所以看着像“又自动发了一条”；状态也一直停在「发送中」','现在两小时以前的这类旧消息会直接丢掉，不再显示；两小时以内的保留，并标成「未送达，点此重发」','打开客服面板时也会顺手清一次，不用等下次启动','发出 15 秒还没成功就改显示「未送达」，不会长时间转圈']},
@@ -1306,17 +1610,17 @@ function flushPending(id){
 }
 /* 屏幕最底下那条（网页画不到的高度）由页面底色填满：默认填成底栏颜色，
    底栏就与屏幕底连成一片；抽屉/书内/阅读器各自改成对应底色 */
-var GAPFILL={bar:'#F4F1E7',paper:'#F4F1E7',ink:'#0b0d0c'};
-var GAPFILL_DAY={bar:'#F4F1E7',paper:'#F4F1E7',ink:'#0b0d0c'};
-var GAPFILL_NIGHT={bar:'#14170F',paper:'#14170F',ink:'#0b0d0c'};
+var GAPFILL={bar:'#FDFDFC',paper:'#FDFDFC',ink:'#0b0d0c'};
+var GAPFILL_DAY={bar:'#FDFDFC',paper:'#FDFDFC',ink:'#0b0d0c'};
+var GAPFILL_NIGHT={bar:'#0E1012',paper:'#0E1012',ink:'#0b0d0c'};
 /* 夜间模式：外壳与书内一起切 */
 function applyNight(on){
   on=!!on;
   try{ document.documentElement.classList.toggle('night',on); }catch(e){}
   var m=document.querySelector('meta[name="theme-color"]');
-  if(m){ try{ m.setAttribute('content',on?'#14170F':'#F4F1E7'); }catch(e){} }
-  GAPFILL=on?(GAPFILL_NIGHT||{bar:'#14170F',paper:'#14170F',ink:'#0b0d0c'})
-            :(GAPFILL_DAY||{bar:'#F4F1E7',paper:'#F4F1E7',ink:'#0b0d0c'});
+  if(m){ try{ m.setAttribute('content',on?'#0E1012':'#FDFDFC'); }catch(e){} }
+  GAPFILL=on?(GAPFILL_NIGHT||{bar:'#0E1012',paper:'#0E1012',ink:'#0b0d0c'})
+            :(GAPFILL_DAY||{bar:'#FDFDFC',paper:'#FDFDFC',ink:'#0b0d0c'});
   try{ setGapFill(gapByState()); }catch(e){}
 }
 var PACKPAPER={};
@@ -1416,34 +1720,42 @@ function paintFoot(){ $('foot').innerHTML=footHtml(); }
 
 /* ---------- 渲染 ---------- */
 function libHtml(){
-  var rows=BOOKS.map(function(b){
-    var btn=b.soon? '<button class="go soon" onclick="S.open(\''+b.id+'\')">筹备</button>'
-      :'<button class="go" onclick="S.open(\''+b.id+'\')">打开'+ic('arrow-right')+'</button>';
-    var badge=(ST.lastBook===b.id&&!b.soon)?'<i class="last">上次</i>':'';
-    return '<div class="bk"><i class="spine" style="background:'+b.color+'">'+esc(b.seal)+'</i>'+
-      '<div class="meta"><b>'+esc(b.name)+badge+'</b><span>'+esc(b.desc)+'</span>'+bkProg(b)+'</div>'+btn+'</div>';
-  }).join('');
+  var k=libKpi();
+  var hero='<div class="hero"><i class="hero-wm">法</i><div class="hero-k">LAW · 2027</div>'+
+    '<div class="hero-t">法硕一点通</div>'+
+    '<div class="hero-s">七科背诵与刷题 · 已开放 '+BOOKS.filter(function(x){return !x.soon;}).length+' 科 · 会员全科通用</div>'+
+    (k?('<div class="kpis"><i><b>'+k.days+'</b><span>连续天数</span></i>'+
+        '<i><b>'+k.today+'</b><span>今日已背</span></i>'+
+        '<i><b>'+k.due+'</b><span>待复习</span></i></div>'):'')+
+    '</div>';
   var last=book(ST.lastBook);
-  return '<div class="brand"><div class="brand-t">我的书目</div>'+
-      '<div class="brand-l"></div><div class="brand-s">七科背诵与刷题 · 已开放 '+BOOKS.filter(function(x){return !x.soon;}).length+' 科 · 会员全科通用</div></div>'+
-    todayBar()+rows+
-    (last&&!last.soon?('<div class="card tappable"><div class="row" style="padding:0" onclick="S.open(\''+last.id+'\')"><span style="font-size:12.5px;color:var(--ink3)">继续上次</span><span class="lt" style="gap:7px"><b style="font-size:13.5px">'+esc(last.name)+(ST.lastTab?' · '+esc(ST.lastTab):'')+'</b><span class="chev">'+ic('caret-right')+'</span></span></div></div>'):'')+
-    '<div class="card" style="background:rgba(28,71,53,.06);border-color:transparent">'+
-      '<div style="font-size:12.5px;font-weight:600;color:var(--green)">一个账号，全科通用</div>'+
-      '<div class="hint" style="margin-top:5px">会员、签到、抽奖、邀请、客服在所有科目间通用，无需重复开通。</div></div>';
+  return hero+
+    '<div class="blist">'+BOOKS.map(bkRow).join('')+'</div>'+
+    (last&&!last.soon?('<div class="cont" onclick="S.open(\''+last.id+'\')">继续上次<b>'+esc(last.name)+(ST.lastTab?' · '+esc(ST.lastTab):'')+'</b><span class="ba">'+ic('caret-right')+'</span></div>'):'')+
+    '<div class="foot-note">一个账号全科通用：会员、签到、抽奖、邀请、客服在所有科目间通用，换设备不丢进度。</div>';
 }
-function todayBar(){
-  var cs=ST.cloudStat||{}, today=0, due=0, any=false;
-  for(var k in cs){ if(!cs.hasOwnProperty(k)) continue;
-    var v=cs[k]||{}; if(v.tot){ any=true; }
+function libKpi(){
+  var cs=ST.cloudStat||{}, today=0, due=0, any=false, kk;
+  for(kk in cs){ if(!cs.hasOwnProperty(kk)) continue;
+    var v=cs[kk]||{}; if(v.tot) any=true;
     today+=Number(v.today||0); due+=Number(v.due||0);
   }
-  var days=Number(ST.signDays||0);
-  if(!any && !today && !due) return '';
-  return '<div class="today">'+
-    '<div class="cell"><b>'+days+'</b><span>连续天数</span></div><div class="sep"></div>'+
-    '<div class="cell"><b>'+today+'</b><span>今日已背</span></div><div class="sep"></div>'+
-    '<div class="cell"><b>'+due+'</b><span>待复习</span></div></div>';
+  if(!any&&!today&&!due) return null;
+  return {days:Number(ST.signDays||0)||0, today:today, due:due};
+}
+function bkRow(b){
+  var cs=(ST.cloudStat&&ST.cloudStat[b.id])||null;
+  var soon=!!b.soon, sub=esc(b.desc), pct=-1;
+  if(cs&&cs.tot){
+    pct=Math.max(0,Math.min(100,Math.round((cs.mastered||0)/cs.tot*100)));
+    sub='已背 '+cs.recite+' / '+cs.tot+(cs.due?(' · 待复习 '+cs.due):'')+(cs.today?(' · 今天已背 '+cs.today):'');
+  }
+  var tag=(ST.lastBook===b.id&&!soon)?'<em class="btag">上次</em>':'';
+  var right=soon?'<span class="bsoon">筹备</span>':'<span class="ba">'+ic('caret-right')+'</span>';
+  return '<div class="brow"'+(soon?'':' onclick="S.open(\''+b.id+'\')"')+'>'+
+    '<i class="bs" style="background:'+b.color+'">'+esc(b.seal)+'</i>'+
+    '<div class="bm"><div class="bn">'+esc(b.name)+tag+'</div><div class="bmeta">'+sub+'</div>'+
+    (pct>=0?'<div class="bline"><i style="width:'+pct+'%"></i></div>':'')+'</div>'+right+'</div>';
 }
 function bkProg(b){
   var cs=(ST.cloudStat&&ST.cloudStat[b.id])||null;
@@ -1584,8 +1896,8 @@ function mmCard(b,d){
   if(!d||!d.has){
     return '<div class="card"><div class="mmHead"><span class="mmName"><i class="mmDot" style="background:'+b.color+'"></i>'+esc(b.name)+'</span>'+
       '<span class="tag-mute">未开始</span></div>'+
-      '<div class="hint" style="margin-top:9px;font-size:11px">'+(b.id==='en'?'共 '+(b.tot||'')+' 张卡':'共 '+(b.tot||'')+' 个考点')+' · 背两张就开始按到期 / 新卡 / 掌握度出统计</div>'+
-      '<div class="mmBtn" style="margin-top:10px"><button class="pri" onclick="S.open(\''+b.id+'\',\''+tab+'\')">'+goName+'</button></div></div>';
+      '<div class="mmIdle"><span class="mmMeta">共 '+(b.tot||'')+(b.id==='en'?' 张卡':' 个考点')+'</span>'+
+      '<span class="mmBtn" style="margin-top:0"><button class="pri" onclick="S.open(\''+b.id+'\',\''+tab+'\')">'+goName+'</button></span></div></div>';
   }
   var has0=0,i2; for(i2=1;i2<d.buckets.length;i2++) has0+=d.buckets[i2];
   /* 今天确实动过（有作答记录）就不算“还没开始背”，只是还没条目进背诵排期 */
@@ -1593,7 +1905,7 @@ function mmCard(b,d){
   if((!d.learned || !has0) && !acted){
     return '<div class="card"><div class="mmHead"><span class="mmName"><i class="mmDot" style="background:'+b.color+'"></i>'+esc(b.name)+'</span>'+
       '<span class="mmPct">共 '+d.tot+(b.id==='en'?' 张':' 个考点')+'</span></div>'+
-      '<div class="mmDue" style="margin:10px 0 0;border-left-width:2px">还没开始背。'+(b.id==='en'?('今天可以推 '+d.newLeft+' 张新卡'):('今天计划 '+(d.newQuota||0)+' 条，到期复习优先'))+'。</div>'+
+      '<div class="mmMeta">还没开始背 · '+(b.id==='en'?('今天可以推 '+d.newLeft+' 张新卡'):('今天计划 '+(d.newQuota||0)+' 条'))+'</div>'+
       '<div class="mmBtn"><button class="pri" onclick="S.open(\''+b.id+'\',\''+tab+'\')">'+goName+'</button></div></div>';
   }
   var sum=0,i; for(i=1;i<d.buckets.length;i++) sum+=d.buckets[i];
@@ -1630,18 +1942,10 @@ function mmCard(b,d){
     '<div class="mmSegLab"><span>'+(sum?(b.id==='en'?('没背 '+d.buckets[0]+' 张'):('没背 '+Math.max(0,(d.ents||0)-sum)+' 条')):(acted?('共 '+d.tot+(b.id==='en'?' 张':' 个考点')+'，都还没进排期'):(b.id==='en'?('没背 '+d.buckets[0]+' 张'):('没背 '+Math.max(0,(d.ents||0))+' 条'))))+'</span>'+
       '<span>'+(sum?('背过 '+sum+(b.id==='en'?' 张':' 条')):(acted?'':'还没背过'))+'</span>'+
       '<span>'+(sum?('最牢 '+d.lab[top]+' '+d.buckets[top]):'')+'</span></div>'+
-    '<div class="mmAct" style="margin-top:9px">'+(b.id==='en'
-        ? ((d.todayN?('<span>今天背 <b>'+d.todayN+'</b> 张</span>'):'')+
-           (d.acc!=null?('<span class="ok">近两周正确率 <b>'+d.acc+'%</b></span>'):'')+
-           (d.streak?('<span>连着 <b>'+d.streak+'</b> 天</span>'):''))
-        : ((d.todayN?('<span>今天判了 <b>'+d.todayN+'</b> 次</span>'):'')+
-           (d.acc!=null?('<span class="'+(d.acc>=60?'ok':'no')+'">今日正确率 <b>'+d.acc+'%</b></span>'):'')+
-           (d.acc14!=null?('<span>近两周 <b>'+d.acc14+'%</b></span>'):'')+
-           (d.streak?('<span>连着 <b>'+d.streak+'</b> 天</span>'):'')))+'</div>'+
     ((sum||!acted)?'':'<div class="hint" style="margin-top:6px">还没进背诵排期；点进去背两张就开始分档。</div>')+
     '<div class="mm7">'+bars+'</div>'+
     '<div class="mm7Lab">未来 7 天要复习的量'+(d.due7[0]?'（今天 '+d.due7[0]+' 项已到期）':'')+'</div>'+
-    '<div class="mmDue">'+(d.dueNow?('有 <em>'+d.dueNow+'</em> 项到期，先清掉这些再上新卡。'):('没有到期的，今天可以推 <em>'+d.newLeft+'</em> 张新卡。'))+'</div>'+
+    ''+
     '<div class="mmBtn"><button class="pri" onclick="S.open(\''+b.id+'\',\''+tab+'\')">'+goName+'</button>'+
       '<button onclick="S.mmDet(\''+b.id+'\')">看明细</button></div>'+
     '<div class="mmDet'+open+'" id="mmDet-'+b.id+'">'+mmDetHtml(b,d)+extra+'</div>'+
@@ -1653,7 +1957,7 @@ function studyHtml(){
   var dueAll=0,newAll=0,hasAny=false;
   rows.forEach(function(r){ if(r.d&&r.d.has){ hasAny=true; dueAll+=r.d.dueNow; newAll+=Math.max(0,r.d.newLeft); } });
   var tip;
-  if(!hasAny) tip='还没取到账号里的进度，进任意一科背两张，这里就开始按墨墨口径统计。';
+  if(!hasAny) tip='还没同步到账号进度，进任意一科背两张，这里就开始统计。';
   else if(dueAll>0) tip=BOOKS.length+' 科一共 <em>'+dueAll+'</em> 项到期：先把到期的清掉'+(newAll>0?'，清完再推新卡':'')+'。到期没清就不加新的。';
   else if(newAll>0) tip='今天没有到期的，可以推 <em>'+newAll+'</em> 张新卡。';
   else tip='今天没有到期的，新卡配额也用完了，休息也行。';
@@ -1676,7 +1980,8 @@ function render(){
   $('reader').classList.remove('on');
   $('lib').style.display='';
   $('lib').innerHTML=(ST.view==='study')?studyHtml():libHtml();
-  if(ST.view==='study'){ $('barSeal').textContent='学'; $('barTitle').innerHTML='法硕一点通<small>七科学习看板</small>'; }
+  if(ST.view==='study'){ $('barSeal').textContent='学'; }
+  $('barTitle').hidden=true;
 }
 
 /* ---------- 路由（顶层 hash 为唯一事实来源）----------
@@ -1939,11 +2244,11 @@ function meHtml(){
   var accountCard = authOk()
     ? '<div class="card"><div class="row" style="padding:0"><span class="card-title">'+ic('shield-check')+'账号</span>'+
       '<span class="pill">已登录 · 同步中</span></div>'+
-      '<div class="row" style="margin-top:7px"><span>邮箱</span><b style="font-size:12px;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(AUTH.email||AUTH.uid)+'</b></div>'+
-      '<button class="btn ghost sm" onclick="shellSignOut()">退出登录</button></div>'
+      '<div class="hint" style="margin-top:8px">进度与会员已跟这个账号绑定，换设备登录同一邮箱即可接着背。</div>'+
+      '<button class="btn ghost sm" style="margin-top:2px" onclick="shellSignOut()">退出登录</button></div>'
     : '<div class="card"><div class="row" style="padding:0"><span class="card-title">'+ic('shield-check')+'账号</span>'+
       '<span class="pill red">访客模式</span></div>'+
-      '<div class="hint" style="margin-top:6px">登录后三科进度自动存进账号，换设备、重装都不丢；一个账号三科通用。</div>'+
+      '<div class="hint" style="margin-top:6px">登录后七科进度自动存进账号，换设备、重装都不丢；一个账号全科通用。</div>'+
       '<button class="btn" onclick="Auth.open()">登录 / 注册</button></div>';
   var vipCard = authOk()
     ? '<div class="card"><div class="row" style="padding:0"><span class="card-title">'+ic('crown')+'会员</span>'+
@@ -1959,29 +2264,33 @@ function meHtml(){
       '<span class="pill red">需登录</span></div>'+
       '<div class="hint" style="margin-top:6px">会员跟着账号走，全科通用。登录后自动显示你账号的有效期，换设备也不会丢。</div>'+
       '<button class="btn ghost sm" onclick="S.openSheet(\'buy\')">会员包含什么 · 如何开通</button></div>';
-  return accountCard + vipCard +
+  var meHead='<div class="meHead"><div class="avatar'+(authOk()?'':' guest')+'">'+
+      (authOk()?esc((AUTH.email||'我').slice(0,1).toUpperCase()):'访')+'</div>'+
+      '<div class="meId"><div class="meName">'+(authOk()?esc(AUTH.email||AUTH.uid):'访客模式 · 未登录')+'</div>'+
+      '<div class="meSub">'+(days>0?('会员 · 还剩 '+days+' 天'):(authOk()?'未开通会员':'登录后可开通会员'))+'</div></div></div>';
+  return meHead + accountCard + vipCard +
 
     '<div class="card"><div class="row" style="padding:0"><span class="card-title">'+ic('calendar-check')+'每日签到</span>'+
     '<span class="sub" style="padding:0">'+(ST.signDays>=7?'已满 7 天 · 送 3 天会员':'连续签到 '+ST.signDays+' 天 · 还差 '+(7-ST.signDays)+' 天满 7')+'</span></div>'+
     signDots()+
-    '<button class="btn '+(ST.signedDate===today()?'ghost':'')+'" onclick="S.sign()">'+
+    '<button class="btn tint'+(ST.signedDate===today()?' done':'')+'" onclick="S.sign()">'+
       (ST.signedDate===today()?'今天已签到 · 明天再来':'今天签到 +1 次抽奖')+'</button></div>'+
 
     (actOn()
-    ? '<div class="card lot tappable" style="background:linear-gradient(140deg,#23513C,#1B4231);border-color:rgba(255,255,255,.1);color:#EFE7D4" onclick="S.openSheet(\'lottery\')">'+
+    ? '<div class="card lot tappable" onclick="S.openSheet(\'lottery\')">'+
       '<div class="row" style="padding:0"><div class="lt"><span class="lead" style="background:rgba(212,184,124,.2);color:var(--gold2)">'+ic('trophy')+'</span>'+
       '<div><div style="font-size:10.5px;opacity:.75;letter-spacing:.5px">每日一抽</div>'+
       '<div style="font-size:15px;font-weight:700;padding-top:3px">转盘 · 抽会员</div></div></div>'+
       '<div style="text-align:right"><div style="font-size:24px;line-height:1;font-weight:700;color:var(--gold2)">'+pools().total+'</div>'+
       '<div style="font-size:10px;opacity:.7;margin-top:3px">次机会</div></div></div>'+
-      '<div style="font-size:11px;color:#D3CAB2;padding-top:9px;line-height:1.6">'+poolLine()+'</div></div>'
-    : '<div class="card lot tappable" style="background:linear-gradient(140deg,#6E6A5E,#837D6C);border-color:rgba(255,255,255,.08);color:#F1EBDB" onclick="S.tipOff()">'+
+      '<div class="lot-sub">'+poolLine()+'</div></div>'
+    : '<div class="card lot tappable off" onclick="S.tipOff()">'+
       '<div class="row" style="padding:0"><div class="lt"><span class="lead" style="background:rgba(255,255,255,.14);color:#EDE6D2">'+ic('trophy')+'</span>'+
       '<div><div style="font-size:10.5px;opacity:.75">每日一抽 · 已关闭</div>'+
       '<div style="font-size:15px;font-weight:700;padding-top:3px">转盘 · 抽会员</div></div></div>'+
       '<div style="text-align:right"><div style="font-size:22px;line-height:1;font-weight:700;opacity:.7">—</div>'+
       '<div style="font-size:10px;opacity:.7;margin-top:3px">暂停中</div></div></div>'+
-      '<div style="font-size:11px;color:#EDE6D2;padding-top:9px;line-height:1.6">'+esc(ST.act.off||'活动暂时关闭，已经抽到的不会收回')+'</div></div>')+
+      '<div class="lot-sub">'+esc(ST.act.off||'活动暂时关闭，已经抽到的不会收回')+'</div></div>')+
 
     '<div class="card tappable" onclick="S.openSheet(\'invite\')"><div class="row" style="padding:0">'+
       '<span class="lt"><span class="lead gold">'+ic('gift')+'</span><span><b style="font-size:13.5px">邀请有礼</b>'+
