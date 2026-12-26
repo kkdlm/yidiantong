@@ -2618,6 +2618,114 @@ body.sheet-open .nav{transform:translateX(-50%) translateY(calc(115% + env(safe-
     <p class="sp-status" id="spStatus">正在打开…<span class="sp-pct" id="spPct"></span></p>
   </div>
 </div>
+<script id="ydt-practice-core">
+/* 法硕一点通 · 统一练习内核 v1.1
+ * 唯一实现：抽题（按日期固定）、连练、结算、错题本。
+ * 各科只做两件事：register(科目, 适配器) + 调用本内核。
+ * 持久化可插拔：默认写统一键 yidiantong.practice.v1.<科目>.{daily,wrong}；
+ * 若科目已有参与云端同步的进度对象（如法制史/政治存在 S 里），传 wrong:{get,set} 即继续走原通道，逻辑仍只有这一份。
+ */
+(function(){
+  if(window.YDTPractice && window.YDTPractice.v==='v1.1') return;
+  var V='v1.1', NS='v1', REG={};
+
+  function k(subj,part){ return 'yidiantong.practice.'+NS+'.'+subj+(part?'.'+part:''); }
+  function rd(key,def){ try{ var s=localStorage.getItem(key); return s?JSON.parse(s):def; }catch(e){ return def; } }
+  function wr(key,val){ try{ localStorage.setItem(key,JSON.stringify(val)); }catch(e){} }
+  function pad(n){ return n<10?('0'+n):(''+n); }
+  function date(ts){ var d=ts?new Date(ts):new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function dayGap(a,b){ var x=a.split('-'), y=b.split('-'); return Math.round((new Date(+y[0],+y[1]-1,+y[2])-new Date(+x[0],+x[1]-1,+x[2]))/86400000); }
+  function hash(str){ var h=1779033703^str.length; for(var i=0;i<str.length;i++){ h=Math.imul(h^str.charCodeAt(i),3432918353); h=(h<<13)|(h>>>19); } return h>>>0; }
+  function rng(seed){ return function(){ seed=(seed+0x6D2B79F5)|0; var t=Math.imul(seed^(seed>>>15),1|seed); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
+
+  function reg(subj,cfg){ REG[subj]=cfg||{}; }
+  function cfg(subj){ return REG[subj]||{}; }
+  function all(subj){ var c=cfg(subj); return (c.all?c.all():[])||[]; }
+  function uid(subj,q){ var c=cfg(subj); return c.id?c.id(q):q.id; }
+
+  /* 按日期固定抽题：同一天同一科目同一套；支持 filter 与 key（同题干去重） */
+  function pickIdxByDate(subj,list,n,opts){
+    opts=opts||{}; list=list||[];
+    var seed=hash(subj+'-daily-'+date()), r=rng(seed);
+    var idx=list.map(function(_,i){ return i; });
+    for(var i=idx.length-1;i>0;i--){ var j=Math.floor(r()*(i+1)); var t=idx[i]; idx[i]=idx[j]; idx[j]=t; }
+    var out=[], seen={}, lim=Math.min(n||10,idx.length);
+    for(var p=0;p<idx.length && out.length<lim;p++){
+      var i2=idx[p], q=list[i2];
+      if(!q) continue;
+      if(opts.filter && !opts.filter(q,i2)) continue;
+      if(opts.key){ var kk=opts.key(q); if(kk){ if(seen[kk]) continue; seen[kk]=1; } }
+      out.push(i2);
+    }
+    return out;
+  }
+  function pick(subj,n,opts){
+    var list=all(subj);
+    return pickIdxByDate(subj,list,n,opts).map(function(i){ return list[i]; });
+  }
+
+  /* 真随机洗牌（快答/随机练习用，与按日期固定的每日一练区分） */
+  function shuffle(a){
+    a=a||[]; var r=rng((Date.now()^(Math.random()*4294967296))>>>0);
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(r()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+
+  /* 连练：昨天做过则 +1，断签归 1，同日重做不叠加 */
+  function streak(lastDate,prevSeq,today){
+    today=today||date();
+    if(!lastDate) return 1;
+    return dayGap(lastDate,today)===1 ? (Number(prevSeq||0)+1) : 1;
+  }
+
+  /* 持久化：有适配器走原通道（如云端同步的 S），否则用统一键 */
+  function dailyGet(subj){ var c=cfg(subj); if(c.daily&&c.daily.get) return c.daily.get(); return rd(k(subj,'daily'),null); }
+  function dailySet(subj,o){ var c=cfg(subj); if(c.daily&&c.daily.set){ c.daily.set(o); return; } wr(k(subj,'daily'),o); }
+  function wrongGet(subj){ var c=cfg(subj); if(c.wrong&&c.wrong.get) return c.wrong.get()||[]; var a=rd(k(subj,'wrong'),[]); return Array.isArray(a)?a:[]; }
+  function wrongSet(subj,arr){ var c=cfg(subj); if(c.wrong&&c.wrong.set){ c.wrong.set((arr||[]).slice()); return; } wr(k(subj,'wrong'),(arr||[]).slice()); }
+
+  function today(subj){ var s=dailyGet(subj); return (s&&s.date===date())?s:null; }
+  function streakNow(subj){ var s=dailyGet(subj); if(!s||!s.date) return 0; var g=dayGap(s.date,date()); return (g===0||g===1)?(s.streak||0):0; }
+
+  function report(subj,rec){
+    var d=dailyGet(subj)||{}, t=date(), st;
+    if(d.date===t) st=d.streak||1;
+    else st=streak(d.date,d.streak,t);
+    var out={date:t,right:rec.right||0,wrong:rec.wrong||0,n:rec.n||0,streak:st,best:Math.max(d.best||0,rec.right||0),at:Date.now()};
+    if(rec.spent) out.spent=rec.spent;
+    dailySet(subj,out); return out;
+  }
+
+  function wrong(subj){ return wrongGet(subj); }
+  function setWrong(subj,arr){ wrongSet(subj,arr); }
+  function addWrong(subj,id){ var a=wrongGet(subj); if(a.indexOf(id)<0){ a.push(id); wrongSet(subj,a); } return a.length; }
+  function dropWrong(subj,id){ var a=wrongGet(subj).filter(function(x){ return x!==id; }); wrongSet(subj,a); return a.length; }
+  function hasWrong(subj,id){ return wrongGet(subj).indexOf(id)>=0; }
+
+  /* 旧存储键一次性搬运，搬完打标，不重复搬、不丢老数据 */
+  function migrate(subj,oldKey){
+    if(rd(k(subj,'mig'),false)) return false;
+    var old=rd(oldKey,null);
+    if(Array.isArray(old)&&old.length){
+      var a=wrongGet(subj);
+      old.forEach(function(x){ if(a.indexOf(x)<0) a.push(x); });
+      wrongSet(subj,a);
+    }
+    wr(k(subj,'mig'),true); return true;
+  }
+  function migrateDaily(subj,oldKey){
+    if(dailyGet(subj)) return false;
+    var old=rd(oldKey,null);
+    if(old&&old.date){ dailySet(subj,old); return true; }
+    return false;
+  }
+
+  window.YDTPractice={v:V,reg:reg,pick:pick,pickIdxByDate:pickIdxByDate,shuffle:shuffle,streak:streak,
+    today:today,streakNow:streakNow,report:report,
+    wrong:wrong,setWrong:setWrong,addWrong:addWrong,dropWrong:dropWrong,hasWrong:hasWrong,
+    migrate:migrate,migrateDaily:migrateDaily,all:all,uid:uid,date:date,hash:hash,rng:rng,key:k};
+})();
+</script>
 <script>
 /* ---------- 启动屏控制器（进度按真实阶段推进，不依赖主脚本） ---------- */
 (function setupSplash(){
@@ -3264,6 +3372,13 @@ function renderHome(){
   renderPace();
 }
 
+/* ========== 统一练习内核：法制史只登记适配器（错题仍写 S.qwrong，多端同步不变） ========== */
+YDTPractice.reg('fz',{
+  all:function(){ return (typeof REALQ!=='undefined'?REALQ:[]); },
+  id:function(q){ return q.id; }, stem:function(q){ return q.stem; },
+  opts:function(q){ return q.opts; }, ans:function(q){ return q.ans; }, type:function(q){ return q.type; },
+  wrong:{ get:function(){ return (S.qwrong||[]); }, set:function(a){ S.qwrong=a; if(typeof save==='function') save(); } }
+});
 /* ================= 每日一练（4.5.0-p6） ================= */
 const DQ_N=10;
 var DQ={sel:[], revealed:false, ok:false};
@@ -3271,22 +3386,11 @@ function dqToday(){ return ckToday(); }
 function dqStore(){ return (S.daily && S.daily.d===dqToday())? S.daily : null; }
 function dqMake(){
   const day=dqToday();
-  const pool=(typeof REALQ!=='undefined'?REALQ:[]).filter(function(q){
-    return q && q.stem && Array.isArray(q.opts) && q.opts.length>=4 && q.ans && q.ans.length && q.ans.join('').length<=4;
-  });
-  let seed=0; const sd='fz'+day;
-  for(let i=0;i<sd.length;i++) seed=(seed*131+sd.charCodeAt(i))>>>0;
-  const rnd=function(){ seed=(seed*1103515245+12345)>>>0; return seed/4294967296; };
-  const ids=[], used={}, stems={}; let guard=0;
-  while(ids.length<DQ_N && ids.length<pool.length && guard<600){
-    guard++;
-    const k=Math.floor(rnd()*pool.length);
-    if(used[k]) continue;
-    const qx=pool[k];
-    const sk=String(qx.stem||'').replace(/\s/g,'').slice(0,26);
-    if(stems[sk]) continue;
-    used[k]=1; stems[sk]=1; ids.push(REALQ.indexOf(qx));
-  }
+  const pool=(typeof REALQ!=='undefined'?REALQ:[]);
+  const ids=YDTPractice.pickIdxByDate('fz',pool,DQ_N,{
+    filter:function(q){ return q && q.stem && Array.isArray(q.opts) && q.opts.length>=4 && q.ans && q.ans.length && q.ans.join('').length<=4; },
+    key:function(q){ return String(q.stem||'').replace(/\s/g,'').slice(0,26); }
+  }).map(function(i){ return REALQ.indexOf(pool[i]); });
   S.daily={d:day, ids:ids, i:0, right:0, wrong:[], done:false, at:0, spent:0};
   save();
   return S.daily;
@@ -3345,10 +3449,7 @@ function dqJudge(){
   if(ok) st.right++;
   else{
     if(st.wrong.indexOf(q.id)<0) st.wrong.push(q.id);
-    try{
-      S.qwrong=S.qwrong||[];
-      if(q.id && S.qwrong.indexOf(q.id)<0) S.qwrong.push(q.id);
-    }catch(e){}
+    if(q.id) YDTPractice.addWrong('fz',q.id);
   }
   save();
   q.opts.forEach(function(t,i){
@@ -3371,8 +3472,7 @@ function dqFinish(){
   const st=dqStore(); if(!st||st.done) { dqResult(); return; }
   st.done=true;
   st.spent=st.at? Math.max(1,Math.round((Date.now()-st.at)/1000)) : 0;
-  const gap=S.dailyLast? ckDiff(S.dailyLast, dqToday()) : 99;
-  S.dailySeq=(gap===1)?(Number(S.dailySeq||0)+1):1;
+  S.dailySeq=YDTPractice.streak(S.dailyLast, S.dailySeq, dqToday());
   S.dailyLast=dqToday();
   save();
   dqResult();
@@ -3462,11 +3562,7 @@ function renderExamBar(){
 /* 60 秒快答：只抽单选题，点一下就判，60 秒结算 */
 const KQ_S=60;
 let KQ={i:0,right:0,wrong:0,pool:[],sel:[],rev:false,t0:0,timer:null,done:false};
-function kqShuffle(a){
-  var seed=(Math.random()*4294967296)>>>0;
-  for(var i=a.length-1;i>0;i--){ seed=(seed*1103515245+12345)>>>0; var j=seed%(i+1); var t=a[i]; a[i]=a[j]; a[j]=t; }
-  return a;
-}
+function kqShuffle(a){ return YDTPractice.shuffle(a||[]); }
 function kqPool(){
   var ok=REALQ.filter(function(q){
     return q && q.stem && Array.isArray(q.opts) && q.opts.length>=4
