@@ -14,7 +14,7 @@
 */
 
 var SHELL = 'ydt-shell-v3';
-var PACKS = 'ydt-packs-v3';
+var PACKS = 'ydt-packs-v4';
 
 self.addEventListener('install', function () {
   self.skipWaiting();
