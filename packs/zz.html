@@ -1206,15 +1206,15 @@ html[data-theme="night"] mark.hl{background:#8a6d2f;color:#fff}
 </div>
 
 <script id="ydt-practice-core">
-/* 法硕一点通 · 统一练习内核 v1.1
+/* 法硕一点通 · 统一练习内核 v1.2
  * 唯一实现：抽题（按日期固定）、连练、结算、错题本。
- * 各科只做两件事：register(科目, 适配器) + 调用本内核。
+ * 各科只做两件事：register(科目, 适配器) + 调用本内核（入口卡也由内核统一渲染）。
  * 持久化可插拔：默认写统一键 yidiantong.practice.v1.<科目>.{daily,wrong}；
  * 若科目已有参与云端同步的进度对象（如法制史/政治存在 S 里），传 wrong:{get,set} 即继续走原通道，逻辑仍只有这一份。
  */
 (function(){
-  if(window.YDTPractice && window.YDTPractice.v==='v1.1') return;
-  var V='v1.1', NS='v1', REG={};
+  if(window.YDTPractice && window.YDTPractice.v==='v1.2') return;
+  var V='v1.2', NS='v1', REG={};
 
   function k(subj,part){ return 'yidiantong.practice.'+NS+'.'+subj+(part?'.'+part:''); }
   function rd(key,def){ try{ var s=localStorage.getItem(key); return s?JSON.parse(s):def; }catch(e){ return def; } }
@@ -1256,6 +1256,50 @@ html[data-theme="night"] mark.hl{background:#8a6d2f;color:#fff}
     a=a||[]; var r=rng((Date.now()^(Math.random()*4294967296))>>>0);
     for(var i=a.length-1;i>0;i--){ var j=Math.floor(r()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
     return a;
+  }
+
+
+  /* ===== 统一入口卡：三科同一套结构、同一套样式，只换文案与强调色 ===== */
+  var CARD_CSS='.ydt-dq{margin:0}'
+   +'.ydt-dq-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;'
+   +'background:var(--ydt-card-bg,var(--card,var(--paper2,#fff)));border:1px solid var(--ydt-line,var(--line,rgba(30,26,20,.12)));'
+   +'border-radius:16px;padding:14px 15px;cursor:pointer;-webkit-tap-highlight-color:transparent;'
+   +'box-shadow:0 1px 2px rgba(30,26,20,.045);transition:transform .12s ease}'
+   +'.ydt-dq-card:active{transform:scale(.994)}'
+   +'.ydt-dq-badge{flex:0 0 auto;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;'
+   +'font-size:15px;font-weight:600;letter-spacing:1px;color:#fff;background:var(--ydt-accent,var(--red,#2E5344))}'
+   +'.ydt-dq-main{flex:1 1 auto;min-width:0;display:block}'
+   +'.ydt-dq-main b{display:block;font-size:16px;font-weight:600;letter-spacing:.4px;color:var(--ydt-ink,var(--ink,#1b1b1b))}'
+   +'.ydt-dq-main em{display:block;font-style:normal;font-size:12.5px;line-height:1.45;margin-top:4px;'
+   +'color:var(--ydt-sub,var(--ink3,#7a7365));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+   +'.ydt-dq-go{flex:0 0 auto;font-size:13.5px;font-weight:600;color:var(--ydt-accent,var(--red,#2E5344));white-space:nowrap}'
+   +'.ydt-dq-streak{margin:7px 2px 0;font-size:12px;color:var(--ydt-sub,var(--ink3,#7a7365))}';
+
+  function ensureCss(){
+    try{
+      if(document.getElementById('ydt-practice-css')) return;
+      var st=document.createElement('style'); st.id='ydt-practice-css'; st.textContent=CARD_CSS;
+      (document.head||document.documentElement).appendChild(st);
+    }catch(e){}
+  }
+  function esc(s){
+    return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+      return c==='&'?'&amp;':(c==='<'?'&lt;':(c==='>'?'&gt;':'&quot;'));
+    });
+  }
+  /* o = {subj,title,desc,go,onclick,seq,badge,accent} */
+  function cardHTML(o){
+    o=o||{}; ensureCss();
+    var seq=Number(o.seq||0);
+    var sty=o.accent?(' style="--ydt-accent:'+esc(o.accent)+'"'):'';
+    return '<div class="ydt-dq" data-subj="'+esc(o.subj||'')+'"'+sty+'>'
+      +'<button class="ydt-dq-card" type="button"'+(o.onclick?' onclick="'+o.onclick+'"':'')+'>'
+        +'<span class="ydt-dq-badge">'+esc(o.badge||'练')+'</span>'
+        +'<span class="ydt-dq-main"><b>'+esc(o.title||'每日一练')+'</b><em>'+esc(o.desc||'')+'</em></span>'
+        +'<span class="ydt-dq-go">'+esc(o.go||'开始')+' ›</span>'
+      +'</button>'
+      +(seq>1?('<div class="ydt-dq-streak">已连续完成 '+seq+' 天</div>'):'')
+      +'</div>';
   }
 
   /* 连练：昨天做过则 +1，断签归 1，同日重做不叠加 */
@@ -1307,7 +1351,7 @@ html[data-theme="night"] mark.hl{background:#8a6d2f;color:#fff}
     return false;
   }
 
-  window.YDTPractice={v:V,reg:reg,pick:pick,pickIdxByDate:pickIdxByDate,shuffle:shuffle,streak:streak,
+  window.YDTPractice={v:V,card:cardHTML,esc:esc,reg:reg,pick:pick,pickIdxByDate:pickIdxByDate,shuffle:shuffle,streak:streak,
     today:today,streakNow:streakNow,report:report,
     wrong:wrong,setWrong:setWrong,addWrong:addWrong,dropWrong:dropWrong,hasWrong:hasWrong,
     migrate:migrate,migrateDaily:migrateDaily,all:all,uid:uid,date:date,hash:hash,rng:rng,key:k};
@@ -2731,7 +2775,10 @@ function renderQuizSetup(){
       ${chip('年份','year','year',[['all','全部']].concat(years.map(y=>[String(y),String(y)])))}
     </div>
     <div class="quiz-setup">
-      <button class="opt" style="border-color:rgba(168,57,47,.35);background:var(--red-soft,var(--card))" onclick="startDaily()"><span><b>每日一练</b><small>${(function(){const dt=dailyToday();return dt?('今日已完成 '+dt.right+'/'+dt.n+' · 连练 '+dt.streak+' 天 · 点此重做同一套'):('每天 '+DAILY_N+' 题 · 按日期固定一套 · 答错自动进错题本');})()}</small></span><span class="n">${(function(){const dt=dailyToday();return dt?dt.right+'/'+dt.n:'开始';})()}</span></button>
+      ${(function(){const dt=dailyToday();
+        return YDTPractice.card({subj:'zz',go:dt?(dt.right+'/'+dt.n):'开始',onclick:'startDaily()',seq:dt?dt.streak:0,
+          desc:dt?('今日已完成 '+dt.right+'/'+dt.n+' · 连练 '+dt.streak+' 天 · 点此重做同一套'):('每天 '+DAILY_N+' 题 · 按日期固定一套 · 答错自动进错题本')});
+      })()}
       <button class="opt" onclick="startRealQuiz('filtered')"><span><b>开始练习</b><small>按当前筛选条件顺序作答</small></span><span class="n">${n}</span></button>
       <button class="opt" onclick="startRealQuiz('random')"><span><b>随机抽题</b><small>打乱当前筛选题目顺序</small></span><span class="n">${n}</span></button>
       <button class="opt" onclick="startQuick10()"><span><b>快速 10 题</b><small>从全部题库随机抽 10 题</small></span><span class="n">10</span></button>
