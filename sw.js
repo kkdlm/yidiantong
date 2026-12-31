@@ -13,8 +13,8 @@
    页面侧配合：controllerchange 时自动重载一次；refreshApp 时发 purge-packs 让大包也更新。
 */
 
-var SHELL = 'ydt-shell-v6';
-var PACKS = 'ydt-packs-v7';
+var SHELL = 'ydt-shell-v7';
+var PACKS = 'ydt-packs-v8';
 
 self.addEventListener('install', function () {
   self.skipWaiting();

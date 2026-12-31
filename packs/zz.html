@@ -1214,7 +1214,7 @@ html[data-theme="night"] mark.hl{background:#8a6d2f;color:#fff}
  */
 (function(){
   if(window.YDTPractice && window.YDTPractice.v==='v1.4') return;
-  var V='v1.6', NS='v1', REG={};
+  var V='v1.7', NS='v1', REG={};
 
   function k(subj,part){ return 'yidiantong.practice.'+NS+'.'+subj+(part?'.'+part:''); }
   function rd(key,def){ try{ var s=localStorage.getItem(key); return s?JSON.parse(s):def; }catch(e){ return def; } }
@@ -1508,6 +1508,71 @@ html[data-theme="night"] mark.hl{background:#8a6d2f;color:#fff}
       '</div>';
   }
 
+
+  /* ---------- v1.7 错题本：卡片与外壳（三科同一套 DOM 结构） ---------- */
+  var WB_CSS=''+
+    '.wb-card{background:var(--ydt-card-bg,var(--card,#fff));border:1px solid var(--ydt-line,rgba(0,0,0,.08));border-radius:14px;padding:2px 0;margin:0 0 9px;overflow:hidden}'+
+    '.wb-head{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;background:transparent;border:0;padding:11px 12px;font:inherit;color:inherit}'+
+    '.wb-n{flex:0 0 auto;min-width:20px;height:20px;line-height:20px;text-align:center;border-radius:6px;background:var(--ydt-accent-soft,rgba(138,46,46,.08));color:var(--ydt-accent,var(--red,#8a2e2e));font-size:11px}'+
+    '.wb-stem{flex:1;min-width:0;font-size:13.5px;line-height:1.5}'+
+    '.wb-arrow{flex:0 0 auto;color:var(--ydt-sub,var(--ink3,#8a8a8a));font-size:11px;padding-top:2px}'+
+    '.wb-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;padding:0 12px 11px;font-size:11px;color:var(--ydt-sub,var(--ink3,#8a8a8a))}'+
+    '.wb-tag{color:var(--ydt-sub,var(--ink3,#8a8a8a))}'+
+    '.wb-ans b{color:var(--ydt-accent,var(--red,#8a2e2e))}'+
+    '.wb-opts{display:flex;flex-direction:column;gap:6px;padding:0 12px 10px}'+
+    '.wb-opt{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.025);font-size:12.5px;line-height:1.5}'+
+    '.wb-opt i{flex:0 0 16px;font-style:normal;font-weight:600;color:var(--ydt-sub,var(--ink3,#8a8a8a))}'+
+    '.wb-opt.right{background:rgba(46,120,80,.10)}'+
+    '.wb-opt.right i{color:#2e7850}'+
+    '.wb-opt.mine{background:rgba(170,60,50,.10)}'+
+    '.wb-opt.mine i{color:#aa3c32}'+
+    '.wb-exp{padding:0 12px 11px;font-size:12px;line-height:1.65;color:var(--ink2,#4a4a4a)}'+
+    '.wb-foot{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}'+
+    '.wb-grp{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:0;padding:9px 2px;font:inherit;color:inherit;text-align:left}'+
+    '.wb-grp .wb-gt{flex:1;font-size:12.5px;font-weight:600}'+
+    '.wb-grp .wb-gn{font-size:11px;color:var(--ydt-sub,var(--ink3,#8a8a8a))}'+
+    '.wb-tip{margin:0 0 10px;font-size:11.5px;line-height:1.6;color:var(--ydt-sub,var(--ink3,#8a8a8a))}'+
+    '.wb-empty{padding:26px 10px;text-align:center;font-size:12.5px;line-height:1.7;color:var(--ydt-sub,var(--ink3,#8a8a8a))}';
+  function wbCardHTML(o){
+    ensureCss('ydt-wb-css',WB_CSS);
+    o=o||{};
+    var ans=o.ans||'';
+    var h='<div class="wb-card">'+
+      '<button class="wb-head"'+(o.onToggle?(' onclick="'+o.onToggle+'"'):'')+'>'+
+        '<span class="wb-n">'+(o.n==null?'':o.n)+'</span>'+
+        '<span class="wb-stem">'+esc(o.stem||'')+'</span>'+
+        '<span class="wb-arrow">'+(o.open?'▲':'▼')+'</span></button>'+
+      '<div class="wb-meta"><span class="wb-tag">'+(o.meta||'')+'</span>'+
+        '<span class="wb-ans">答案 <b>'+esc(ans||'—')+'</b>'+((o.mine&&o.mine!=='—')?(' · 你选 '+esc(o.mine)):'')+'</span></div>';
+    if(o.open){
+      h+='<div class="wb-opts">';
+      (o.opts||[]).forEach(function(t,j){
+        var L='ABCD'[j], right=ans.indexOf(L)>=0, mine=(o.mine||'').indexOf(L)>=0;
+        h+='<div class="wb-opt'+(right?' right':'')+((!right&&mine)?' mine':'')+'"><i>'+L+'</i><span>'+esc(t)+'</span></div>';
+      });
+      h+='</div><div class="wb-exp">'+(o.exp||'')+'</div>';
+      if(o.acts&&o.acts.length){
+        h+='<div class="wb-foot">'+o.acts.map(function(a){
+          return '<button class="ghost sm"'+(a.onclick?(' onclick="'+a.onclick+'"'):'')+'>'+a.t+'</button>';
+        }).join('')+'</div>';
+      }
+    }
+    return h+'</div>';
+  }
+  function wbShellHTML(o){
+    ensureCss('ydt-wb-css',WB_CSS);
+    o=o||{};
+    var h=headHTML({title:(o.title||'错题本'),more:(o.count+' 题')});
+    if(o.tools&&o.tools.length){
+      h+='<div class="ai-row2">'+o.tools.map(function(t){
+        return '<button class="ghost sm"'+(t.onclick?(' onclick="'+t.onclick+'"'):'')+'>'+t.t+'</button>';
+      }).join('')+'</div>';
+    }
+    if(o.tip) h+='<div class="wb-tip">'+o.tip+'</div>';
+    h+=(o.count?'':(o.empty||'<div class="wb-empty">还没有错题。<br>做错的题会自动收进这里，点开就能看到正确答案和你当时选的。</div>'));
+    return h+(o.body||'');
+  }
+
   window.YDTPractice={v:V,card:cardHTML,result:resultHTML,
     stat:statHTML,
     head:headHTML,
@@ -1515,7 +1580,9 @@ html[data-theme="night"] mark.hl{background:#8a6d2f;color:#fff}
     chips:chipsHTML,
     opts:optsHTML,
     note:noteHTML,
-    goal:goalHTML,esc:esc,reg:reg,pick:pick,pickIdxByDate:pickIdxByDate,shuffle:shuffle,streak:streak,
+    goal:goalHTML,
+    wbCard:wbCardHTML,
+    wbShell:wbShellHTML,esc:esc,reg:reg,pick:pick,pickIdxByDate:pickIdxByDate,shuffle:shuffle,streak:streak,
     today:today,streakNow:streakNow,report:report,
     wrong:wrong,setWrong:setWrong,addWrong:addWrong,dropWrong:dropWrong,hasWrong:hasWrong,
     migrate:migrate,migrateDaily:migrateDaily,all:all,uid:uid,date:date,hash:hash,rng:rng,key:k};
@@ -3166,44 +3233,20 @@ function renderWrongBook(){
   const box=document.getElementById('quizBody');
   const isAI=WB.kind==='ai';
   const rows=WB.list.map((q,i)=>{
-    const open=!!WB.show[i];
-    const ans=q.ans&&q.ans.length?q.ans.join(''):'';
-    const my=S.wrongAns&&S.wrongAns[q.id];
-    const myTxt=isAI?(q.myAns||'—'):(my||'—');
-    const opts=q.opts||[];
-    return `<div class="wb-card">
-      <button class="wb-head" onclick="wbToggle(${i})">
-        <span class="wb-n">${i+1}</span>
-        <span class="wb-stem">${esc(q.stem)}</span>
-        <span class="wb-arrow">${open?'▲':'▼'}</span>
-      </button>
-      <div class="wb-meta">
-        <span class="wb-tag">${isAI?'拓展':'题库'} · ${esc(q.ch||'')} · ${q.type==='multi'?'多选':'单选'}</span>
-        <span class="wb-ans">答案 <b>${esc(ans||'—')}</b>${myTxt!=='—'?` · 你选 ${esc(myTxt)}`:''}</span>
-      </div>
-      ${open?`
-        <div class="wb-opts">${opts.map((t,j)=>{
-          const L='ABCD'[j];
-          const right=ans.indexOf(L)>=0;
-          const mine=(myTxt||'').indexOf(L)>=0;
-          return `<div class="wb-opt ${right?'right':''}${(!right&&mine)?' mine':''}"><i>${L}</i><span>${esc(t)}</span></div>`;
-        }).join('')}</div>
-        <div class="wb-exp">${expHTML(q)}</div>
-        <div class="wb-foot">
-          ${mainPt(q)?`<button class="ghost sm" onclick="openCardJump(${mainPt(q)})">速览第 ${pad3(mainPt(q))} 条</button>`:''}
-          <button class="ghost sm" onclick="wbRedo(${i})">只做这一题</button>
-          <button class="ghost sm" onclick="wbDrop(${i})">移出错题本</button>
-        </div>`:''}
-    </div>`;
+    const ans=(q.ans&&q.ans.length)?q.ans.join(''):'';
+    const myTxt=isAI?(q.myAns||'—'):((S.wrongAns&&S.wrongAns[q.id])||'—');
+    return YDTPractice.wbCard({
+      n:i+1, stem:q.stem, open:!!WB.show[i], onToggle:'wbToggle('+i+')',
+      meta:(isAI?'拓展':'题库')+' · '+esc(q.ch||'')+' · '+(q.type==='multi'?'多选':'单选'),
+      ans:ans, mine:myTxt, opts:q.opts||[], exp:expHTML(q),
+      acts:[{t:'只做这一题',onclick:'wbRedo('+i+')'},{t:'移出错题本',onclick:'wbDrop('+i+')'}]
+    });
   }).join('');
-  box.innerHTML=`
-    <div class="sec-h" style="margin:2px 0 10px"><h2>${isAI?'拓展错题本':'错题本'}</h2><span class="more">${WB.list.length} 题</span></div>
-    <div class="ai-row2">
-      <button class="ghost sm" onclick="quizHome()">‹ 返回</button>
-      <button class="ghost sm" onclick="wbRedoAll()">全部重练</button>
-    </div>
-    <div class="wb-tip">点标题展开，能直接看到选项、正确答案和你当时选的；不用重做也能把错因看明白。</div>
-    ${rows}`;
+  box.innerHTML=YDTPractice.wbShell({
+    title:(isAI?'拓展错题本':'错题本'), count:WB.list.length, body:rows,
+    tools:[{t:'‹ 返回',onclick:'quizHome()'},{t:'全部重练',onclick:'wbRedoAll()'}],
+    tip:'点标题展开，能直接看到选项、正确答案和你当时选的；不用重做也能把错因看明白。'
+  });
 }
 function wbToggle(i){ WB.show[i]=!WB.show[i]; haptic(); renderWrongBook(); }
 function wbDrop(i){
