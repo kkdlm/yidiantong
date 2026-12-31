@@ -204,7 +204,7 @@ body.night .cb{color:#7FA8E0}
  */
 (function(){
   if(window.YDTPractice && window.YDTPractice.v==='v1.4') return;
-  var V='v1.4', NS='v1', REG={};
+  var V='v1.5', NS='v1', REG={};
 
   function k(subj,part){ return 'yidiantong.practice.'+NS+'.'+subj+(part?'.'+part:''); }
   function rd(key,def){ try{ var s=localStorage.getItem(key); return s?JSON.parse(s):def; }catch(e){ return def; } }
@@ -409,8 +409,75 @@ body.night .cb{color:#7FA8E0}
     return html+'</div>';
   }
 
+
+  /* ---------- v1.5 页面骨架：页头 / 模式页签 / 筛选片 / 选项列 / 说明 ---------- */
+  var UI_CSS=''+
+    '.ydt-sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 10px}'+
+    '.ydt-sec h2{margin:0;font-size:17px;font-weight:700;color:var(--ink,#222)}'+
+    '.ydt-sec .more{font-size:11.5px;color:var(--ydt-sub,var(--ink3,#8a8a8a));text-align:right}'+
+    '.ydt-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:0 0 10px}'+
+    '.ydt-tabs button{border:1px solid var(--ydt-line,rgba(0,0,0,.08));background:var(--ydt-card-bg,var(--card,#fff));border-radius:12px;padding:9px 6px;font:inherit;color:inherit;text-align:center}'+
+    '.ydt-tabs button b{display:block;font-size:13.5px;font-weight:600}'+
+    '.ydt-tabs button small{display:block;margin-top:2px;font-size:10.5px;line-height:1.3;color:var(--ydt-sub,var(--ink3,#8a8a8a))}'+
+    '.ydt-tabs button.on{border-color:var(--ydt-accent,var(--red,#8a2e2e));background:var(--ydt-accent-soft,rgba(138,46,46,.07))}'+
+    '.ydt-row{display:flex;align-items:center;gap:8px;margin:0 0 7px}'+
+    '.ydt-row>.lbl{flex:0 0 44px;font-size:11.5px;color:var(--ydt-sub,var(--ink3,#8a8a8a))}'+
+    '.ydt-chips{display:flex;flex-wrap:wrap;gap:6px}'+
+    '.ydt-chips button{border:1px solid var(--ydt-line,rgba(0,0,0,.08));background:transparent;border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;color:var(--ink3,#666)}'+
+    '.ydt-chips button.on{border-color:var(--ydt-accent,var(--red,#8a2e2e));color:var(--ydt-accent,var(--red,#8a2e2e));background:var(--ydt-accent-soft,rgba(138,46,46,.07))}'+
+    '.ydt-opts{display:flex;flex-direction:column;gap:8px}'+
+    '.ydt-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid var(--ydt-line,rgba(0,0,0,.08));background:var(--ydt-card-bg,var(--card,#fff));border-radius:14px;padding:12px 14px;font:inherit;color:inherit}'+
+    '.ydt-opt[disabled]{opacity:.5}'+
+    '.ydt-opt .t{min-width:0}'+
+    '.ydt-opt b{display:block;font-size:14px;font-weight:600}'+
+    '.ydt-opt small{display:block;margin-top:2px;font-size:11.5px;line-height:1.4;color:var(--ydt-sub,var(--ink3,#8a8a8a))}'+
+    '.ydt-opt .n{flex:0 0 auto;font-size:12px;color:var(--ydt-sub,var(--ink3,#8a8a8a))}'+
+    '.ydt-note{margin:10px 0 0;font-size:11.5px;line-height:1.6;color:var(--ydt-sub,var(--ink3,#8a8a8a))}';
+  function headHTML(o){
+    ensureCss('ydt-ui-css',UI_CSS);
+    o=o||{};
+    return '<div class="ydt-sec"><h2>'+(o.title||'')+'</h2>'+(o.more?('<span class="more">'+o.more+'</span>'):'')+'</div>';
+  }
+  function tabsHTML(list){
+    ensureCss('ydt-ui-css',UI_CSS);
+    var h='<div class="ydt-tabs">';
+    for(var i=0;i<(list||[]).length;i++){
+      var t=list[i];
+      h+='<button'+(t.on?' class="on"':'')+(t.onclick?(' onclick="'+t.onclick+'"'):'')+'>'+
+         '<b>'+esc(t.t||'')+'</b>'+(t.sub?('<small>'+t.sub+'</small>'):'')+'</button>';
+    }
+    return h+'</div>';
+  }
+  function chipsHTML(label,items){
+    ensureCss('ydt-ui-css',UI_CSS);
+    var h='<div class="ydt-row">'+(label?('<span class="lbl">'+label+'</span>'):'')+'<div class="ydt-chips">';
+    for(var i=0;i<(items||[]).length;i++){
+      var c=items[i];
+      if(Object.prototype.toString.call(c)==='[object Array]') c={t:c[1],on:false,onclick:c[2]};
+      h+='<button'+(c.on?' class="on"':'')+(c.onclick?(' onclick="'+c.onclick+'"'):'')+'>'+esc(c.t||'')+'</button>';
+    }
+    return h+'</div></div>';
+  }
+  function optsHTML(list){
+    ensureCss('ydt-ui-css',UI_CSS);
+    var h='<div class="ydt-opts">';
+    for(var i=0;i<(list||[]).length;i++){
+      var o=list[i];
+      h+='<button class="ydt-opt'+(o.cls?(' '+o.cls):'')+'"'+(o.onclick?(' onclick="'+o.onclick+'"'):'')+(o.disabled?' disabled':'')+'>'+
+         '<span class="t"><b>'+(o.b||'')+'</b>'+(o.small?('<small>'+o.small+'</small>'):'')+'</span>'+
+         (o.n==null?'':('<span class="n">'+o.n+'</span>'))+'</button>';
+    }
+    return h+'</div>';
+  }
+  function noteHTML(t){ ensureCss('ydt-ui-css',UI_CSS); return '<div class="ydt-note">'+t+'</div>'; }
+
   window.YDTPractice={v:V,card:cardHTML,result:resultHTML,
-    stat:statHTML,esc:esc,reg:reg,pick:pick,pickIdxByDate:pickIdxByDate,shuffle:shuffle,streak:streak,
+    stat:statHTML,
+    head:headHTML,
+    tabs:tabsHTML,
+    chips:chipsHTML,
+    opts:optsHTML,
+    note:noteHTML,esc:esc,reg:reg,pick:pick,pickIdxByDate:pickIdxByDate,shuffle:shuffle,streak:streak,
     today:today,streakNow:streakNow,report:report,
     wrong:wrong,setWrong:setWrong,addWrong:addWrong,dropWrong:dropWrong,hasWrong:hasWrong,
     migrate:migrate,migrateDaily:migrateDaily,all:all,uid:uid,date:date,hash:hash,rng:rng,key:k};
@@ -691,23 +758,22 @@ function quizSetupHtml(){
   var sn=QUIZ.filter(function(q){ return q.t==='s'; }).length;
   var mn=QUIZ.length-sn;
   var wrongN=QW.length;
-  var h='<div class="card"><div class="h1" style="font-size:16px">刑法选择题刷题</div>'+
-    '<div class="sub" style="margin-top:6px">共 '+QUIZ.length+' 题 · 单选 '+sn+' · 多选 '+mn+' · 车润海精选题</div></div>';
   var dt=dailyToday();
+  var h=YDTPractice.head({title:'刑法刷题',more:'单选 '+sn+' · 多选 '+mn+' · 共 '+QUIZ.length+' 题'});
   h+=YDTPractice.stat({cells:[
     ['题量',QUIZ.length],
     ['错题',wrongN],
     ['今日',(dt?(dt.right+'/'+dt.n):'—')],
     ['连练',(dt?(dt.streak+' 天'):'—')]
   ]});
-  var dailySub=dt?('今日已完成 '+dt.right+'/'+dt.n+' · 连练 '+dt.streak+' 天 · 点此重做同一套')
-                :('每天 '+DAILY_N+' 题 · 按日期固定一套 · 答错自动进错题本');
-  h+='<div class="quiz-setup">'+
-    YDTPractice.card({subj:'xc',desc:dailySub,go:(dt?(dt.right+'/'+dt.n):'开始'),onclick:'qStartDaily()',seq:(dt?dt.streak:0)})+
-    '<button class="opt" onclick="qStart(\'order\')"><span><b>顺序练习</b><small>按题号从第 1 题做到第 '+QUIZ.length+' 题</small></span><span class="n">'+QUIZ.length+'</span></button>'+
-    '<button class="opt" onclick="qStart(\'rand\')"><span><b>随机练习</b><small>打乱顺序，重练不熟的题</small></span><span class="n">'+QUIZ.length+'</span></button>'+
-    '<button class="opt" onclick="qStart(\'wrong\')"'+(wrongN?'':' disabled')+'><span><b>错题重练</b><small>只做之前答错的题</small></span><span class="n">'+wrongN+'</span></button>'+
-    '</div>';
+  h+=YDTPractice.card({subj:'xc',go:(dt?(dt.right+'/'+dt.n):'开始'),onclick:'qStartDaily()',seq:(dt?dt.streak:0),
+    desc:(dt?('今日已完成 '+dt.right+'/'+dt.n+' · 连练 '+dt.streak+' 天 · 点此重做同一套'):('每天 '+DAILY_N+' 题 · 按日期固定一套 · 答错自动进错题本'))});
+  h+=YDTPractice.opts([
+    {b:'顺序练习',small:'按题号从第 1 题做到第 '+QUIZ.length+' 题',n:QUIZ.length,onclick:"qStart('order')"},
+    {b:'随机练习',small:'打乱顺序，重练不熟的题',n:QUIZ.length,onclick:"qStart('rand')"},
+    {b:'错题重练',small:'只做之前答错的题',n:wrongN,onclick:"qStart('wrong')",disabled:(wrongN?false:true)}
+  ]);
+  h+=YDTPractice.note('车润海精选题 · 单选、多选混合出题，多选题少选、错选均不得分；答错自动进错题本。');
   return h;
 }
 function quizHtml(){

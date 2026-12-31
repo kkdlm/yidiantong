@@ -2627,7 +2627,7 @@ body.sheet-open .nav{transform:translateX(-50%) translateY(calc(115% + env(safe-
  */
 (function(){
   if(window.YDTPractice && window.YDTPractice.v==='v1.4') return;
-  var V='v1.4', NS='v1', REG={};
+  var V='v1.5', NS='v1', REG={};
 
   function k(subj,part){ return 'yidiantong.practice.'+NS+'.'+subj+(part?'.'+part:''); }
   function rd(key,def){ try{ var s=localStorage.getItem(key); return s?JSON.parse(s):def; }catch(e){ return def; } }
@@ -2832,8 +2832,75 @@ body.sheet-open .nav{transform:translateX(-50%) translateY(calc(115% + env(safe-
     return html+'</div>';
   }
 
+
+  /* ---------- v1.5 页面骨架：页头 / 模式页签 / 筛选片 / 选项列 / 说明 ---------- */
+  var UI_CSS=''+
+    '.ydt-sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 10px}'+
+    '.ydt-sec h2{margin:0;font-size:17px;font-weight:700;color:var(--ink,#222)}'+
+    '.ydt-sec .more{font-size:11.5px;color:var(--ydt-sub,var(--ink3,#8a8a8a));text-align:right}'+
+    '.ydt-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:0 0 10px}'+
+    '.ydt-tabs button{border:1px solid var(--ydt-line,rgba(0,0,0,.08));background:var(--ydt-card-bg,var(--card,#fff));border-radius:12px;padding:9px 6px;font:inherit;color:inherit;text-align:center}'+
+    '.ydt-tabs button b{display:block;font-size:13.5px;font-weight:600}'+
+    '.ydt-tabs button small{display:block;margin-top:2px;font-size:10.5px;line-height:1.3;color:var(--ydt-sub,var(--ink3,#8a8a8a))}'+
+    '.ydt-tabs button.on{border-color:var(--ydt-accent,var(--red,#8a2e2e));background:var(--ydt-accent-soft,rgba(138,46,46,.07))}'+
+    '.ydt-row{display:flex;align-items:center;gap:8px;margin:0 0 7px}'+
+    '.ydt-row>.lbl{flex:0 0 44px;font-size:11.5px;color:var(--ydt-sub,var(--ink3,#8a8a8a))}'+
+    '.ydt-chips{display:flex;flex-wrap:wrap;gap:6px}'+
+    '.ydt-chips button{border:1px solid var(--ydt-line,rgba(0,0,0,.08));background:transparent;border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;color:var(--ink3,#666)}'+
+    '.ydt-chips button.on{border-color:var(--ydt-accent,var(--red,#8a2e2e));color:var(--ydt-accent,var(--red,#8a2e2e));background:var(--ydt-accent-soft,rgba(138,46,46,.07))}'+
+    '.ydt-opts{display:flex;flex-direction:column;gap:8px}'+
+    '.ydt-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid var(--ydt-line,rgba(0,0,0,.08));background:var(--ydt-card-bg,var(--card,#fff));border-radius:14px;padding:12px 14px;font:inherit;color:inherit}'+
+    '.ydt-opt[disabled]{opacity:.5}'+
+    '.ydt-opt .t{min-width:0}'+
+    '.ydt-opt b{display:block;font-size:14px;font-weight:600}'+
+    '.ydt-opt small{display:block;margin-top:2px;font-size:11.5px;line-height:1.4;color:var(--ydt-sub,var(--ink3,#8a8a8a))}'+
+    '.ydt-opt .n{flex:0 0 auto;font-size:12px;color:var(--ydt-sub,var(--ink3,#8a8a8a))}'+
+    '.ydt-note{margin:10px 0 0;font-size:11.5px;line-height:1.6;color:var(--ydt-sub,var(--ink3,#8a8a8a))}';
+  function headHTML(o){
+    ensureCss('ydt-ui-css',UI_CSS);
+    o=o||{};
+    return '<div class="ydt-sec"><h2>'+(o.title||'')+'</h2>'+(o.more?('<span class="more">'+o.more+'</span>'):'')+'</div>';
+  }
+  function tabsHTML(list){
+    ensureCss('ydt-ui-css',UI_CSS);
+    var h='<div class="ydt-tabs">';
+    for(var i=0;i<(list||[]).length;i++){
+      var t=list[i];
+      h+='<button'+(t.on?' class="on"':'')+(t.onclick?(' onclick="'+t.onclick+'"'):'')+'>'+
+         '<b>'+esc(t.t||'')+'</b>'+(t.sub?('<small>'+t.sub+'</small>'):'')+'</button>';
+    }
+    return h+'</div>';
+  }
+  function chipsHTML(label,items){
+    ensureCss('ydt-ui-css',UI_CSS);
+    var h='<div class="ydt-row">'+(label?('<span class="lbl">'+label+'</span>'):'')+'<div class="ydt-chips">';
+    for(var i=0;i<(items||[]).length;i++){
+      var c=items[i];
+      if(Object.prototype.toString.call(c)==='[object Array]') c={t:c[1],on:false,onclick:c[2]};
+      h+='<button'+(c.on?' class="on"':'')+(c.onclick?(' onclick="'+c.onclick+'"'):'')+'>'+esc(c.t||'')+'</button>';
+    }
+    return h+'</div></div>';
+  }
+  function optsHTML(list){
+    ensureCss('ydt-ui-css',UI_CSS);
+    var h='<div class="ydt-opts">';
+    for(var i=0;i<(list||[]).length;i++){
+      var o=list[i];
+      h+='<button class="ydt-opt'+(o.cls?(' '+o.cls):'')+'"'+(o.onclick?(' onclick="'+o.onclick+'"'):'')+(o.disabled?' disabled':'')+'>'+
+         '<span class="t"><b>'+(o.b||'')+'</b>'+(o.small?('<small>'+o.small+'</small>'):'')+'</span>'+
+         (o.n==null?'':('<span class="n">'+o.n+'</span>'))+'</button>';
+    }
+    return h+'</div>';
+  }
+  function noteHTML(t){ ensureCss('ydt-ui-css',UI_CSS); return '<div class="ydt-note">'+t+'</div>'; }
+
   window.YDTPractice={v:V,card:cardHTML,result:resultHTML,
-    stat:statHTML,esc:esc,reg:reg,pick:pick,pickIdxByDate:pickIdxByDate,shuffle:shuffle,streak:streak,
+    stat:statHTML,
+    head:headHTML,
+    tabs:tabsHTML,
+    chips:chipsHTML,
+    opts:optsHTML,
+    note:noteHTML,esc:esc,reg:reg,pick:pick,pickIdxByDate:pickIdxByDate,shuffle:shuffle,streak:streak,
     today:today,streakNow:streakNow,report:report,
     wrong:wrong,setWrong:setWrong,addWrong:addWrong,dropWrong:dropWrong,hasWrong:hasWrong,
     migrate:migrate,migrateDaily:migrateDaily,all:all,uid:uid,date:date,hash:hash,rng:rng,key:k};
@@ -5643,19 +5710,19 @@ function renderQuizSets(){
       '<span class="setpct">'+pct+'%</span></button>';
   }).join('');
   box.innerHTML=
-    '<div class="sec-h" style="margin:2px 0 10px"><h2>刷题</h2><span class="more">共 '+REALQ.length+' 题 · '+QSETS.length+' 套题</span></div>'+
+    YDTPractice.head({title:'法制史刷题',more:'共 '+REALQ.length+' 题 · '+QSETS.length+' 套题'})+
     progCardHTML('')+
-    '<div class="qstat-grid">'+
-      '<div class="qstat"><b>'+QSETS.length+'</b><span>套题</span></div>'+
-      '<div class="qstat"><b>'+doneN+'</b><span>已做</span></div>'+
-      '<div class="qstat"><b>'+acc+'%</b><span>正确率</span></div>'+
-      '<div class="qstat"><b>'+wrongN+'</b><span>错题</span></div>'+
-    '</div>'+
-    '<div class="sec-h" style="margin:14px 0 8px"><h2 style="font-size:15px">第一步 · 选套题</h2><span class="more">选完再选章节</span></div>'+
+    YDTPractice.stat({cells:[
+      ['题量',REALQ.length],
+      ['已做',doneN],
+      ['正确率',acc+'%'],
+      ['错题',wrongN]
+    ]})+
+    YDTPractice.head({title:'第一步 · 选套题',more:'选完再选章节'})+
     cards+
-    '<div class="quiz-setup">'+
-      '<button class="opt" onclick="openWrongBook(\'real\')"><span><b>错题本</b><small>三套题的错题，题目＋正确答案</small></span><span class="n">'+wrongN+'</span></button>'+
-    '</div>'+
+    YDTPractice.opts([
+      {b:'错题本',small:'三套题的错题，题目＋正确答案',n:wrongN,onclick:"openWrongBook('real')"}
+    ])+
     '<div class="tip">真题总库 '+qOfSet('old').length+' 题、断代史刷题讲义 '+qOfSet('dd').length+' 题、专题史刷题讲义 '+qOfSet('zhuanti').length+' 题。三套都按讲义原书目录（编 · 章 · 节）组织：先选做哪一套，再选第几章、第几节。</div>';
 }
 function qDoneSet(){ return S.qdone||[]; }
@@ -5716,7 +5783,7 @@ function renderQuizSetup(){
   var setName=(QSETS.filter(function(x){return x.id===QF.set})[0]||{}).name||'套题';
   var shown=QF.num==='all'?n:Math.min(Number(QF.num),n);
   box.innerHTML=
-    '<div class="sec-h" style="margin:2px 0 10px"><h2>'+setName+'</h2><span class="more"><button class="chip" onclick="qfSet(\'set\',\'\');QF.bian=\'all\';QF.chap=\'all\';QF.sec=\'all\';QF.era=\'all\';">← 换套题</button></span></div>'+
+    YDTPractice.head({title:setName,more:'<button class="chip" onclick="qfSet(\'set\',\'\');QF.bian=\'all\';QF.chap=\'all\';QF.sec=\'all\';QF.era=\'all\';">← 换套题</button>'})+
     YDTPractice.stat({cells:[
       ['题量',all.length],
       ['已做',doneN],
@@ -5741,12 +5808,12 @@ function renderQuizSetup(){
       '</div></div>'+
 
     '</div>'+
-    '<div class="quiz-setup">'+
-      '<button class="opt" onclick="startRealQuiz(\'filtered\')"><span><b>开始做题</b><small>有没做完的一轮就接着那轮往下做，没有再跳过做过的题</small></span><span class="n">'+shown+'</span></button>'+
-      '<button class="opt" onclick="startRealQuiz(\'random\')"><span><b>随机抽题</b><small>打乱当前筛选题目顺序</small></span><span class="n">'+shown+'</span></button>'+
-      '<button class="opt" onclick="startRealQuiz(\'wrong\')"><span><b>本套错题重练</b><small>只练本套题里答错的题</small></span><span class="n">'+wrongN+'</span></button>'+
-    '</div>'+
-    '<div class="tip">当前套题：'+setName+'（'+all.length+' 题）。题干、选项、答案照原讲义；专题史讲义原书未附解析，答案与正确选项高亮直接给。</div>';
+    YDTPractice.opts([
+      {b:'开始做题',small:'有没做完的一轮就接着那轮往下做，没有再跳过做过的题',n:shown,onclick:"startRealQuiz('filtered')"},
+      {b:'随机抽题',small:'打乱当前筛选题目顺序',n:shown,onclick:"startRealQuiz('random')"},
+      {b:'本套错题重练',small:'只练本套题里答错的题',n:wrongN,onclick:"startRealQuiz('wrong')"}
+    ])+
+    YDTPractice.note('当前套题：'+setName+'（'+all.length+' 题）。题干、选项、答案照原讲义；专题史讲义原书未附解析，答案与正确选项高亮直接给。');
 }
 function startRealQuiz(mode){
   let list, notice='';
