@@ -204,7 +204,7 @@ body.night .cb{color:#7FA8E0}
  */
 (function(){
   if(window.YDTPractice && window.YDTPractice.v==='v1.4') return;
-  var V='v1.5', NS='v1', REG={};
+  var V='v1.6', NS='v1', REG={};
 
   function k(subj,part){ return 'yidiantong.practice.'+NS+'.'+subj+(part?'.'+part:''); }
   function rd(key,def){ try{ var s=localStorage.getItem(key); return s?JSON.parse(s):def; }catch(e){ return def; } }
@@ -471,13 +471,41 @@ body.night .cb{color:#7FA8E0}
   }
   function noteHTML(t){ ensureCss('ydt-ui-css',UI_CSS); return '<div class="ydt-note">'+t+'</div>'; }
 
+
+  /* ---------- v1.6 今日目标卡（三科共用同一只环） ---------- */
+  var GOAL_CSS=''+
+    '.ydt-goal{display:flex;align-items:center;gap:12px;background:var(--ydt-card-bg,var(--card,#fff));border:1px solid var(--ydt-line,rgba(0,0,0,.07));border-radius:16px;padding:12px 14px;margin:10px 0}'+
+    '.ydt-goal-ring{position:relative;flex:0 0 52px;width:52px;height:52px;border-radius:50%;'+
+      'background:conic-gradient(var(--ydt-accent,var(--red,#8a2e2e)) calc(var(--pct,0)*1%),var(--track,rgba(0,0,0,.08)) 0)}'+
+    '.ydt-goal-ring::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--ydt-card-bg,var(--card,#fff))}'+
+    '.ydt-goal-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;z-index:1;color:var(--ink,#222)}'+
+    '.ydt-goal-info{flex:1;min-width:0}'+
+    '.ydt-goal-info h4{margin:0;font-size:13.5px;font-weight:600;color:var(--ink,#222)}'+
+    '.ydt-goal-info p{margin:3px 0 0;font-size:11.5px;line-height:1.45;color:var(--ydt-sub,var(--ink3,#8a8a8a))}'+
+    '.ydt-goal-info p b{color:var(--ydt-accent,var(--red,#8a2e2e));font-weight:600}'+
+    '.ydt-goal>button{flex:0 0 auto;border:1px solid var(--ydt-line,rgba(0,0,0,.1));background:transparent;border-radius:10px;padding:7px 11px;font:inherit;font-size:12px;color:var(--ink3,#666)}';
+  function goalHTML(o){
+    ensureCss('ydt-goal-css',GOAL_CSS);
+    o=o||{};
+    var total=Number(o.total)||0, done=Number(o.done)||0;
+    var pct=(o.pct==null)?(total?Math.min(100,Math.round(done/total*100)):0):o.pct;
+    var note=o.note||(done>=total&&total?('今日任务达成'+(o.extraDone?' · '+o.extraDone:'')):('还差 '+Math.max(0,total-done)+' 条'));
+    return '<div class="ydt-goal">'+
+      '<div class="ydt-goal-ring" style="--pct:'+pct+'"><b>'+pct+'%</b></div>'+
+      '<div class="ydt-goal-info"><h4>'+(o.label||'今日目标')+'</h4>'+
+        '<p><b>已完成 '+done+'/'+(total||'—')+'</b> · '+note+'</p></div>'+
+      (o.onAdjust?('<button onclick="'+o.onAdjust+'">调整</button>'):'')+
+      '</div>';
+  }
+
   window.YDTPractice={v:V,card:cardHTML,result:resultHTML,
     stat:statHTML,
     head:headHTML,
     tabs:tabsHTML,
     chips:chipsHTML,
     opts:optsHTML,
-    note:noteHTML,esc:esc,reg:reg,pick:pick,pickIdxByDate:pickIdxByDate,shuffle:shuffle,streak:streak,
+    note:noteHTML,
+    goal:goalHTML,esc:esc,reg:reg,pick:pick,pickIdxByDate:pickIdxByDate,shuffle:shuffle,streak:streak,
     today:today,streakNow:streakNow,report:report,
     wrong:wrong,setWrong:setWrong,addWrong:addWrong,dropWrong:dropWrong,hasWrong:hasWrong,
     migrate:migrate,migrateDaily:migrateDaily,all:all,uid:uid,date:date,hash:hash,rng:rng,key:k};
@@ -590,6 +618,12 @@ function homeHtml(){
     '<div class="hint">'+(dueNow()?('有 '+dueNow()+' 个到期，先清掉这些再上新卡。'):('没有到期的，今天可以推 '+(Number(S.goal)||20)+' 个新考点。'))+'</div>'+
     '<div class="btn"><button class="pri" onclick="go(\'recite\')">开始背诵</button><button onclick="go(\'browse\')">看全部</button></div>'+
   '</div>';
+  h+=YDTPractice.goal({
+    label:'今日目标 '+(Number(S.goal)||20)+' 条',
+    done:todayN(), total:(Number(S.goal)||20),
+    note:(todayN()>=(Number(S.goal)||20)?'今日任务达成，可加练':('还差 '+Math.max(0,(Number(S.goal)||20)-todayN())+' 条')),
+    onAdjust:"go('me')"
+  });
   h+='<div class="card"><div class="row"><span>掌握（隔 16 天以上还记得）</span><b>'+masteredN()+' / '+TOTAL+' · '+pct+'%</b></div>'+
     '<div class="row"><span>连续打卡</span><b>'+streak()+' 天</b></div>'+
     '<div class="row"><span>今日正确率</span><b'+(accToday()==null?'':' class="'+(accToday()>=60?'ok':'bad')+'"')+'>'+(accToday()==null?'还没有作答':accToday()+'%')+'</b></div></div>';
